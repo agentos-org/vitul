@@ -147,7 +147,7 @@ client only when called. Copy `.env.example` to `.env` and set
 `VITE_AGENTOS_GATEWAY_URL` to override the Gateway address. This value is
 bundled into the frontend, so never put keys or other secrets in `VITE_*`
 variables. Keep app business operations in the OpenTool backend.
-The generated dependency is `agentos-sdk-ts` `^3.0.0`. After registering the
+The generated dependency is `agentos-sdk-ts` `^4.0.0`. After registering the
 app with `sdk.agentos.registerBundle({ bundleId })`, use
 `sdk.notifykit.publish()` to publish an app notification. AppKit delivers
 `notification.activated` when a user opens one; narrow it with
@@ -164,6 +164,11 @@ limit on `ModelInfo` and `AppModel`. `AppModelRegistration` and
 `AppModelUpdate` can set this separate field alongside `contextWindowSize`. The
 SDK reads the value supplied by the Gateway and does not fill in missing values;
 older Gateways may omit it.
+
+In SDK 4.0, `ModelInfo.billingType` can be `'free'`, `'in plan'`,
+`'pay as you go'`, or `'benefit card'` when the Gateway reports billing for a
+platform model. For a benefit card, use `cardName` to identify the card.
+For a free or included plan, read its name from `planNameZh` or `planNameEn`.
 
 HarnessKit 2.5 adds skill discovery with `listSkills()`, `skillSelection` and
 `skillPolicy` on run and turn requests, and `forkThread()` for an app's own

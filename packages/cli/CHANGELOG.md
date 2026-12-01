@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.5.7]
+
+### Dependencies
+
+- Generate new apps with `agentos-sdk-ts` `^4.0.0`. ModelKit now identifies
+  benefit cards through `billingType` and `cardName` and exposes localized
+  plan names.
+
 ## [3.5.6]
 
 ### Dependencies

@@ -4,6 +4,7 @@
 
 // This fixture is copied into a generated app for its TypeScript and build checks.
 import {
+  ModelBillingType,
   isHarnessKitSubagentModelSelectedEvent,
   type AppModel,
   type AppModelRegistration,
@@ -83,6 +84,20 @@ export async function checkModelKitOutputTokenTypes() {
   const modelLimit: number | undefined = models[0]?.maxOutputTokens
   const appModelLimit: number | undefined = appModels[0]?.maxOutputTokens
   return { modelLimit, appModelLimit }
+}
+
+export function checkModelKitBillingTypes(
+  model: ModelInfo
+): string | undefined {
+  switch (model.billingType) {
+    case ModelBillingType.benefitCard:
+      return model.cardName
+    case ModelBillingType.free:
+    case ModelBillingType.inPlan:
+      return model.planNameZh ?? model.planNameEn
+    default:
+      return model.billingType
+  }
 }
 
 const invalidModel: AppModelRegistration = {
