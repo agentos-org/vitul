@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.5.8]
+
+### Bug Fixes
+
+- Write the root `app.json` before payload files in AgentOS `.agt` archives.
+
+### Dependencies
+
+- Generate new apps with `agentos-sdk-ts` `^6.0.0`. ModelKit app-model
+  registration requires `baseUrl` and a non-empty `modelEndpoints` array.
+
 ## [3.5.7]
 
 ### Dependencies

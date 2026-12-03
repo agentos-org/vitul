@@ -1,6 +1,6 @@
 {
   "name": "@litevar/vitul-cli-linux-x64-gnu",
-  "version": "3.5.7",
+  "version": "3.5.8",
   "cpu": [
     "x64"
   ],

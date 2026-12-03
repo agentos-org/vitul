@@ -502,11 +502,36 @@ fn profile_defaults_are_written_and_legacy_native_config_is_rejected() {
 
 #[test]
 fn container_process_and_remote_web_packages_keep_their_existing_manifests() {
-  let (root, config) = project();
+  let (root, mut config) = project();
+  fs::write(root.path().join("build-info.json"), "{}").expect("write root build info");
+  fs::write(root.path().join("service/app.json"), "{}").expect("write nested app.json");
+  config["agentos"]["build"]["artifacts"]
+    .as_array_mut()
+    .unwrap()
+    .push(json!({ "from": "build-info.json", "to": "build-info.json" }));
   write_config(root.path(), &config);
   assert_cli_success(
     invoke(root.path(), &["build", "--target", "agentos/arm64"]),
     "container process package should still build",
+  );
+  let archive = root
+    .path()
+    .join("dist/generic-service-1.0.0-agentos-arm64.agt");
+  let listing = Command::new("tar")
+    .args(["-tzf"])
+    .arg(archive)
+    .output()
+    .expect("list AgentOS package");
+  assert!(listing.status.success());
+  let listing = String::from_utf8_lossy(&listing.stdout);
+  let mut entries = listing.lines();
+  assert_eq!(entries.next(), Some("./"));
+  assert_eq!(entries.next(), Some("./app.json"));
+  assert!(!entries.any(|entry| matches!(entry, "./" | "./app.json")));
+  assert!(listing.lines().any(|entry| entry == "./build-info.json"));
+  assert_eq!(
+    package_file(root.path(), "arm64", "service/app.json"),
+    b"{}"
   );
   let manifest = package_manifest(root.path(), "arm64");
   assert_eq!(manifest["appType"], "process");

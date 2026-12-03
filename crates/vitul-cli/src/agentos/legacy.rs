@@ -1,3 +1,4 @@
+use super::archive::archive_command;
 use anyhow::{Context, Result, bail};
 use serde_json::{Value, json};
 use std::{
@@ -249,14 +250,7 @@ fn package_app(project_root: &Path, package_json: &Path, vitul_config: &Path) ->
     .context("failed to create backend package directory")?;
   fs::copy(&backend_binary, &packaged_backend).context("failed to copy backend binary")?;
 
-  let mut tar = Command::new("tar");
-  tar
-    .args(["--no-xattrs", "-czf"])
-    .arg(&archive)
-    .args(["-C"])
-    .arg(staging_root)
-    .arg(".");
-  tar.env("COPYFILE_DISABLE", "1");
+  let mut tar = archive_command(staging_root, &archive)?;
   run_command(&mut tar, "creating the AgentOS .agt archive")?;
 
   println!("AgentOS ARM64 package created: {}", archive.display());
@@ -765,8 +759,11 @@ mod tests {
       .expect("list AgentOS package");
     assert!(listing.status.success());
     let listing = String::from_utf8_lossy(&listing.stdout);
+    assert_eq!(
+      listing.lines().take(2).collect::<Vec<_>>(),
+      ["./", "./app.json"]
+    );
     for expected in [
-      "./app.json",
       "./web/index.html",
       "./backend/vitul-backend",
       "./sidecars/worker",

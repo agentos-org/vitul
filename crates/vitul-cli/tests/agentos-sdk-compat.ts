@@ -62,14 +62,19 @@ export async function checkHostOnlyHarnessKitTypes() {
   return { settings, workspaces }
 }
 
-export async function checkModelKitOutputTokenTypes() {
+export async function checkModelKitTypes() {
   const sdk = createAgentOSClient()
   const registration: AppModelRegistration = {
     name: 'chat-model',
+    baseUrl: 'https://models.example.com',
+    modelEndpoints: ['/v1/chat/completions'],
     contextWindowSize: 32768,
     maxOutputTokens: 4096
   }
-  const update: AppModelUpdate = { maxOutputTokens: 2048 }
+  const update: AppModelUpdate = {
+    modelEndpoints: ['/v1/chat/completions', '/v1/responses'],
+    maxOutputTokens: 2048
+  }
   const registered = await sdk.modelkit.registerAppModel({
     request: registration
   })
@@ -83,7 +88,9 @@ export async function checkModelKitOutputTokenTypes() {
   const appModels: AppModel[] = await sdk.modelkit.listAppModels()
   const modelLimit: number | undefined = models[0]?.maxOutputTokens
   const appModelLimit: number | undefined = appModels[0]?.maxOutputTokens
-  return { modelLimit, appModelLimit }
+  const modelEndpoints: string[] | undefined = models[0]?.modelEndpoints
+  const appModelEndpoints: string[] | undefined = appModels[0]?.modelEndpoints
+  return { modelLimit, appModelLimit, modelEndpoints, appModelEndpoints }
 }
 
 export function checkModelKitBillingTypes(
@@ -102,6 +109,8 @@ export function checkModelKitBillingTypes(
 
 const invalidModel: AppModelRegistration = {
   name: 'chat-model',
+  baseUrl: 'https://models.example.com',
+  modelEndpoints: ['/v1/chat/completions'],
   // @ts-expect-error The output-token limit must be a number.
   maxOutputTokens: '4096'
 }

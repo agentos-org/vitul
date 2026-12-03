@@ -1,3 +1,4 @@
+use super::archive::archive_command;
 use crate::agentos_config::{Config, ExecutionMode, PackageAppType, agentos_icon_filename};
 use anyhow::{Context, Result, bail};
 use serde_json::{Value, json};
@@ -61,17 +62,7 @@ pub fn build(project_root: &Path, requested_target: &str) -> Result<()> {
     let staging =
       tempfile::tempdir().context("could not create AgentOS package staging directory")?;
     stage_package(&project_root, &config, staging.path(), architecture)?;
-    let mut command = Command::new("tar");
-    command
-      .args(["--no-xattrs", "-czf"])
-      .arg(&archive_path)
-      .args(["-C"])
-      .arg(staging.path())
-      .arg(".");
-    // COPYFILE_DISABLE suppresses AppleDouble files; --no-xattrs also keeps
-    // macOS and host-specific extended attributes out of the PAX headers.
-    command.env("COPYFILE_DISABLE", "1");
-    let status = command
+    let status = archive_command(staging.path(), &archive_path)?
       .status()
       .context("failed to start `tar` while creating the AgentOS package")?;
     if !status.success() {
