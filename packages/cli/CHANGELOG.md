@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.5.9]
+
+### Dependencies
+
+- Generate new apps with `agentos-sdk-ts` `^6.1.0`. AppKit adds
+  `sdk.agentos.registerOpenTool()` for native apps serving an OpenTool over
+  loopback HTTP.
+
 ## [3.5.8]
 
 ### Bug Fixes

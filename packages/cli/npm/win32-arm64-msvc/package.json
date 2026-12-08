@@ -1,6 +1,6 @@
 {
   "name": "@litevar/vitul-cli-win32-arm64-msvc",
-  "version": "3.5.8",
+  "version": "3.5.9",
   "cpu": [
     "arm64"
   ],

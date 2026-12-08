@@ -108,7 +108,9 @@ AgentOS 的 `bundleId` 来自根配置的 `identifier`。可以在同一文件�
 
 项目已预置 `agentos-sdk-ts`。需要调用 AgentOS Gateway 时，从 `src/lib/agentos.ts` 导入 `createAgentOSClient()`；客户端只会在函数调用时创建。可将 `.env.example` 复制为 `.env`，设置 `VITE_AGENTOS_GATEWAY_URL` 指定网关地址。该地址会打包进前端，不能在 `VITE_*` 变量中存放密钥或其他机密。业务操作继续通过 OpenTool 后端实现。
 
-生成项目使用 `agentos-sdk-ts ^6.0.0`。先通过 `sdk.agentos.registerBundle({ bundleId })` 注册应用，再用 `sdk.notifykit.publish()` 发布应用通知。用户打开通知时，AppKit 会发送 `notification.activated`；可用 `isNotificationActivatedEvent()` 收窄事件类型。HarnessKit 的 run 和 turn 请求也支持 `toolPolicy`，用于设置工具允许/拒绝规则和审批策略。
+生成项目使用 `agentos-sdk-ts ^6.1.0`。先通过 `sdk.agentos.registerBundle({ bundleId })` 注册应用，再用 `sdk.notifykit.publish()` 发布应用通知。用户打开通知时，AppKit 会发送 `notification.activated`；可用 `isNotificationActivatedEvent()` 收窄事件类型。HarnessKit 的 run 和 turn 请求也支持 `toolPolicy`，用于设置工具允许/拒绝规则和审批策略。
+
+从 SDK 6.1 起，Windows 和 macOS 原生应用可以注册自己通过本机回环 HTTP 提供的 OpenTool。每次收到 AppKit 的 `onWelcome` 回调时，使用新的回调密钥调用 `sdk.agentos.registerOpenTool()`。监听服务和质询应答的要求见 [SDK 指南](https://github.com/agentos-org/agentos-sdk-ts#register-an-app-owned-opentool)。
 
 SDK 3.0 可通过 `sdk.discoverykit.getPeers()` 或 `streamPeers()` 发现附近设备。发送文件时，向 `sdk.transferkit.send()` 传入 `targetDeviceId` 和 `files`。接收设备通过内置的附近传输界面处理传入文件。
 

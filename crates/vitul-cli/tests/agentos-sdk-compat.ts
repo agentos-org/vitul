@@ -9,6 +9,7 @@ import {
   type AppModel,
   type AppModelRegistration,
   type AppModelUpdate,
+  type AppOpenToolRegistration,
   type HarnessKitDecisionModelConfig,
   type HarnessKitRunRequest,
   type HarnessKitSkillSelection,
@@ -16,6 +17,14 @@ import {
   type TransferFileInfo
 } from 'agentos-sdk-ts'
 import { createAgentOSClient } from './lib/agentos'
+
+export async function checkAppKitOpenToolTypes(
+  sdk: ReturnType<typeof createAgentOSClient>,
+  registration: AppOpenToolRegistration
+): Promise<string> {
+  const { toolId } = await sdk.agentos.registerOpenTool(registration)
+  return toolId
+}
 
 export async function checkHarnessKitSdkCompatibility() {
   const sdk = createAgentOSClient()

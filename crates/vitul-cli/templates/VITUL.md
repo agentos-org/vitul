@@ -147,12 +147,18 @@ client only when called. Copy `.env.example` to `.env` and set
 `VITE_AGENTOS_GATEWAY_URL` to override the Gateway address. This value is
 bundled into the frontend, so never put keys or other secrets in `VITE_*`
 variables. Keep app business operations in the OpenTool backend.
-The generated dependency is `agentos-sdk-ts` `^6.0.0`. After registering the
+The generated dependency is `agentos-sdk-ts` `^6.1.0`. After registering the
 app with `sdk.agentos.registerBundle({ bundleId })`, use
 `sdk.notifykit.publish()` to publish an app notification. AppKit delivers
 `notification.activated` when a user opens one; narrow it with
 `isNotificationActivatedEvent()`. HarnessKit run and turn requests also accept
 `toolPolicy` for tool allow/deny rules and approval behavior.
+
+SDK 6.1 lets native Windows and macOS apps register their own loopback HTTP
+OpenTool. Call `sdk.agentos.registerOpenTool()` from each AppKit `onWelcome`
+callback with a fresh callback key. See the
+[SDK guide](https://github.com/agentos-org/agentos-sdk-ts#register-an-app-owned-opentool)
+for the listener and challenge-response requirements.
 
 SDK 3.0 discovers nearby devices with `sdk.discoverykit.getPeers()` or
 `streamPeers()`. To send files, pass `targetDeviceId` and `files` to
