@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.0.0]
+
+### Breaking Changes
+
+- Generated backends use `opentool-rust` 0.2.0 from crates.io and serve
+  OpenTool 2.0.0 documents. The client requires JSON-RPC `"2.0"` responses.
+- `streamCallOpenTool` delivers lowercase `start`, `data` and `done` events on
+  HTTP and mobile IPC. A terminal `error` or a truncated stream rejects the
+  promise. Update event handlers and catch failures around the awaited call.
+
 ## [3.5.9]
 
 ### Dependencies

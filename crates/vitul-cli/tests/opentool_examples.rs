@@ -37,7 +37,7 @@ fn assert_schema(schema: &Value) {
 }
 
 fn assert_open_tool_parameter_and_return_schemas(spec: &Value) {
-  assert_eq!(spec["opentool"], "1.0.0");
+  assert_eq!(spec["opentool"], "2.0.0");
   assert!(spec["info"]["title"].is_string());
   assert!(spec["info"]["version"].is_string());
   let functions = spec["functions"].as_array().expect("functions array");

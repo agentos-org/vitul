@@ -35,7 +35,7 @@ impl Tool for ExampleTool {
 }
 
 const SPEC: &str = r#"{
-  "opentool": "1.0.0",
+  "opentool": "2.0.0",
   "info": { "title": "Vitul API Example", "version": "0.1.0" },
   "functions": [{
     "name": "greet",
@@ -54,6 +54,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
   let tool = ExampleTool;
   let cli_arguments = CliArguments::from_env();
   let tool_args = tool.init_args(cli_arguments.parse()?)?;
+  opentool_rust::schema::load_json(SPEC)?;
   tool.init(&tool_args).await?;
 
   // OpenToolServer::router() deliberately leaves hosting and lifecycle to

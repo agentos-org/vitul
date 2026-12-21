@@ -148,25 +148,21 @@ async fn forward_open_tool_sse(
 
   let mut stream = body.into_data_stream();
   let mut pending = Vec::new();
-  let mut saw_done = false;
   while let Some(chunk) = stream.next().await {
     let chunk = chunk.map_err(|error| format!("OpenTool stream failed: {error}"))?;
     pending.extend_from_slice(&chunk);
     while let Some((end, delimiter_len)) = find_sse_frame_end(&pending) {
       let frame = pending.drain(..end).collect::<Vec<_>>();
       pending.drain(..delimiter_len);
-      saw_done |= send_open_tool_sse_frame(&frame, &channel)?.as_deref() == Some("DONE");
+      if send_open_tool_sse_frame(&frame, &channel)? {
+        return Ok(());
+      }
     }
   }
-  if !pending.is_empty() {
-    saw_done |= send_open_tool_sse_frame(&pending, &channel)?.as_deref() == Some("DONE");
+  if !pending.is_empty() && send_open_tool_sse_frame(&pending, &channel)? {
+    return Ok(());
   }
-  if !saw_done {
-    channel
-      .send(serde_json::json!({ "event": "DONE", "data": {} }))
-      .map_err(|error| format!("failed to forward OpenTool stream completion: {error}"))?;
-  }
-  Ok(())
+  Err("OpenTool stream ended before a terminal event".to_owned())
 }
 
 #[cfg(mobile)]
@@ -184,10 +180,11 @@ fn find_sse_frame_end(buffer: &[u8]) -> Option<(usize, usize)> {
 }
 
 #[cfg(mobile)]
+/// Forwards one frame and reports whether it ends the stream.
 fn send_open_tool_sse_frame(
   frame: &[u8],
   channel: &tauri::ipc::Channel<serde_json::Value>,
-) -> Result<Option<String>, String> {
+) -> Result<bool, String> {
   let text = std::str::from_utf8(frame).map_err(|error| error.to_string())?;
   let mut event = "message";
   let mut data = Vec::new();
@@ -200,14 +197,14 @@ fn send_open_tool_sse_frame(
     }
   }
   if data.is_empty() {
-    return Ok(None);
+    return Ok(false);
   }
   let data = serde_json::from_str::<serde_json::Value>(&data.join("\n"))
     .map_err(|error| format!("OpenTool stream returned invalid JSON: {error}"))?;
   channel
     .send(serde_json::json!({ "event": event, "data": data }))
     .map_err(|error| format!("failed to forward OpenTool stream event: {error}"))?;
-  Ok(Some(event.to_owned()))
+  Ok(matches!(event, "done" | "error"))
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

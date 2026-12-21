@@ -43,7 +43,7 @@ struct VideoRecord {
 }
 
 const SPEC: &str = r#"{
-  "opentool": "1.0.0",
+  "opentool": "2.0.0",
   "info": { "title": "Frame Video", "version": "0.2.0" },
   "functions": [
     {

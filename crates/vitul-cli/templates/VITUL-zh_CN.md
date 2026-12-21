@@ -104,7 +104,9 @@ AgentOS 的 `bundleId` 来自根配置的 `identifier`。可以在同一文件�
 
 ## 应用 API
 
-将业务操作放在 Rust 后端的 `backend/src/tools/`，并通过 `src/opentool.ts` 调用。脚手架中的 `greet` 示例使用 OpenTool JSON-RPC；`backend/src/lib.rs` 负责创建 OpenTool 服务。
+将业务操作放在 Rust 后端的 `backend/src/tools/`，并通过 `src/opentool.ts` 调用。脚手架使用 `opentool-rust` 0.2.0。在 `backend/src/tools/mod.rs` 中用 OpenTool 2.0.0 格式描述 `greet` 等工具。`backend/src/lib.rs` 会在启动服务前校验工具描述。
+
+请求和响应均使用 JSON-RPC `"2.0"`。在 HTTP 和移动端 IPC 下，`streamCallOpenTool` 的回调接收小写的 `start`、`data` 和 `done` 事件。收到 `error` 时，Promise 立即以失败结束。如果流在收到 `done` 或 `error` 前中断，Promise 也会以失败结束。
 
 项目已预置 `agentos-sdk-ts`。需要调用 AgentOS Gateway 时，从 `src/lib/agentos.ts` 导入 `createAgentOSClient()`；客户端只会在函数调用时创建。可将 `.env.example` 复制为 `.env`，设置 `VITE_AGENTOS_GATEWAY_URL` 指定网关地址。该地址会打包进前端，不能在 `VITE_*` 变量中存放密钥或其他机密。业务操作继续通过 OpenTool 后端实现。
 

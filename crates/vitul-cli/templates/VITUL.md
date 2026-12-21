@@ -139,8 +139,15 @@ Running `vitul icon app-icon.png` also generates the macOS ICNS. Use
 ## Application APIs
 
 Put business operations in `backend/src/tools/` and call them through
-`src/opentool.ts`. The starter's `greet` example uses OpenTool JSON-RPC;
-`backend/src/lib.rs` creates the OpenTool server.
+`src/opentool.ts`. The starter uses `opentool-rust` 0.2.0. Describe tools such as
+`greet` in the OpenTool 2.0.0 document in `backend/src/tools/mod.rs`.
+`backend/src/lib.rs` validates the document before starting the server.
+
+Use JSON-RPC `"2.0"` for requests and responses. Over HTTP and mobile IPC,
+`streamCallOpenTool` delivers lowercase `start`, `data` and `done` events.
+An `error` event rejects the promise immediately. A stream that closes before
+`done` or `error` also rejects.
+
 The project includes `agentos-sdk-ts`. When your app needs AgentOS Gateway
 APIs, import `createAgentOSClient()` from `src/lib/agentos.ts`. It creates the
 client only when called. Copy `.env.example` to `.env` and set

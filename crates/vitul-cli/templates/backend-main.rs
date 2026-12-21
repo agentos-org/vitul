@@ -171,7 +171,7 @@ mod tests {
       .await
       .unwrap();
     let spec: serde_json::Value = serde_json::from_slice(&load_body).unwrap();
-    assert_eq!(spec["opentool"], "1.0.0");
+    assert_eq!(spec["opentool"], "2.0.0");
     let function = &spec["functions"][0];
     assert_eq!(function["name"], "greet");
     assert_eq!(
@@ -197,7 +197,7 @@ mod tests {
           .header(header::CONTENT_TYPE, "application/json")
           .body(Body::from(
             serde_json::to_vec(&json!({
-              "jsonrpc": "2.0.0",
+              "jsonrpc": "2.0",
               "id": "smoke-1",
               "method": "greet",
               "params": { "name": "Codex" }
@@ -213,6 +213,8 @@ mod tests {
       .await
       .unwrap();
     let greet_json: serde_json::Value = serde_json::from_slice(&greet_body).unwrap();
+    assert_eq!(greet_json["jsonrpc"], "2.0");
+    assert_eq!(greet_json["id"], "smoke-1");
     assert_eq!(greet_json["result"]["message"], "Hello, Codex!");
 
     let response = app
@@ -237,6 +239,39 @@ mod tests {
         .unwrap(),
       "http://localhost:1420"
     );
+  }
+
+  #[tokio::test]
+  async fn stream_call_ends_with_done_or_error() {
+    let server = super::create_server(std::iter::empty(), "127.0.0.1".to_owned(), 0)
+      .await
+      .unwrap();
+    for (method, expected) in [
+      ("greet", &["start", "data", "done"][..]),
+      ("missing", &["start", "error"][..]),
+    ] {
+      let request = json!({
+        "jsonrpc": "2.0", "id": "stream-1", "method": method, "params": { "name": "Ada" }
+      });
+      let response = server
+        .router()
+        .oneshot(
+          Request::post("/opentool/streamCall")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(request.to_string()))
+            .unwrap(),
+        )
+        .await
+        .unwrap();
+      assert_eq!(response.status(), StatusCode::OK);
+      let body = axum::body::to_bytes(response.into_body(), 4096).await.unwrap();
+      let events = std::str::from_utf8(&body)
+        .unwrap()
+        .lines()
+        .filter_map(|line| line.strip_prefix("event:").map(str::trim))
+        .collect::<Vec<_>>();
+      assert_eq!(events, expected);
+    }
   }
 }
 

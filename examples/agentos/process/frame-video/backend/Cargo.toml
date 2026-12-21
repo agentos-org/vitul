@@ -14,7 +14,7 @@ path = "src/lib.rs"
 [dependencies]
 async-trait = "0.1"
 axum = "0.7"
-opentool-rust = { git = "https://github.com/opentool-hub/opentool-rust", version = "0.1" }
+opentool-rust = "0.2.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync"] }

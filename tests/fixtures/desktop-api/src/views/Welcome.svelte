@@ -92,7 +92,7 @@
     </form>
     <p aria-live="polite">{openToolResult}</p>
     <p class="text-sm opacity-70">
-      The request goes to <code>/opentool/call</code> with a JSON-RPC 2.0.0
+      The request goes to <code>/opentool/call</code> with a JSON-RPC 2.0
       envelope. Business logic is not sent through a desktop command.
     </p>
   </section>

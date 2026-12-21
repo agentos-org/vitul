@@ -1,7 +1,7 @@
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 
 type JsonRpcResponse<T> = {
-  jsonrpc: "2.0.0";
+  jsonrpc: "2.0";
   id: string;
   result?: T;
   error?: { code: number; message: string };
@@ -9,9 +9,9 @@ type JsonRpcResponse<T> = {
 
 type OpenToolIpcEvent = { event: string; data: unknown };
 export type OpenToolStreamEvent<T> =
-  | { event: "START"; data: unknown }
-  | { event: "DATA"; data: T }
-  | { event: "DONE"; data: unknown };
+  | { event: "start"; data: unknown }
+  | { event: "data"; data: T }
+  | { event: "done"; data: unknown };
 type Transport = "http" | "ipc";
 
 export class OpenToolError extends Error {
@@ -76,7 +76,7 @@ function createRequestId(): string {
 
 function createRequest(method: string, params: Record<string, unknown>) {
   return {
-    jsonrpc: "2.0.0" as const,
+    jsonrpc: "2.0" as const,
     method,
     params,
     id: createRequestId(),
@@ -107,7 +107,7 @@ function readJsonRpcResponse<T>(value: unknown, id: string): JsonRpcResponse<T> 
     throw new Error("OpenTool response must be a JSON object.");
   }
   const response = value as JsonRpcResponse<T>;
-  if (response.jsonrpc !== "2.0.0") {
+  if (response.jsonrpc !== "2.0") {
     throw new Error("OpenTool response has an unsupported JSON-RPC version.");
   }
   if (response.id !== id) {
@@ -154,59 +154,47 @@ export async function streamCallOpenTool<T>(
   onEvent: (event: OpenToolStreamEvent<T>) => void,
 ): Promise<void> {
   const request = createRequest(method, params);
-  let sawDone = false;
-  let streamError: unknown;
-  const handleEvent = (frame: OpenToolIpcEvent) => {
-    // Existing OpenTool services may emit lowercase SSE event names while
-    // opentool-rust emits uppercase names. Normalize the wire event once so
-    // both transports deliver the same public event shape.
-    const event = frame.event.toUpperCase();
+  const handleEvent = (frame: OpenToolIpcEvent): boolean => {
+    const { event } = frame;
     switch (event) {
-      case "START":
+      case "start":
+      case "done":
         onEvent({ event, data: frame.data });
-        return;
-      case "DONE":
-        sawDone = true;
-        onEvent({ event, data: frame.data });
-        return;
-      case "DATA": {
+        return event === "done";
+      case "data": {
         const response = readJsonRpcResponse<T>(frame.data, request.id);
-        onEvent({ event: "DATA", data: response.result as T });
-        return;
+        onEvent({ event, data: response.result as T });
+        return false;
       }
-      case "ERROR": {
+      case "error": {
         const response = readJsonRpcResponse<never>(frame.data, request.id);
-        throw new Error(`Unexpected successful OpenTool ERROR event: ${JSON.stringify(response)}`);
+        throw new Error(`Unexpected successful OpenTool error event: ${JSON.stringify(response)}`);
       }
       default:
         throw new Error(`Unsupported OpenTool stream event: ${frame.event}`);
     }
   };
-  const receiveEvent = (frame: OpenToolIpcEvent) => {
-    if (streamError !== undefined) return;
-    try {
-      handleEvent(frame);
-    } catch (error) {
-      streamError = error;
-    }
-  };
 
   if ((await getTransport()) === "ipc") {
-    let resolveDone!: () => void;
-    const channelDone = new Promise<void>((resolve) => {
-      resolveDone = resolve;
+    const channel = new Channel<OpenToolIpcEvent>();
+    // The invocation can finish before the final channel message arrives.
+    const channelDone = new Promise<void>((resolve, reject) => {
+      let finished = false;
+      channel.onmessage = (frame) => {
+        if (finished) return;
+        try {
+          finished = handleEvent(frame);
+          if (finished) resolve();
+        } catch (error) {
+          finished = true;
+          reject(error);
+        }
+      };
     });
-    const channel = new Channel<OpenToolIpcEvent>((frame) => {
-      if (frame.event === "DONE") resolveDone();
-      receiveEvent(frame);
-    });
-    await invoke("opentool_ipc", {
-      operation: "streamCall",
-      request,
-      onEvent: channel,
-    });
-    await channelDone;
-    if (streamError !== undefined) throw streamError;
+    await Promise.all([
+      invoke("opentool_ipc", { operation: "streamCall", request, onEvent: channel }),
+      channelDone,
+    ]);
     return;
   }
 
@@ -219,9 +207,10 @@ export async function streamCallOpenTool<T>(
   if (!response.ok) {
     throw new Error(`OpenTool stream request failed: HTTP ${response.status}`);
   }
-  for await (const frame of readSse(response)) receiveEvent(frame);
-  if (streamError !== undefined) throw streamError;
-  if (!sawDone) onEvent({ event: "DONE", data: { DONE: method } });
+  for await (const frame of readSse(response)) {
+    if (handleEvent(frame)) return;
+  }
+  throw new Error("OpenTool stream ended before a terminal event.");
 }
 
 async function* readSse(response: Response): AsyncGenerator<OpenToolIpcEvent> {
@@ -242,22 +231,26 @@ async function* readSse(response: Response): AsyncGenerator<OpenToolIpcEvent> {
     return { event, data: JSON.parse(data.join("\n")) as unknown };
   };
 
-  while (true) {
-    const { done, value } = await reader.read();
-    pending += decoder.decode(value, { stream: !done });
-    pending = pending.replace(/\r\n/g, "\n");
-    let boundary = pending.indexOf("\n\n");
-    while (boundary >= 0) {
-      const frame = pending.slice(0, boundary);
-      pending = pending.slice(boundary + 2);
-      const parsed = parseFrame(frame);
-      if (parsed) yield parsed;
-      boundary = pending.indexOf("\n\n");
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      pending += decoder.decode(value, { stream: !done });
+      pending = pending.replace(/\r\n/g, "\n");
+      let boundary = pending.indexOf("\n\n");
+      while (boundary >= 0) {
+        const frame = pending.slice(0, boundary);
+        pending = pending.slice(boundary + 2);
+        const parsed = parseFrame(frame);
+        if (parsed) yield parsed;
+        boundary = pending.indexOf("\n\n");
+      }
+      if (done) break;
     }
-    if (done) break;
-  }
-  if (pending.trim()) {
-    const parsed = parseFrame(pending);
-    if (parsed) yield parsed;
+    if (pending.trim()) {
+      const parsed = parseFrame(pending);
+      if (parsed) yield parsed;
+    }
+  } finally {
+    await reader.cancel();
   }
 }

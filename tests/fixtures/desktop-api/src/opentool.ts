@@ -1,7 +1,7 @@
 import { invoke, isTauri } from '@tauri-apps/api/core'
 
 type JsonRpcResponse<T> = {
-  jsonrpc: string
+  jsonrpc: '2.0'
   id: string
   result?: T
   error?: { code: number; message: string }
@@ -41,7 +41,7 @@ export async function callOpenTool<T>(
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0.0', method, params, id })
+    body: JSON.stringify({ jsonrpc: '2.0', method, params, id })
   })
 
   if (!response.ok) {
@@ -49,7 +49,7 @@ export async function callOpenTool<T>(
   }
 
   const body = (await response.json()) as JsonRpcResponse<T>
-  if (body.jsonrpc !== '2.0.0') {
+  if (body.jsonrpc !== '2.0') {
     throw new OpenToolError('OpenTool response has an unsupported JSON-RPC version.')
   }
   if (body.id !== id) {
