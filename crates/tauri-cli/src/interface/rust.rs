@@ -1935,7 +1935,8 @@ mod tests {
   #[test]
   #[serial_test::serial]
   fn parse_target_dir_from_opts() {
-    let dirs = crate::helpers::app_paths::resolve_dirs();
+    // Cargo metadata only needs a manifest, independent of app discovery.
+    let crate_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     let current_dir = std::env::current_dir().unwrap();
 
     let options = Options {
@@ -1952,11 +1953,11 @@ mod tests {
     };
 
     assert_eq!(
-      get_target_dir(None, &options, dirs.tauri).unwrap(),
+      get_target_dir(None, &options, crate_dir).unwrap(),
       current_dir.join("path/to/some/dir/release")
     );
     assert_eq!(
-      get_target_dir(Some("x86_64-pc-windows-msvc"), &options, dirs.tauri).unwrap(),
+      get_target_dir(Some("x86_64-pc-windows-msvc"), &options, crate_dir).unwrap(),
       current_dir
         .join("path/to/some/dir")
         .join("x86_64-pc-windows-msvc")
@@ -1976,13 +1977,13 @@ mod tests {
 
     #[cfg(windows)]
     assert!(
-      get_target_dir(Some("x86_64-pc-windows-msvc"), &options, dirs.tauri)
+      get_target_dir(Some("x86_64-pc-windows-msvc"), &options, crate_dir)
         .unwrap()
         .ends_with("x86_64-pc-windows-msvc\\release")
     );
     #[cfg(not(windows))]
     assert!(
-      get_target_dir(Some("x86_64-pc-windows-msvc"), &options, dirs.tauri)
+      get_target_dir(Some("x86_64-pc-windows-msvc"), &options, crate_dir)
         .unwrap()
         .ends_with("x86_64-pc-windows-msvc/release")
     );
@@ -1991,11 +1992,11 @@ mod tests {
     {
       unsafe { std::env::set_var("CARGO_TARGET_DIR", "D:\\path\\to\\env\\dir") };
       assert_eq!(
-        get_target_dir(None, &options, dirs.tauri).unwrap(),
+        get_target_dir(None, &options, crate_dir).unwrap(),
         PathBuf::from("D:\\path\\to\\env\\dir\\release")
       );
       assert_eq!(
-        get_target_dir(Some("x86_64-pc-windows-msvc"), &options, dirs.tauri).unwrap(),
+        get_target_dir(Some("x86_64-pc-windows-msvc"), &options, crate_dir).unwrap(),
         PathBuf::from("D:\\path\\to\\env\\dir\\x86_64-pc-windows-msvc\\release")
       );
     }
@@ -2004,11 +2005,11 @@ mod tests {
     {
       unsafe { std::env::set_var("CARGO_TARGET_DIR", "/path/to/env/dir") };
       assert_eq!(
-        get_target_dir(None, &options, dirs.tauri).unwrap(),
+        get_target_dir(None, &options, crate_dir).unwrap(),
         PathBuf::from("/path/to/env/dir/release")
       );
       assert_eq!(
-        get_target_dir(Some("x86_64-pc-windows-msvc"), &options, dirs.tauri).unwrap(),
+        get_target_dir(Some("x86_64-pc-windows-msvc"), &options, crate_dir).unwrap(),
         PathBuf::from("/path/to/env/dir/x86_64-pc-windows-msvc/release")
       );
     }
