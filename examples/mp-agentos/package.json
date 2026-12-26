@@ -1,0 +1,24 @@
+{
+  "name": "vitul-notes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "vitul": "vitul",
+    "dev": "vitul dev --target mp-agentos",
+    "build": "vitul build --target mp-agentos",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@litevar/vitul-mp-agentos": "workspace:*",
+    "opentool-ts": "4.0.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@litevar/vitul-cli": "workspace:*",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "~6.0.3"
+  }
+}

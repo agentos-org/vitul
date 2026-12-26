@@ -4,6 +4,7 @@ Examples are grouped by what they demonstrate:
 
 - [Starter](starter/README.md) contains the recommended Vitul desktop and
   AgentOS starter app.
+- [Vitul Notes (`mp-agentos`)](mp-agentos/README.md) covers safe insets, QR preview, async storage and chat grants.
 - [AgentOS apps](agentos/README.md) groups installable AgentOS examples by
   package runtime profile.
 

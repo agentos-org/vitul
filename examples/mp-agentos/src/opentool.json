@@ -1,0 +1,24 @@
+{
+  "opentool": "2.0.0",
+  "info": { "title": "Vitul Notes", "version": "1.0.0" },
+  "functions": [
+    {
+      "name": "notes_list",
+      "description": "List notes in the authorized notebook.",
+      "parameters": [],
+      "return": { "name": "result", "schema": { "type": "object" } }
+    },
+    {
+      "name": "notes_add",
+      "description": "Append a short note to the authorized notebook.",
+      "parameters": [
+        {
+          "name": "text",
+          "schema": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "required": true
+        }
+      ],
+      "return": { "name": "result", "schema": { "type": "object" } }
+    }
+  ]
+}

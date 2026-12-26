@@ -31,9 +31,25 @@ Vitul 是一套以 OpenTool 为核心的应用开发工具链。macOS、Windows�
 | ---------------- | ------------------------------ | ------------- | ---------------------------------------------------------------------- |
 | macOS 和 Windows | 系统 WebView                   | 平台宿主 IPC  | 基于 HTTP/JSON-RPC 的 OpenTool                                         |
 | Android 和 iOS   | 系统 WebView                   | Tauri IPC     | 通过 Tauri IPC 传递 OpenTool JSON-RPC；`streamCall` 使用 Tauri Channel |
+| AgentOS 小程序 | Flutter 系统 WebView | AgentOS Web Bridge | 可选 TypeScript OpenTool，运行在 QuickJS-NG |
 | AgentOS          | 基于 Chromium 的嵌入式 WebView | 宿主 IPC 桥接 | 基于 HTTP/JSON-RPC 的 OpenTool                                         |
 
 业务操作放在 OpenTool 后端中。窗口控制、对话框、剪贴板、通知等操作通过宿主 API 桥接执行。
+
+## AgentOS 小程序
+
+用 `vitul create field-notes --template mp-agentos` 显式创建小程序。
+默认模板继续使用 Rust 后端。已有 v2 项目可按需添加 `mpAgentos` 配置和
+`@litevar/vitul-mp-agentos` 依赖。
+
+```sh
+pnpm vitul dev --target mp-agentos
+pnpm vitul build --target mp-agentos
+```
+
+可在浏览器预览，或用已登录的 AgentOS Mobile 开发版扫描终端二维码。Android 和 iOS 共用
+`dist-mp-agentos/` 下的同一个 `.agt`。参阅[源码使用、权限与协议](docs/mp-agentos-zh_CN.md)
+及[随手记示例](examples/mp-agentos/README.md)。
 
 ## 熟悉 Tauri？
 

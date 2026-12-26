@@ -1,0 +1,62 @@
+/* Opt-in. Only controls receive insets. The canvas paints edge to edge. */
+.vm-layout,
+.vm-safe {
+  --vm-t: var(--agentos-safe-top, env(safe-area-inset-top, 0px));
+  --vm-r: var(--agentos-safe-right, env(safe-area-inset-right, 0px));
+  --vm-b: var(--agentos-safe-bottom, env(safe-area-inset-bottom, 0px));
+  --vm-l: var(--agentos-safe-left, env(safe-area-inset-left, 0px));
+  box-sizing: border-box;
+}
+.vm-safe {
+  padding: var(--vm-t) var(--vm-r) var(--vm-b) var(--vm-l);
+}
+.vm-layout {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.vm-layout > * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.vm-header,
+.vm-bottom {
+  flex: none;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding-inline: calc(var(--vm-l) + 16px) calc(var(--vm-r) + 16px);
+}
+.vm-header {
+  padding-top: var(--vm-t);
+  min-height: calc(var(--vm-t) + 56px);
+  padding-left: calc(var(--vm-l) + max(16px, var(--agentos-header-left, 0px)));
+  padding-right: calc(var(--vm-r) + var(--agentos-header-right, 112px));
+}
+.vm-header strong {
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vm-content {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-inline: var(--vm-l) var(--vm-r);
+}
+.vm-content:first-child {
+  padding-top: calc(var(--vm-t) + 56px);
+}
+.vm-content:last-child {
+  padding-bottom: var(--vm-b);
+}
+.vm-bottom {
+  padding-block: 10px calc(10px + var(--vm-b));
+  padding-left: calc(var(--vm-l) + var(--agentos-footer-left, 16px));
+  padding-right: calc(var(--vm-r) + var(--agentos-footer-right, 16px));
+}

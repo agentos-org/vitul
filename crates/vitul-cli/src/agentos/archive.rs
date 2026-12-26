@@ -7,7 +7,7 @@ use std::{
   process::Command,
 };
 
-pub(super) fn archive_command(staging_root: &Path, archive_path: &Path) -> Result<Command> {
+pub(crate) fn archive_command(staging_root: &Path, archive_path: &Path) -> Result<Command> {
   let list_file = tempfile::tempfile().context("could not create the AgentOS archive file list")?;
   let mut entries = BufWriter::new(list_file);
   // List the root and manifest first. NUL separators preserve filenames with newlines.

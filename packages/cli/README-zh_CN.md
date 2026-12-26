@@ -4,6 +4,13 @@
 
 Vitul CLI 面向用户提供 `vitul` 命令。它负责运行 Vitul 应用生命周期命令，并在需要时使用从 Tauri 派生的桌面工具。
 
+## AgentOS 小程序
+
+使用 `vitul create notes --template mp-agentos` 创建小程序，随后对 `dev`
+和 `build` 显式指定 `--target mp-agentos`。需要 Node.js 22.12+ 和
+`@litevar/vitul-mp-agentos`。参阅[源码配置与扫码联调](../../docs/mp-agentos-zh_CN.md)。
+独立 Android、iOS 应用继续使用原有命令。
+
 ## npm 包
 
 此包提供 `vitul` 和 `create-vitul-app` 命令包使用的原生 JavaScript 绑定。新项目也会将 `@litevar/vitul-cli` 安装为开发依赖，用于提供 `vitul` 项目脚本命令。

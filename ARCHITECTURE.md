@@ -39,6 +39,20 @@ notification, and URL-opening calls to the desktop APIs. `vitul dev` starts the
 OpenTool backend on a loopback port and exposes its endpoint to the frontend
 through the desktop IPC layer.
 
+### Mini programs
+
+Mini programs follow the naming pattern `mp-<platform>` for the CLI target
+and template, and `@litevar/vitul-mp-<platform>` for the SDK. The only
+implemented target is [`mp-agentos`](docs/mp-agentos.md). A future WeChat
+integration would use `mp-wechat` and `@litevar/vitul-mp-wechat`.
+
+`crates/vitul-cli/src/mp_agentos` validates `mpAgentos` in `vitul.conf.json`
+and writes `"platform": "mp-agentos"` to `app.json`. The SDK in
+`packages/mp-agentos` provides layout components, the bridge, Vite preview
+and JS bundling. AgentOS Mobile runs QuickJS-NG, checks permissions and
+handles native I/O. The same project can keep its Rust backend for desktop
+and AgentOS Linux.
+
 ### Android and iOS
 
 The mobile target uses the platform WebView and Tauri IPC. The native app links

@@ -1390,3 +1390,18 @@ fn inspect_reports_effective_configuration_without_claiming_runtime_verification
     assert!(stdout.contains(expected), "missing {expected} in {stdout}");
   }
 }
+
+#[test]
+fn building_all_linux_targets_never_checks_or_builds_mp_agentos() {
+  let (root, mut config) = project();
+  config["mpAgentos"] = json!({"frontend":{"entry":"../invalid"}});
+  write_config(root.path(), &config);
+  assert_cli_success(
+    invoke(root.path(), &["build", "--target", "agentos"]),
+    "Linux ignoring Mobile",
+  );
+  for arch in ["arm64", "x64"] {
+    assert_eq!(package_manifest(root.path(), arch)["architecture"], arch);
+  }
+  assert!(!root.path().join("dist-mp-agentos").exists());
+}

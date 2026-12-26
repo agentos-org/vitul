@@ -1,0 +1,257 @@
+# 用 `mp-agentos` 开发 AgentOS 小程序
+
+[English](mp-agentos.md) · [随手记示例](../examples/mp-agentos/) · [`@litevar/vitul-mp-agentos`](../packages/mp-agentos/)
+
+CLI 目标、模板和 `app.json` 的 `platform` 均使用 `mp-agentos`。
+项目配置写入 `vitul.conf.json` 的 `mpAgentos` 字段。Android 和 iOS 上的
+AgentOS Mobile 共用同一个 `.agt` 包。宿主对本地包和扫码会话都严格校验平台名，
+已有开发环境需要同步更新宿主、重新打包并重新配对。
+
+页面在系统 WebView 中运行。可选的 TypeScript OpenTool 在 Flutter 进程的独立 QuickJS 实例中运行。
+这条构建路径只需要可用的 Vitul CLI、Node.js 22.12+、pnpm 和 tar，无需配置
+Rust 业务后端、Docker、Android SDK 或 Xcode。
+
+## 从源码试用
+
+在 Vitul 根目录执行下面的命令。编译仓库里的 CLI 本身需要 Rust 工具链。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @litevar/vitul-cli run build:debug
+pnpm --filter vitul-notes check
+pnpm --filter vitul-notes dev
+```
+
+在另一个终端执行 `pnpm --filter vitul-notes build`。检查
+`examples/mp-agentos/dist-mp-agentos/` 下的包，可用 `tar -tzf <包路径>` 查看内容。
+示例只请求 `storage`。添加一条笔记、旋转屏幕、切到英文和深色，然后删除笔记。
+
+## 新建项目或复用桌面项目
+
+在项目目录内，`pnpm dev`、`pnpm build` 是模板配置的快捷方式。
+Rust 二进制 `vitul`、`cargo vitul` 和 npm CLI 接受相同的 `--target mp-agentos`、
+`--target=mp-agentos` 或 `-t mp-agentos`。
+
+```sh
+vitul create field-notes --template mp-agentos --identifier org.example.fieldnotes
+cd field-notes
+pnpm install
+pnpm vitul dev --target mp-agentos
+pnpm vitul build --target mp-agentos
+```
+
+在 npm 配套版本发布前，把 `VITUL_ROOT` 设为以上已构建的 Vitul 仓库绝对路径，
+可用 `node "$VITUL_ROOT/packages/cli/vitul.js" create ...` 替代全局命令。
+在新项目的 `pnpm install` 之前执行下面这一步。本机链接只用于开发。
+
+```sh
+npm pkg set "dependencies.@litevar/vitul-mp-agentos=link:$VITUL_ROOT/packages/mp-agentos" \
+  "devDependencies.@litevar/vitul-cli=link:$VITUL_ROOT/packages/cli"
+```
+
+```text
+vitul.conf.json
+icon.png
+package.json
+tsconfig.json
+src/
+  main.tsx
+  style.css
+  opentool.ts
+  opentool.json
+```
+
+已有项目可按需添加 `@litevar/vitul-mp-agentos`、入口和根配置的 `mpAgentos` 段。
+保留 `backend/` 中的 Rust OpenTool 以及原有桌面和 Linux 构建命令。
+可复用 `src/main.tsx` 或 `index.html`，也可以在 `src/mp-agentos/` 新建入口，
+共享组件、参数类型和方法名。仅 `mp-agentos` 构建会将解析到 `src/opentool.ts` 的相对导入
+替换为小程序 Bridge。将调用窗口、Tauri IPC 或流式接口的逻辑留在其他平台入口。
+该目标使用独立 Vite 配置，不读取项目 Vite 配置、环境文件或复制 `public/`，
+资源通过相对路径导入。按需移植插件、别名与样式。
+`agentos.targets` 仍只用于 Linux。`vitul android`、`vitul ios` 仍构建独立应用。
+
+## 根配置
+
+以下配置展示了全部权限，使用时只保留需要的权限。路径从项目根目录开始。
+`frontend.entry` 接受 HTML、JS、MJS、JSX、TS 或 TSX。脚本入口自动生成含
+`#root` 的页面。纯 Web 最小配置为
+`"mpAgentos":{"frontend":{"entry":"index.html"},"icon":"icon.png"}`。
+脚本入口与工具入口必须分开。不提供工具就省略整个 `opentool`。
+不提供 `schema` 时所有工具只供页面使用。
+
+```json
+{
+  "schemaVersion": 2,
+  "identifier": "org.example.notes",
+  "productName": "Notes",
+  "version": "1.0.0",
+  "mpAgentos": {
+    "nameZh": "笔记",
+    "minHostVersion": "1.0.0",
+    "icon": "icon.png",
+    "frontend": { "entry": "src/main.tsx" },
+    "opentool": { "entry": "src/opentool.ts", "schema": "src/opentool.json" },
+    "permissions": ["storage", "fs.app", "file.user-selected", "network"],
+    "network": { "allowedDomains": ["api.example.org"] }
+  }
+}
+```
+
+`identifier` 转为小写反向域名 `bundleId`，发布后应保持稳定。版本与可选
+`minHostVersion` 使用规范 SemVer，当前宿主实现的协议兼容版本为 `1.0.0`。
+`nameZh`、`icon` 可分别回退到根 `nameZh`、`bundle.icon` 中的 PNG。
+图标最大 4096 × 4096 和 1 MiB。禁止绝对路径、路径穿越、符号链接和包外资源。
+
+## 开发与扫码
+
+- 浏览器使用本机回环地址，默认端口 1420，被占用时自动换端口。用 `--port 1510` 固定端口，
+  `--no-qr` 关闭局域网入口。预览器提供 320、390、412 像素，横竖屏、明暗、语言、
+  安全区和胶囊模拟。Mock Bridge 调用 QuickJS，存储和文件为内存模拟，网络返回示例响应。
+- 真机和开发机连接同一私有 IPv4 局域网。在已登录的 AgentOS Mobile 开发版「扫一扫」
+  中扫描终端二维码，核对地址、权限和域名后确认。多网卡时指定 `--host 192.168.1.20`
+  等本机地址。二维码使用独立的局域网临时端口，请允许防火墙放行该端口。不要公开二维码或终端日志。
+- 二维码内容为 `vitul://dev/<IPv4>/<port>/<证书 SHA-256>/<一次性票据>`。
+  票据有效 5 分钟，用一次即失效。交互终端输入 `q` 再回车刷新，或重启命令。
+  Flutter 校验证书指纹后通过 HTTPS 配对，凭据由原生端持有。会话最长两小时。
+  可查看页面控制台消息，避免输出敏感内容。页面使用 Vite HMR，工具变更在下次调用时生效。
+  配置、权限变化需要重新启动并配对。关闭调试页面会清理会话数据。
+- 本地联调可将包导入「我的文件」并点开，核对摘要和权限后运行。扫码和本地未签名包
+  仅在 Debug 或显式 `--dart-define=VITUL_DEVELOPMENT=true` 的测试宿主启用。
+  只运行可信开发代码。未签名包按账号、应用 ID 和包摘要隔离数据，重新打包可能得到新目录。
+
+## Manifest v1 与归档
+
+包名为 `dist-mp-agentos/<规范化应用名>-<version>-mp-agentos.agt`。归档采用 tar.gz。
+首个文件是根目录的 `app.json`。其他文件为 `icon.png`、`web/index.html`、
+`web/assets/` 中的本地资源和下面实际声明的可选工具文件。
+沿用 AgentOS 的 `name_zh`。上面的配置生成以下字段。
+
+```json
+{
+  "manifestVersion": 1,
+  "platform": "mp-agentos",
+  "appType": "miniapp",
+  "architecture": "any",
+  "bundleId": "org.example.notes",
+  "name": "Notes",
+  "name_zh": "笔记",
+  "version": "1.0.0",
+  "minHostVersion": "1.0.0",
+  "icon": "icon.png",
+  "frontend": { "entry": "web/index.html" },
+  "opentool": {
+    "runtime": "quickjs",
+    "entry": "opentool/opentool.js",
+    "schema": "opentool/opentool.json"
+  },
+  "permissions": ["storage", "fs.app", "file.user-selected", "network"],
+  "network": { "allowedDomains": ["api.example.org"] }
+}
+```
+
+`permissions` 始终存在，默认空数组。中文名、最低版本、网络、工具和描述文件均按需省略。
+包内无商店编号、下载地址和安装路径。独立临时目录只收集允许的运行文件，
+不携带原生二进制、sidecar、源码映射、模拟外框、Mock 或调试入口。
+构建限制为 1000 个前端与脚本文件、总计 56 MiB，压缩包最多 32 MiB。
+宿主还限制解压后的 tar 为 64 MiB，工具脚本为 4 MiB，描述文件为 1 MiB。
+归档完成后原子替换同名包并打印路径、字节数和 SHA-256。失败会保留上次的包。
+
+## WebView 和布局
+
+只在 `mp-agentos` 入口导入 `@litevar/vitul-mp-agentos/style.css`。
+从 `@litevar/vitul-mp-agentos/react` 导入 `MiniAppLayout`，按顺序放入
+`MiniAppHeader`、`MiniAppContent`、`MiniAppBottomBar`。
+`SafeArea` 可用于独立内容，避免与已有安全区内边距叠加。
+`useMiniAppLayout()` 读取尺寸、语言、主题和胶囊矩形。
+
+- 入口设置 `width=device-width,initial-scale=1,viewport-fit=cover`，背景铺满动态视口。
+  交互区读取 `--agentos-safe-top/right/bottom/left` 四个变量，缺失时回退
+  `env(safe-area-inset-*)`。Flutter 已处理软键盘高度。不要再次扣除。
+- 正式胶囊由 Flutter 绘制。默认在顶部安全区下方右侧预留 112 × 56 CSS px。
+  新宿主用 `--agentos-capsule-x/y/width/height` 报告屏幕内的实际矩形，
+  并在拖动和旋转时更新 `--agentos-header-left/right` 和 `--agentos-footer-left/right`。
+- WebView 只加载临时回环地址下的页面资源。CSP 限制页面直连、外部脚本、表单与嵌套页面。
+  业务网络使用工具中的 `host.http.request`。没有本地 HTTP OpenTool 服务。
+
+## QuickJS 与异步宿主 API
+
+工具编译为单一 ES2020 neutral IIFE。可以使用 `opentool-ts/opentool-tool`。
+`defineTool` 安装 `globalThis.callTool = async ({method, params, snapshot}) => ...`。
+输入和结果须能 JSON 序列化，返回 Promise，解析值须为对象。宿主提供快照，
+通用小程序默认 `{}`。每次新建实例，内存 48 MiB，脚本累计执行 2 秒，
+含原生等待总计 30 秒，最多 64 次宿主请求。没有 Node、DOM、模块加载器或定时器。
+同一数据目录的调用串行执行。下例仅需要 `storage`。
+
+```ts
+import { defineTool, host } from '@litevar/vitul-mp-agentos/runtime'
+
+defineTool(async ({ method, params, snapshot }) => {
+  if (method === 'read_note') {
+    return { text: await host.storage.get<string>('note') }
+  }
+  if (method === 'save_note' && typeof params.text === 'string') {
+    await host.storage.set('note', params.text)
+    return { saved: true }
+  }
+  return { error: 'invalid_request' }
+})
+```
+
+| 权限 | 通过 `@litevar/vitul-mp-agentos/runtime` 调用 | 宿主约束 |
+| --- | --- | --- |
+| `storage` | `host.storage.get/set/remove` | JSON 键值，缺失返回 null |
+| `fs.app` | `host.fs.readText/writeText/remove` | 应用私有相对路径，禁止父目录与绝对路径 |
+| `file.user-selected` | `host.file.pick/readText/writeText` | 前台选择 txt、md、csv、json，使用临时句柄，写入前再次确认并校验版本，最多 512 KiB |
+| `network` | `host.http.request(url, {method, body})` | 同时声明非空 `network.allowedDomains`，返回 `{status, body}` |
+
+私有存储和文件共享 16 MiB、1024 项配额，单项最多 1 MiB。
+白名单只接受完整小写域名，无通配符、IP、协议或路径，不隐含子域名。
+仅支持 HTTPS 443 的 GET 和 POST，POST 的 `body` 传 JSON 字符串。
+宿主检查解析地址，连接已校验的公网 IP 并以原域名校验 TLS。
+不接受重定向与系统代理，收发各限 1 MiB，超时 12 秒。
+
+## Bridge 1.0 与对话授权
+
+页面使用 `import { callOpenTool } from '@litevar/vitul-mp-agentos'`，例如
+`await callOpenTool('save_note', { text: 'hello' })`。
+首选 `window.agentos.bridge.request`，兼容 `window.agentosMobile.bridge.request`。
+这两个名称属于宿主 WebView 接口。项目配置字段使用 `mpAgentos`。
+下面是请求及成功响应。内外层 ID 必须匹配。
+
+```json
+{
+  "id": "1",
+  "protocol": "agentos.web.bridge",
+  "protocolVersion": "1.0",
+  "method": "POST",
+  "path": "/opentool/call",
+  "body": {
+    "jsonrpc": "2.0", "id": "1",
+    "method": "save_note", "params": { "text": "hello" }
+  }
+}
+```
+
+```json
+{
+  "id": "1", "ok": true, "status": 200,
+  "body": { "jsonrpc": "2.0", "id": "1", "result": { "saved": true } }
+}
+```
+
+传输失败、JSON-RPC 错误、`result.error` 或响应结构错误都会使调用失败。
+缺少 Bridge 时返回 `bridge_unavailable`。无流式或 HTTP 回退。
+`opentool.json` 使用 OpenTool 2.0.0，`functions` 只列出可授权方法，
+最多 32 个，名称由 1 至 48 个英文字母、数字、下划线组成。示例只声明新增和列出笔记。
+本地包可通过原生胶囊授权当前对话，需模型支持工具调用。授权后关闭页面仍可执行，
+结果会发送给该对话的模型。可通过对话中的应用标签撤销。更换账号或进程退出后需重新授权。
+调试会话不能向 Harness 注册工具，后台调用无法选择用户文件。
+
+## 宿主配合与边界
+
+原有 Flutter 已提供全屏 WebView、安全区、胶囊、应用切换、内置应用 QuickJS 和
+`agentos.web.bridge` 请求信封。本次在两仓同步实现了提议的 Manifest v1、通用通道、
+动态胶囊、异步宿主 API、权限检查、对话授权和扫码调试。旧宿主需要同步升级。
+现有 Cory 和 Toney 继续使用各自的内置实现。公开分发前还需要发布配套 npm 包，
+确定签名和开发者身份、安装与升级策略、数据迁移和生产隔离。Agent Store、正式安装器
+和预装应用迁移不在本次范围内。

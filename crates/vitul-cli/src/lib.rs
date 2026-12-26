@@ -3,12 +3,36 @@ mod agentos_config;
 mod dev;
 mod init;
 mod macos_icon;
+mod mp_agentos;
 mod project_config;
 
 use anyhow::Context;
 use std::{ffi::OsString, path::PathBuf};
 
-const HELP: &str = "Vitul application toolchain\n\nUSAGE:\n  vitul <COMMAND> [OPTIONS]\n\nCOMMANDS:\n  create <PROJECT>    Create an app with Vitul's preset web stack\n  init <PROJECT>      Alias for create\n  agentos <COMMAND>   Create, inspect, or validate the root AgentOS config\n  dev                 Run a desktop app with its OpenTool backend\n  build               Build a desktop app or an AgentOS package\n  info, icon, plugin, signer, bundle, android, ios, ...\n                      Run desktop and mobile tooling through Vitul\n\nPRESET APP STACK:\n  React + TypeScript, Tailwind CSS, Vite, and pnpm\n\nTARGETS:\n  agentos             Build every declared AgentOS target\n  agentos/arm64       Build an AgentOS ARM64 .agt package\n  agentos/x64         Build an AgentOS x64 .agt package\n\nCREATE OPTIONS:\n  --product-name <NAME>  Set the app display name (default: directory name)\n  --window-title <TITLE> Set the desktop window title (default: product name)\n\nCONFIGURATION:\n  Vitul apps use one root vitul.conf.json for desktop, mobile, and AgentOS.\n";
+const HELP: &str = "Vitul application toolchain\n\nUSAGE:\n  vitul <COMMAND> [OPTIONS]\n\nCOMMANDS:\n  create <PROJECT>    Create an app with Vitul's preset web stack\n  init <PROJECT>      Alias for create\n  agentos <COMMAND>   Create, inspect, or validate the root AgentOS config\n  dev                 Run a desktop app or preview an AgentOS mini program\n  build               Build a desktop app, AgentOS package or mini program\n  info, icon, plugin, signer, bundle, android, ios, ...\n                      Run desktop and mobile tooling through Vitul\n\nPRESET APP STACK:\n  React + TypeScript, Tailwind CSS, Vite, and pnpm\n\nTARGETS:\n  mp-agentos          Preview (dev) or package (build) an AgentOS mini program\n  agentos             Build every declared AgentOS Linux target\n  agentos/arm64       Build an AgentOS ARM64 .agt package\n  agentos/x64         Build an AgentOS x64 .agt package\n\nCREATE OPTIONS:\n  --template mp-agentos  Create an AgentOS mini program\n  --product-name <NAME>  Set the app display name (default: directory name)\n  --window-title <TITLE> Set the desktop window title (default: product name)\n\nCONFIGURATION:\n  Vitul apps use one root vitul.conf.json for desktop, mobile, and AgentOS.\n";
+
+// Reject unknown mini program / AgentOS targets before a desktop build can
+// run project scripts. Arguments following "--" belong to the app.
+fn has_mp_agentos_target(args: &[OsString]) -> anyhow::Result<bool> {
+  let mut found = false;
+  let mut args = args.iter().take_while(|arg| *arg != "--");
+  while let Some(arg) = args.next() {
+    let target = match arg.to_str() {
+      Some("--target" | "-t") => args.next().and_then(|v| v.to_str()),
+      Some(arg) => arg.strip_prefix("--target="),
+      None => None,
+    };
+    match target {
+      Some(mp_agentos::TARGET) => found = true,
+      Some("agentos-arm64" | "agentos-x64") => {}
+      Some(name) if name.starts_with("mp-") || name.starts_with("agentos-") => {
+        anyhow::bail!("unsupported Vitul target: {name}. See vitul --help")
+      }
+      _ => {}
+    }
+  }
+  Ok(found)
+}
 
 pub fn run() -> anyhow::Result<()> {
   let args = std::env::args_os().skip(1).collect::<Vec<_>>();
@@ -25,6 +49,9 @@ pub fn run_vitul_with_args(args: Vec<OsString>) -> anyhow::Result<()> {
   let command = command.to_string_lossy();
   let args = args.collect::<Vec<_>>();
 
+  if matches!(command.as_ref(), "build" | "dev") && has_mp_agentos_target(&args)? {
+    return mp_agentos::run(&project_root()?, &command, &args);
+  }
   match command.as_ref() {
     "-h" | "--help" | "help" => print!("{HELP}"),
     "-V" | "--version" => println!("vitul {}", env!("CARGO_PKG_VERSION")),
@@ -49,7 +76,10 @@ pub fn run_compat_with_args(args: Vec<OsString>, bin_name: Option<String>) -> an
     && option_value(&args, "--target", "-t")
       .is_some_and(|target| target == "agentos" || target.starts_with("agentos/"));
 
-  if command.as_deref() == Some("agentos")
+  let is_mp_agentos =
+    matches!(command.as_deref(), Some("dev" | "build")) && has_mp_agentos_target(&args)?;
+  if is_mp_agentos
+    || command.as_deref() == Some("agentos")
     || (!wants_help
       && (is_agentos_build
         || (command.as_deref() == Some("build") && is_vitul_project)

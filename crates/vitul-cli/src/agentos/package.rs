@@ -681,7 +681,7 @@ fn set_executable(_path: &Path) -> Result<()> {
   bail!("AgentOS ARM64 packaging requires a Unix host to create an executable launcher")
 }
 
-fn archive_name(name: &str) -> String {
+pub(crate) fn archive_name(name: &str) -> String {
   let mut result = String::new();
   for character in name.chars().flat_map(char::to_lowercase) {
     if character.is_ascii_alphanumeric() {

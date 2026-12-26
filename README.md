@@ -36,11 +36,28 @@ replace root config with another version's example or a packaged manifest.
 | ----------------- | ------------------------------- | ----------------- | ------------------------------------------------------------------- |
 | macOS and Windows | System WebView                  | Host-specific IPC | OpenTool over HTTP/JSON-RPC                                         |
 | Android and iOS   | System WebView                  | Tauri IPC         | OpenTool JSON-RPC over Tauri IPC; `streamCall` uses a Tauri Channel |
+| AgentOS mini programs | Flutter system WebView | AgentOS Web Bridge | Optional TypeScript OpenTool on QuickJS-NG |
 | AgentOS           | Embedded Chromium-based WebView | Host IPC bridge   | OpenTool over HTTP/JSON-RPC                                         |
 
 Business operations belong in the OpenTool backend. Window controls, dialogs,
 clipboard, notifications, and other operating-system actions go through the
 host API bridge.
+
+## AgentOS mini programs
+
+Use `vitul create field-notes --template mp-agentos` for a mini app.
+The default template keeps the Rust backend. An existing schema v2 app can
+opt in through `mpAgentos` and `@litevar/vitul-mp-agentos`.
+
+```sh
+pnpm vitul dev --target mp-agentos
+pnpm vitul build --target mp-agentos
+```
+
+Preview in a browser or scan the terminal QR with a signed-in AgentOS Mobile
+development build. Share the resulting `dist-mp-agentos/*.agt` between Android and iOS.
+See the [source setup, permissions and protocol](docs/mp-agentos.md)
+and [Notes example](examples/mp-agentos/README.md).
 
 ## Coming from Tauri?
 

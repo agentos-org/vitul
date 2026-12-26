@@ -5,6 +5,14 @@
 The Vitul CLI exposes `vitul` as its user-facing command. It runs Vitul app
 lifecycle commands and uses desktop tools derived from Tauri where needed.
 
+## AgentOS mini programs
+
+Use `vitul create notes --template mp-agentos`, then select the explicit
+`mp-agentos` target with `dev` or `build`. This requires Node.js 22.12+
+and `@litevar/vitul-mp-agentos`. See the [guide](../../docs/mp-agentos.md)
+for local source setup and QR pairing. Standalone Android and iOS commands
+retain their existing behavior.
+
 ## npm packages
 
 This package supplies the native JavaScript binding used by the public `vitul`

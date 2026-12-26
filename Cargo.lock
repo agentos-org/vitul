@@ -10233,6 +10233,7 @@ version = "0.2.0"
 dependencies = [
  "anyhow",
  "create-vitul-app",
+ "semver",
  "serde",
  "serde_json",
  "serde_path_to_error",

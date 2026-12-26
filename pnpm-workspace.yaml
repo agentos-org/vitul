@@ -3,6 +3,8 @@ packages:
   - packages/api-e2e
   - packages/cli
   - packages/vitul
+  - packages/mp-agentos
+  - examples/mp-agentos
   - packages/create-vitul-app
   - crates/tauri-schema-worker
   - tests/fixtures/desktop-api

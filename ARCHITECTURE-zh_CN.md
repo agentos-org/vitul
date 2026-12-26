@@ -28,6 +28,17 @@ Vitul 将应用的业务后端与操作系统宿主分开。业务调用使用 O
 
 桌面目标使用兼容 Tauri 的运行时和操作系统提供的 WebView。Vitul 宿主适配器将窗口、对话框、剪贴板、通知和 URL 打开等请求映射到桌面 API。`vitul dev` 会在 loopback 端口启动 OpenTool 后端，并通过桌面 IPC 将服务地址提供给前端。
 
+### 小程序
+
+小程序的 CLI 目标和模板统一命名为 `mp-<平台>`，SDK 包名为
+`@litevar/vitul-mp-<平台>`。目前只实现了 [`mp-agentos`](docs/mp-agentos-zh_CN.md)。
+将来若支持微信小程序，目标和包名分别使用 `mp-wechat` 和 `@litevar/vitul-mp-wechat`。
+
+`crates/vitul-cli/src/mp_agentos` 校验 `vitul.conf.json` 中的 `mpAgentos`，
+生成的 `app.json` 使用 `"platform": "mp-agentos"`。`packages/mp-agentos` 提供页面组件、
+Bridge、Vite 预览和工具编译。AgentOS Mobile 负责 QuickJS-NG 调用、权限和原生 I/O。
+同一项目可为桌面和 AgentOS Linux 继续保留 Rust 后端。
+
 ### Android 和 iOS
 
 移动目标使用平台 WebView 和 Tauri IPC。原生 App 将 OpenTool 后端库链接进自身进程，并在进程内调用现有 OpenTool 路由。普通调用通过 `invoke` 传递相同的 JSON-RPC 请求和响应；`streamCall` 通过 Tauri Channel 转发 OpenTool 事件。移动端不会启动 HTTP 监听服务。

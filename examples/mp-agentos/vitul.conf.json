@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "identifier": "com.litevar.vitul.notes",
+  "productName": "Vitul Notes",
+  "version": "1.0.0",
+  "mpAgentos": {
+    "nameZh": "随手记",
+    "minHostVersion": "1.0.0",
+    "icon": "icon.png",
+    "frontend": { "entry": "src/main.tsx" },
+    "opentool": { "entry": "src/opentool.ts", "schema": "src/opentool.json" },
+    "permissions": ["storage"]
+  }
+}

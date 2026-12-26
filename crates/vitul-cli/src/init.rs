@@ -36,7 +36,7 @@ const PRESET_IOS_MINIMUM_VERSION: &str = "26.0";
 
 pub fn run(args: Vec<OsString>) -> Result<()> {
   if args.iter().any(|arg| arg == "--help" || arg == "-h") {
-    print!("{CREATE_HELP}");
+    println!("{CREATE_HELP}\nUse --template mp-agentos for an AgentOS mini program.");
     return Ok(());
   }
   if args.iter().any(|arg| arg == "--version" || arg == "-v") {
@@ -52,6 +52,11 @@ pub fn run(args: Vec<OsString>) -> Result<()> {
   let package_name = package_name(&directory_name);
   let product_name = product_name.unwrap_or_else(|| display_name(&directory_name));
   let window_title = window_title.unwrap_or_else(|| product_name.clone());
+  if option_value(&args, "--template", "-t").as_deref() == Some(crate::mp_agentos::TARGET) {
+    let identifier = option_value(&args, "--identifier", "--identifier")
+      .unwrap_or_else(|| default_identifier(&package_name));
+    return crate::mp_agentos::create(&project_root, &package_name, &product_name, &identifier);
+  }
   reject_unsupported_runtime_version_option(&args)?;
   if option_value(&args, "--identifier", "--identifier").is_none() {
     args.extend([
@@ -75,9 +80,7 @@ pub fn run(args: Vec<OsString>) -> Result<()> {
   if has_option(&args, "--template", "-t") {
     let template = option_value(&args, "--template", "-t");
     if template.as_deref() != Some(PRESET_TEMPLATE) {
-      bail!(
-        "Vitul's preset UI template is `react-ts`; remove `--template` or pass `--template react-ts`"
-      );
+      bail!("Unknown Vitul template. Use `--template react-ts` or `--template mp-agentos`");
     }
   } else {
     args.extend([

@@ -3,6 +3,7 @@
 示例按用途分组：
 
 - [入门示例](starter/README-zh_CN.md) 包含推荐的 Vitul 桌面和 AgentOS 入门应用。
+- [Vitul 随手记（`mp-agentos`）](mp-agentos/README.md) 演示安全区、扫码调试、异步存储和对话授权。
 - [AgentOS 应用](agentos/README-zh_CN.md) 按运行方式归类可安装的 AgentOS 示例。
 
 CI 使用的桌面 API 集成夹具位于

@@ -1,4 +1,5 @@
-mod archive;
+pub(crate) mod archive;
+pub(crate) use package::archive_name;
 mod package;
 
 pub mod legacy;
