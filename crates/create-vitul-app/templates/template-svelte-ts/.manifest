@@ -4,7 +4,7 @@
 
 beforeDevCommand = {% pkg_manager_run_command %} dev
 beforeBuildCommand = {% pkg_manager_run_command %} build
-devUrl = http://localhost:1420
+devUrl = http://localhost:1520
 frontendDist = ../build
 
 [files]

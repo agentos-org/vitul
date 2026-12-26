@@ -29,13 +29,13 @@ export default defineConfig({
   // Vitul expects a fixed port, fail if that port is not available.
   server: {
     host: host ?? false,
-    port: 1420,
+    port: 1520,
     strictPort: true,
     hmr: host
       ? {
           protocol: 'ws',
           host: host,
-          port: 1430
+          port: 1521
         }
       : undefined,
     proxy: {

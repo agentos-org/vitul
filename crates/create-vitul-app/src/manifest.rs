@@ -80,9 +80,9 @@ mod test {
             # SPDX-License-Identifier: Apache-2.0
             # SPDX-License-Identifier: MIT
 
-            beforeDevCommand = npm start -- --port 1420
+            beforeDevCommand = npm start -- --port 1520
             beforeBuildCommand = {% pkg_manager_run_command %} build # this comment should be stripped
-            devUrl = http://localhost:1420
+            devUrl = http://localhost:1520
 
             [files]
             vitul.svg = src/assets/vitul.svg
@@ -95,9 +95,9 @@ mod test {
       files.insert("styles.css", "src/styles.css");
 
       Manifest {
-        before_dev_command: Some("npm start -- --port 1420"),
+        before_dev_command: Some("npm start -- --port 1520"),
         before_build_command: Some("{% pkg_manager_run_command %} build"),
-        dev_url: Some("http://localhost:1420"),
+        dev_url: Some("http://localhost:1520"),
         frontend_dist: None,
         with_global_tauri: None,
         files,
@@ -113,9 +113,9 @@ mod test {
             # SPDX-License-Identifier: Apache-2.0
             # SPDX-License-Identifier: MIT
 
-            beforeDevCommand = npm start -- --port 1420
+            beforeDevCommand = npm start -- --port 1520
             beforeBuildCommand =
-            devUrl = http://localhost:1420
+            devUrl = http://localhost:1520
 
             [files]
             vitul.svg = src/assets/vitul.svg
@@ -132,9 +132,9 @@ mod test {
         # SPDX-License-Identifier: Apache-2.0
         # SPDX-License-Identifier: MIT
 
-        beforeDevCommand = npm start -- --port 1420
+        beforeDevCommand = npm start -- --port 1520
         beforeBuildCommand = {% pkg_manager_run_command %} build # this comment should be stripped
-        devUrl = http://localhost:1420
+        devUrl = http://localhost:1520
         beforeBuildCommand = {% pkg_manager_run_command %} build mobile
 
         [files]
@@ -148,9 +148,9 @@ mod test {
       files.insert("styles.css", "src/styles.css");
 
       Manifest {
-        before_dev_command: Some("npm start -- --port 1420"),
+        before_dev_command: Some("npm start -- --port 1520"),
         before_build_command: Some("{% pkg_manager_run_command %} build mobile"),
-        dev_url: Some("http://localhost:1420"),
+        dev_url: Some("http://localhost:1520"),
         frontend_dist: None,
         with_global_tauri: None,
         files,

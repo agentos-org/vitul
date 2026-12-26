@@ -79,6 +79,10 @@ AgentOS/WebShell 启动参数，并监听原生 `agentos:host` 上下文变更�
 
 ## 命令
 
+前端默认运行在 `http://localhost:1520`。设置 `VITUL_DEV_HOST` 后，Vite 使用
+`1521` 提供热更新。修改前端端口时，请同步调整 `vite.config.ts` 的 `server.port`
+和 `vitul.conf.json` 的 `build.devUrl`。设备调试的热更新端口可通过 `server.hmr.port` 单独设置。
+
 - `pnpm install`：安装前端、AgentOS SDK、宿主 API 和项目本地 Vitul CLI。
 - `pnpm vitul dev`：构建并启动 OpenTool 后端，使用操作系统分配的 loopback 端口，然后启动 Vitul 桌面应用。
 - `pnpm vitul build`：通过兼容 CLI 构建桌面应用。

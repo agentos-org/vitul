@@ -38,6 +38,9 @@ Then, from this directory:
     pnpm vitul dev
     pnpm vitul build
 
+The frontend uses `http://localhost:1520`. With `VITUL_DEV_HOST` set, hot
+reload uses `1521`. Keep `build.devUrl` and the Vite server port in sync.
+
 For mobile development and builds, run:
 
     pnpm vitul android dev

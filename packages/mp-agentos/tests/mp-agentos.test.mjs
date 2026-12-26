@@ -109,7 +109,7 @@ test('npm CLI stages only release files, exposes only declared functions and pre
     if (path !== './icon.png')
       assert.doesNotMatch(
         tar(dir, '-xOzf', path),
-        /Mock Bridge|temporary-preview|__mp-agentos|CoryChannel|ToneyChannel|localhost:1420|@vite\/client|never-bundle-me|VitulChannel/
+        /Mock Bridge|temporary-preview|__mp-agentos|CoryChannel|ToneyChannel|(?:localhost|127\.0\.0\.1):\d+|@vite\/client|never-bundle-me|VitulChannel/
       )
   }
   const manifest = JSON.parse(tar(dir, '-xOzf', './app.json'))

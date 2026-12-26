@@ -100,7 +100,7 @@ mod tests {
 
   #[test]
   fn cors_allows_desktop_runtime_origins_and_debug_dev_origin() {
-    let origins = super::allowed_origins(Some("http://localhost:1420"));
+    let origins = super::allowed_origins(Some("http://localhost:1520"));
     let values = origins
       .iter()
       .map(|origin| origin.to_str().unwrap())
@@ -108,9 +108,9 @@ mod tests {
     assert!(values.contains(&"vitul://localhost"));
     assert!(values.contains(&"http://vitul.localhost"));
     #[cfg(debug_assertions)]
-    assert!(values.contains(&"http://localhost:1420"));
+    assert!(values.contains(&"http://localhost:1520"));
     #[cfg(not(debug_assertions))]
-    assert!(!values.contains(&"http://localhost:1420"));
+    assert!(!values.contains(&"http://localhost:1520"));
   }
 
   #[tokio::test]
@@ -124,7 +124,7 @@ mod tests {
     .unwrap();
     let app = server
       .router()
-      .layer(super::cors_layer(Some("http://localhost:1420")));
+      .layer(super::cors_layer(Some("http://localhost:1520")));
 
     let version = app
       .clone()
@@ -132,7 +132,7 @@ mod tests {
         Request::builder()
           .method(Method::GET)
           .uri("/opentool/version")
-          .header(header::ORIGIN, "http://localhost:1420")
+          .header(header::ORIGIN, "http://localhost:1520")
           .body(Body::empty())
           .unwrap(),
       )
@@ -144,7 +144,7 @@ mod tests {
         .headers()
         .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
         .unwrap(),
-      "http://localhost:1420"
+      "http://localhost:1520"
     );
     let version_body = axum::body::to_bytes(version.into_body(), 1024)
       .await
@@ -193,7 +193,7 @@ mod tests {
         Request::builder()
           .method(Method::POST)
           .uri("/opentool/call")
-          .header(header::ORIGIN, "http://localhost:1420")
+          .header(header::ORIGIN, "http://localhost:1520")
           .header(header::CONTENT_TYPE, "application/json")
           .body(Body::from(
             serde_json::to_vec(&json!({
@@ -222,7 +222,7 @@ mod tests {
         Request::builder()
           .method(Method::OPTIONS)
           .uri("/opentool/call")
-          .header(header::ORIGIN, "http://localhost:1420")
+          .header(header::ORIGIN, "http://localhost:1520")
           .header(header::ACCESS_CONTROL_REQUEST_METHOD, "POST")
           .header(header::ACCESS_CONTROL_REQUEST_HEADERS, "content-type")
           .body(Body::empty())
@@ -237,7 +237,7 @@ mod tests {
         .headers()
         .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
         .unwrap(),
-      "http://localhost:1420"
+      "http://localhost:1520"
     );
   }
 

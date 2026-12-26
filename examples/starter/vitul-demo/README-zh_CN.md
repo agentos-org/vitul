@@ -33,6 +33,9 @@ overlay 布局，并使用基于 Chromium 的嵌入式 WebView 显示同一份�
     pnpm vitul dev
     pnpm vitul build
 
+前端使用 `http://localhost:1520`。设置 `VITUL_DEV_HOST` 时，热更新使用 `1521`。
+修改前端端口时，请保持 `build.devUrl` 与 Vite 服务器端口一致。
+
 移动端开发和构建命令：
 
     pnpm vitul android dev

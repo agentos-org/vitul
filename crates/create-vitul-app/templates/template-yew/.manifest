@@ -4,7 +4,7 @@
 
 beforeDevCommand = trunk serve
 beforeBuildCommand = trunk build
-devUrl = http://localhost:1420
+devUrl = http://localhost:1520
 frontendDist = ../dist
 withGlobalTauri = true
 

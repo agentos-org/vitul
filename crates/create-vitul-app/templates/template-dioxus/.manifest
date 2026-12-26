@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
-beforeDevCommand = dx serve --port 1420 --interactive false
+beforeDevCommand = dx serve --port 1520 --interactive false
 beforeBuildCommand = dx bundle --release
-devUrl = http://localhost:1420
+devUrl = http://localhost:1520
 frontendDist = ../dist/public
 withGlobalTauri = true
 

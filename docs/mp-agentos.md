@@ -116,8 +116,10 @@ traversal and external resources are forbidden.
 
 ## Browser and device preview
 
-- Vite listens on loopback, starting at port 1420. Specify `--port 1510`
-  for a fixed port or `--no-qr` for browser only. The preview offers
+- The browser preview starts at `http://127.0.0.1:1522/`. Vite tries the next
+  free port if needed. Open the URL printed in the terminal. With `--port 1522`,
+  startup fails if that port is busy. Use `--no-qr` for browser only.
+  The preview offers
   320, 390 and 412 px layouts, rotation, light and dark modes, Chinese
   and English, insets and a capsule overlay. The mock bridge runs QuickJS
   with in-memory data, sample file operations and simulated HTTP replies.

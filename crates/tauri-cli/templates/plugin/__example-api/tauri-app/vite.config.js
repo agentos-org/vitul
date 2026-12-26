@@ -13,12 +13,12 @@ export default defineConfig({
   // tauri expects a fixed port, fail if that port is not available
   server: {
     host: host || false,
-    port: 1420,
+    port: 1520,
     strictPort: true,
     hmr: host ? {
       protocol: 'ws',
       host,
-      port: 1421
+      port: 1521
     } : undefined,
   },
 })

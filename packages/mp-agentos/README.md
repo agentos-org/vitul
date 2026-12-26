@@ -14,6 +14,9 @@ Tooling requires Node.js 22.12+. React is optional for Web-only projects.
 | `@litevar/vitul-mp-agentos/tooling` | Node entry used by the Vitul CLI |
 
 Use `pnpm vitul dev --target mp-agentos` for browser and QR preview.
+The browser preview starts at `http://127.0.0.1:1522/` and tries the next
+available port. Pass `--port 1522` to pin it. Pairing uses a separate temporary port.
+
 Use `pnpm vitul build --target mp-agentos` for a shared Android/iOS package.
 The browser mock and device pairing endpoint run only during development.
 

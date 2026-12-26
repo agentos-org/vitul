@@ -843,19 +843,19 @@ mod tests {
   #[test]
   fn detects_localhost_dev_urls() {
     for url in [
-      "http://localhost:1420",
-      "http://127.0.0.1:1420",
-      "http://0.0.0.0:1420",
-      "http://[::1]:1420",
-      "http://[::]:1420",
+      "http://localhost:1520",
+      "http://127.0.0.1:1520",
+      "http://0.0.0.0:1520",
+      "http://[::1]:1520",
+      "http://[::]:1520",
     ] {
       assert!(is_localhost_url(&url.parse().unwrap()), "{url}");
     }
 
     for url in [
-      "http://192.168.0.10:1420",
+      "http://192.168.0.10:1520",
       "http://example.com",
-      "http://[fe80::1]:1420",
+      "http://[fe80::1]:1520",
     ] {
       assert!(!is_localhost_url(&url.parse().unwrap()), "{url}");
     }

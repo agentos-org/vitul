@@ -5,5 +5,5 @@ target = "./index.html"
 ignore = ["./src-vitul"]
 
 [serve]
-port = 1420
+port = 1520
 open = false

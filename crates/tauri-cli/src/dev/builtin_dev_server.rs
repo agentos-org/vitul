@@ -34,7 +34,7 @@ pub fn start<P: AsRef<Path>>(dir: P, ip: IpAddr, port: Option<u16>) -> crate::Re
 
   // bind port and tcp listener
   let auto_port = port.is_none();
-  let mut port = port.unwrap_or(1430);
+  let mut port = port.unwrap_or(1520);
   let (tcp_listener, address) = loop {
     let address = SocketAddr::new(ip, port);
     if let Ok(tcp) = std::net::TcpListener::bind(address) {
@@ -282,10 +282,10 @@ mod tests {
   #[test]
   fn parses_host_header() {
     assert_eq!(
-      host_of("127.0.0.1:1430"),
-      Some(("127.0.0.1".into(), Some(1430)))
+      host_of("127.0.0.1:1520"),
+      Some(("127.0.0.1".into(), Some(1520)))
     );
-    assert_eq!(host_of("[::1]:1430"), Some(("::1".into(), Some(1430))));
+    assert_eq!(host_of("[::1]:1520"), Some(("::1".into(), Some(1520))));
     assert_eq!(host_of("LocalHost"), Some(("localhost".into(), None)));
     assert_eq!(host_of(""), None);
     assert_eq!(
@@ -295,44 +295,44 @@ mod tests {
     assert_eq!(
       request_host(
         &HeaderMap::new(),
-        &Uri::from_static("http://127.0.0.1:1430/")
+        &Uri::from_static("http://127.0.0.1:1520/")
       ),
-      Some(("127.0.0.1".into(), Some(1430)))
+      Some(("127.0.0.1".into(), Some(1520)))
     );
   }
 
   #[test]
   fn host_check() {
-    let local = "127.0.0.1:1430";
-    assert!(allowed("127.0.0.1:1430", local));
-    assert!(allowed("localhost:1430", local));
-    assert!(allowed("[::1]:1430", local));
+    let local = "127.0.0.1:1520";
+    assert!(allowed("127.0.0.1:1520", local));
+    assert!(allowed("localhost:1520", local));
+    assert!(allowed("[::1]:1520", local));
     assert!(allowed("vitul.localhost", local));
-    assert!(!allowed("evil.com:1430", local));
+    assert!(!allowed("evil.com:1520", local));
     assert!(!allowed("localhost.evil.com", local));
-    assert!(!allowed("192.168.1.10:1430", local));
+    assert!(!allowed("192.168.1.10:1520", local));
 
     // mobile dev binds to the LAN address
-    let lan = "192.168.1.10:1430";
-    assert!(allowed("192.168.1.10:1430", lan));
-    assert!(allowed("127.0.0.1:1430", lan));
-    assert!(!allowed("192.168.1.11:1430", lan));
-    assert!(!allowed("evil.com:1430", lan));
+    let lan = "192.168.1.10:1520";
+    assert!(allowed("192.168.1.10:1520", lan));
+    assert!(allowed("127.0.0.1:1520", lan));
+    assert!(!allowed("192.168.1.11:1520", lan));
+    assert!(!allowed("evil.com:1520", lan));
 
     // the unspecified address accepts any IP but no domain
-    let any = "0.0.0.0:1430";
-    assert!(allowed("192.168.1.11:1430", any));
-    assert!(!allowed("evil.com:1430", any));
+    let any = "0.0.0.0:1520";
+    assert!(allowed("192.168.1.11:1520", any));
+    assert!(!allowed("evil.com:1520", any));
   }
 
   #[test]
   fn origin_check() {
-    let host = ("127.0.0.1".to_string(), Some(1430));
+    let host = ("127.0.0.1".to_string(), Some(1520));
     let check =
       |origin: &str| is_allowed_origin(Some(&HeaderValue::from_str(origin).unwrap()), &host);
 
     assert!(is_allowed_origin(None, &host));
-    assert!(check("http://127.0.0.1:1430"));
+    assert!(check("http://127.0.0.1:1520"));
     assert!(check("vitul://localhost"));
     assert!(check("http://vitul.localhost"));
     assert!(check("https://vitul.localhost"));
@@ -340,9 +340,9 @@ mod tests {
     assert!(!check("http://evil.com"));
     assert!(!check("null"));
 
-    let ipv6 = ("::1".to_string(), Some(1430));
+    let ipv6 = ("::1".to_string(), Some(1520));
     assert!(is_allowed_origin(
-      Some(&HeaderValue::from_static("http://[::1]:1430")),
+      Some(&HeaderValue::from_static("http://[::1]:1520")),
       &ipv6
     ));
 

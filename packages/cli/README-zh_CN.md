@@ -4,6 +4,12 @@
 
 Vitul CLI 面向用户提供 `vitul` 命令。它负责运行 Vitul 应用生命周期命令，并在需要时使用从 Tauri 派生的桌面工具。
 
+## 开发端口
+
+新项目的前端默认端口为 `1520`，设置 `VITUL_DEV_HOST` 时设备热更新使用 `1521`。
+小程序预览从 `1522` 开始寻找空闲端口。若要固定预览端口，使用
+`vitul dev --target mp-agentos --port 1522`。
+
 ## AgentOS 小程序
 
 使用 `vitul create notes --template mp-agentos` 创建小程序，随后对 `dev`

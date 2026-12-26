@@ -15,6 +15,9 @@ pnpm build
 ```
 
 The scripts select `--target mp-agentos`. Open the printed preview URL.
+The browser preview starts at `http://127.0.0.1:1522/` and tries the next
+free port if needed. Use `pnpm dev --port 1522` to require that exact port.
+The QR code uses a separate temporary port on the local network.
 Try adding and removing a note, rotating the phone and changing the language.
 Use `pnpm dev --no-qr` for a browser-only preview. For a device, connect both
 devices to the same private network. Use Scan in a signed-in AgentOS Mobile
@@ -39,6 +42,8 @@ data. Grant the current chat access via the native capsule to test
 使用 Node.js 22.12+ 和 pnpm。在 Vitul 源码仓库中先安装工作区依赖并构建 CLI。
 单独创建的项目在 npm 发版前需要将两个 Vitul 依赖链接到本地源码。执行
 `pnpm dev` 预览，`pnpm check` 检查类型，`pnpm build` 生成双端通用包。
+浏览器预览从 `http://127.0.0.1:1522/` 开始寻找空闲端口，实际地址以终端为准。
+用 `pnpm dev --port 1522` 固定端口。二维码使用独立的局域网临时端口。
 同一局域网内，用已登录的 AgentOS Mobile 开发版「扫一扫」配对，或使用
 `pnpm dev --no-qr` 仅在浏览器预览。不要分享二维码。
 

@@ -82,6 +82,20 @@ pnpm vitul dev
 
 生成的项目要求 Node.js 22.13 或更新版本，并固定使用 pnpm 12.4.2。
 
+### 开发端口
+
+| 服务 | 默认值 | 修改方式 |
+| --- | --- | --- |
+| 应用前端 | `http://localhost:1520` | 同步修改 `vite.config.ts` 的 `server.port` 和 `vitul.conf.json` 的 `build.devUrl`。 |
+| Vite 设备热更新 | 设置 `VITUL_DEV_HOST` 时使用 `1521` | 修改 `vite.config.ts` 的 `server.hmr.port`。本机开发通常复用前端端口。 |
+| AgentOS 小程序预览 | `http://127.0.0.1:1522/` | 被占用时自动尝试下一个端口。用 `--port 1522` 可以固定端口。 |
+
+预设 Vite 模板使用固定前端端口。对于未配置 `build.devUrl` 的静态应用，
+内置服务器从 `1520` 开始寻找可用端口。扫码配对使用独立的局域网临时端口。
+升级 CLI 会保留已有项目自行配置的端口。
+
+### 使用全局 CLI 创建项目
+
 也可以全局安装 CLI，再使用熟悉的 `vitul create` 流程：
 
 ```sh

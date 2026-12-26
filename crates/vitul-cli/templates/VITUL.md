@@ -98,6 +98,11 @@ configured name.
 
 ## Commands
 
+The frontend runs at `http://localhost:1520`. Vite uses port `1521` for
+hot reload when `VITUL_DEV_HOST` is set. To change the frontend port, update
+both `server.port` in `vite.config.ts` and `build.devUrl` in `vitul.conf.json`.
+Set `server.hmr.port` separately for device development.
+
 - `pnpm install` installs the frontend, AgentOS SDK, host API, and the local Vitul CLI.
 - `pnpm vitul dev` builds and starts the OpenTool backend on an OS-assigned loopback
   port, then starts the Vitul desktop app.

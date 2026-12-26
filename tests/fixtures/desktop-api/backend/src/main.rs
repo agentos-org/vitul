@@ -74,8 +74,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     HeaderValue::from_static("vitul://localhost"),
     HeaderValue::from_static("http://vitul.localhost"),
     HeaderValue::from_static("https://vitul.localhost"),
-    HeaderValue::from_static("http://localhost:1420"),
-    HeaderValue::from_static("http://127.0.0.1:1420"),
+    HeaderValue::from_static("http://localhost:1520"),
+    HeaderValue::from_static("http://127.0.0.1:1520"),
   ];
   let cors = CorsLayer::new()
     .allow_origin(AllowOrigin::list(allowed_origins))

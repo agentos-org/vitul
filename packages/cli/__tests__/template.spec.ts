@@ -73,6 +73,14 @@ describe('[CLI] @litevar/vitul-cli', () => {
           'utf8'
         )
 
+        const viteConfig = readFileSync(
+          resolve(projectRoot, 'vite.config.ts'),
+          'utf8'
+        )
+        expect(projectConfig.build.devUrl).toBe('http://localhost:1520')
+        expect(viteConfig).toMatch(/server:\s*\{\s*port:\s*1520\b/)
+        expect(viteConfig).toContain('strictPort: true')
+        expect(viteConfig).toMatch(/hmr:\s*host\s*\?\s*\{[^}]*port:\s*1521\b/)
         expect(projectConfig.schemaVersion).toBe(2)
         expect(projectConfig.identifier).toBe('com.litevar.agentos.timeMemo')
         expect(projectConfig.productName).toBe('Time Memo')
@@ -150,6 +158,7 @@ describe('[CLI] @litevar/vitul-cli', () => {
             'utf8'
           )
         )
+        expect(runtimeConfig.build.devUrl).toBe(projectConfig.build.devUrl)
         expect(runtimeConfig.bundle.icon).toContain('icons/macos/icon.icns')
         expect(runtimeConfig.bundle.icon).not.toContain('icons/icon.icns')
         expect(runtimeConfig.bundle.macosIcon).toBeUndefined()

@@ -5,6 +5,13 @@
 The Vitul CLI exposes `vitul` as its user-facing command. It runs Vitul app
 lifecycle commands and uses desktop tools derived from Tauri where needed.
 
+## Development ports
+
+New projects use `1520` for the frontend and `1521` for device hot reload
+when `VITUL_DEV_HOST` is set. The mini program preview starts at `1522`
+and tries the next free port. Use `vitul dev --target mp-agentos --port 1522`
+to require that exact preview port.
+
 ## AgentOS mini programs
 
 Use `vitul create notes --template mp-agentos`, then select the explicit

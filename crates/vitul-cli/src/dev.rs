@@ -134,7 +134,7 @@ fn dev_server_origin(root: &Path) -> Result<String> {
   let dev_url = config
     .pointer("/build/devUrl")
     .and_then(serde_json::Value::as_str)
-    .unwrap_or("http://localhost:1420");
+    .unwrap_or("http://localhost:1520");
   let url =
     url::Url::parse(dev_url).with_context(|| format!("invalid desktop devUrl `{dev_url}`"))?;
   if !matches!(url.scheme(), "http" | "https") {
@@ -270,6 +270,16 @@ mod tests {
   use super::dev_server_origin;
   use serde_json::json;
   use std::fs;
+
+  #[test]
+  fn desktop_dev_origin_defaults_to_the_vitul_frontend() {
+    let root = tempfile::tempdir().unwrap();
+    fs::write(root.path().join("vitul.conf.json"), "{}").unwrap();
+    assert_eq!(
+      dev_server_origin(root.path()).unwrap(),
+      "http://localhost:1520"
+    );
+  }
 
   #[test]
   fn desktop_dev_origin_uses_the_configured_url_origin() {

@@ -12,7 +12,7 @@ export async function preview(vite, options, getHtml) {
   const tool = () =>
     !config.opentool ? null : (source ??= toolBundle(config.opentool.entry))
   const queue = { tail: Promise.resolve() }
-  const port = Number(options.port ?? 1420)
+  const port = Number(options.port ?? 1522)
   if (!Number.isInteger(port) || port < 1 || port > 65535)
     throw Error('Invalid --port')
   const server = await createServer({
@@ -21,7 +21,7 @@ export async function preview(vite, options, getHtml) {
     server: {
       host: '127.0.0.1',
       port,
-      strictPort: !!options.port,
+      strictPort: options.port != null,
       cors: false
     },
     appType: 'custom',
@@ -122,19 +122,17 @@ export async function preview(vite, options, getHtml) {
       }
     ]
   })
-  await server.listen()
-  console.log(
-    '  Vitul browser preview  http://127.0.0.1:'
-      + server.httpServer.address().port
-      + '/'
-  )
-  if (options.qr) {
-    try {
-      server.pairing = await pair(server, options, tool)
-    } catch (error) {
-      await server.close()
-      throw error
-    }
+  try {
+    await server.listen()
+    console.log(
+      '  Vitul browser preview  http://127.0.0.1:'
+        + server.httpServer.address().port
+        + '/'
+    )
+    if (options.qr) server.pairing = await pair(server, options, tool)
+    return server
+  } catch (error) {
+    await server.close()
+    throw error
   }
-  return server
 }

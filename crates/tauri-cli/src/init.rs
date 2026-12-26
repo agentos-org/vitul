@@ -352,7 +352,7 @@ mod tests {
     data.insert("app_name", to_json(r#"My "quoted" App"#));
     data.insert("window_title", to_json("Tauri\tApp"));
     data.insert("frontend_dist", to_json(r"..\dist"));
-    data.insert("dev_url", to_json("http://localhost:1420"));
+    data.insert("dev_url", to_json("http://localhost:1520"));
     data.insert("before_dev_command", to_json(r#"vite --host "0.0.0.0""#));
     data.insert(
       "before_build_command",
@@ -363,7 +363,7 @@ mod tests {
     assert_eq!(config["productName"], r#"My "quoted" App"#);
     assert_eq!(config["app"]["windows"][0]["title"], "Tauri\tApp");
     assert_eq!(config["build"]["frontendDist"], r"..\dist");
-    assert_eq!(config["build"]["devUrl"], "http://localhost:1420");
+    assert_eq!(config["build"]["devUrl"], "http://localhost:1520");
     assert_eq!(
       config["build"]["beforeDevCommand"],
       r#"vite --host "0.0.0.0""#

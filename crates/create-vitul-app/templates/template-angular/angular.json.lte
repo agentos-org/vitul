@@ -59,7 +59,7 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "port": 1420
+            "port": 1520
           },
           "configurations": {
             "production": {

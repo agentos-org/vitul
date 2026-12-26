@@ -88,7 +88,7 @@ pub struct Options {
   /// Disable the built-in dev server for static files.
   #[clap(long)]
   pub no_dev_server: bool,
-  /// Specify port for the built-in dev server for static files. Defaults to 1430.
+  /// Specify port for the built-in dev server for static files. Defaults to 1520.
   #[clap(long, env = "TAURI_CLI_PORT")]
   pub port: Option<u16>,
 

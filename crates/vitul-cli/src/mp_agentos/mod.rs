@@ -23,7 +23,7 @@ pub fn run(root: &Path, mode: &str, args: &[OsString]) -> Result<()> {
     println!(
       "vitul {mode} --target {TARGET}{}",
       if mode == "dev" {
-        " [--port PORT] [--host LAN_IP] [--no-qr]"
+        " [--port PORT] [--host LAN_IP] [--no-qr]\nBrowser preview starts at 1522 and tries the next free port. --port selects a fixed port."
       } else {
         ""
       }

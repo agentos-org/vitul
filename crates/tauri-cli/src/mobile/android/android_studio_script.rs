@@ -381,18 +381,18 @@ mod tests {
 
   #[test]
   fn reverse_list_matches_exact_port() {
-    let output = "emulator-5554 tcp:8080 tcp:8080\nemulator-5554 tcp:1420 tcp:1420\n";
+    let output = "emulator-5554 tcp:8080 tcp:8080\nemulator-5554 tcp:1520 tcp:1520\n";
     assert!(reverse_list_has_forward(output, "tcp:8080"));
-    assert!(reverse_list_has_forward(output, "tcp:1420"));
+    assert!(reverse_list_has_forward(output, "tcp:1520"));
     assert!(!reverse_list_has_forward(output, "tcp:80"));
     assert!(!reverse_list_has_forward(output, "tcp:142"));
-    assert!(!reverse_list_has_forward("", "tcp:1420"));
+    assert!(!reverse_list_has_forward("", "tcp:1520"));
   }
 
   #[test]
   fn reverse_list_ignores_local_column() {
-    let output = "UsbFfs tcp:5173 tcp:1420\n";
+    let output = "UsbFfs tcp:5173 tcp:1520\n";
     assert!(reverse_list_has_forward(output, "tcp:5173"));
-    assert!(!reverse_list_has_forward(output, "tcp:1420"));
+    assert!(!reverse_list_has_forward(output, "tcp:1520"));
   }
 }

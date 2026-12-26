@@ -5,7 +5,7 @@
   "identifier": "com.vitul.api",
   "build": {
     "frontendDist": "../dist",
-    "devUrl": "http://localhost:1420",
+    "devUrl": "http://localhost:1520",
     "beforeDevCommand": "pnpm dev",
     "beforeBuildCommand": "pnpm build",
     "removeUnusedCommands": true

@@ -104,6 +104,21 @@ pnpm vitul dev
 
 Generated projects require Node.js 22.13 or newer and use pnpm 12.4.2.
 
+### Development ports
+
+| Service | Default | How to change it |
+| --- | --- | --- |
+| App frontend | `http://localhost:1520` | Match `server.port` in `vite.config.ts` to `build.devUrl` in `vitul.conf.json`. |
+| Vite hot reload for devices | `1521` when `VITUL_DEV_HOST` is set | Set `server.hmr.port` in `vite.config.ts`. Local development normally reuses the frontend port. |
+| AgentOS mini program preview | `http://127.0.0.1:1522/` | The preview tries the next free port. Use `--port 1522` to require that port. |
+
+The preset Vite frontend uses a fixed port. For static apps without a
+`build.devUrl`, the built-in server tries ports starting at `1520`.
+The QR code uses a separate temporary LAN port. Existing projects keep
+their configured ports when you upgrade the CLI.
+
+### Create an app with the global CLI
+
 You can also install the CLI globally and create in the current empty
 directory. The package name comes from the directory, and the display name is
 derived from it:
