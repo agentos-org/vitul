@@ -1,6 +1,6 @@
 # Vitul CLI
 
-[简体中文](README-zh_CN.md)
+[简体中文](README-zh_CN.md) · [Migrating to CLI 5](../../docs/releases/v5.0.0.md)
 
 The Vitul CLI exposes `vitul` as its user-facing command. It runs Vitul app
 lifecycle commands and uses desktop tools derived from Tauri where needed.
@@ -8,9 +8,16 @@ lifecycle commands and uses desktop tools derived from Tauri where needed.
 ## Development ports
 
 New projects use `1520` for the frontend and `1521` for device hot reload
-when `VITUL_DEV_HOST` is set. The mini program preview starts at `1522`
-and tries the next free port. Use `vitul dev --target mp-agentos --port 1522`
+when `VITUL_DEV_HOST` is set. AgentOS preview starts at `1522` and WeChat
+preview at `1523`. Both try the next free port. Use `vitul dev --target mp-agentos --port 1522`
 to require that exact preview port.
+
+## WeChat mini programs
+
+Use `vitul create notes --template mp-wechat` and `--target mp-wechat`
+with `dev` or `build`. The `@litevar/vitul-mp-wechat` SDK supports local
+preview and WeChat project generation without an account. See the
+[WeChat guide](../../docs/mp-wechat.md).
 
 ## AgentOS mini programs
 

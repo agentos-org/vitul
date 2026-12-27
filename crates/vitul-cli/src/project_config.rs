@@ -30,6 +30,7 @@ pub fn write_runtime_config(root: &Path) -> Result<()> {
   object.remove("backend");
   object.remove("agentos");
   object.remove(crate::mp_agentos::CONFIG_KEY);
+  object.remove(crate::mp_wechat::CONFIG_KEY);
   object.remove("description");
   object.remove("nameZh");
   object.remove("descriptionZh");
@@ -476,6 +477,7 @@ mod tests {
         "bundle": { "icon": ["src-vitul/icons/icon.png", "src-vitul/icons/icon.icns"] },
         "backend": { "type": "opentool" },
         "mpAgentos": "ignored-invalid-settings",
+        "mpWechat": "ignored-invalid-settings",
         "agentos": { "targets": ["agentos/arm64"] }
       }))
       .unwrap(),
@@ -496,6 +498,7 @@ mod tests {
     assert!(runtime.get("backend").is_none());
     assert!(runtime.get("agentos").is_none());
     assert!(runtime.get("mpAgentos").is_none());
+    assert!(runtime.get("mpWechat").is_none());
   }
 
   #[test]

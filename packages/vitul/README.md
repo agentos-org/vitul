@@ -4,9 +4,17 @@ The `vitul` command delegates to [`@litevar/vitul-cli`](https://www.npmjs.com/pa
 Install it globally with `npm install --global @litevar/vitul`, or run commands
 from a project that has `@litevar/vitul-cli` installed.
 
+Wrapper `0.7.0` uses CLI 5. Run `vitul --version` to check the CLI version.
+See the [upgrade guide](../../docs/releases/v5.0.0.md) for the new development
+ports and instructions for building from source.
+
 Create an application with `vitul create my-app`, then use `vitul dev` and
 `vitul build --target agentos` from the project directory. New apps keep their
 desktop, mobile, and AgentOS settings in the root `vitul.conf.json`.
+
+Use `vitul create notes --template mp-wechat` for WeChat. Select
+`--target mp-wechat` with `dev` and `build` for offline browser simulation and
+local project generation. See the [WeChat guide](https://github.com/agentos-org/vitul/blob/main/docs/mp-wechat.md).
 
 To create an AgentOS mini program, use `vitul create notes --template mp-agentos`.
 Run `vitul dev --target mp-agentos` for preview and

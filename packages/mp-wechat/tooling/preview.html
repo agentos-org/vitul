@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Vitul · mp-wechat</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #1b332d;
+        background: #eef2ef;
+        font:
+          14px system-ui,
+          sans-serif;
+      }
+      header,
+      nav,
+      footer,
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header {
+        padding: 14px 24px;
+        justify-content: space-between;
+        background: white;
+        border-bottom: 1px solid #dbe3dd;
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: #15604b;
+        color: #fff;
+      }
+      .target {
+        font:
+          13px ui-monospace,
+          monospace;
+        color: #44655a;
+      }
+      select,
+      button {
+        font: inherit;
+        color: inherit;
+        border: 1px solid #cddbd4;
+        background: #fff;
+        border-radius: 7px;
+        padding: 7px 10px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #ebf4ed;
+      }
+      main {
+        padding: 28px 8px;
+        display: grid;
+        justify-items: center;
+      }
+      .device {
+        box-sizing: content-box;
+        border: 7px solid #22372f;
+        border-radius: 32px;
+        overflow: hidden;
+        box-shadow: 0 14px 40px #17372a1c;
+        background: #fffef9;
+      }
+      .bar {
+        height: 68px;
+        justify-content: center;
+        position: relative;
+        padding-top: 15px;
+      }
+      .capsule {
+        position: absolute;
+        right: 10px;
+        background: white;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        height: 30px;
+        padding: 0 12px;
+        gap: 11px;
+        border: 1px solid #e2e6df;
+        font-size: 16px;
+      }
+      .capsule i {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid;
+      }
+      iframe {
+        display: block;
+        width: 100%;
+        height: calc(100% - 68px);
+        border: none;
+      }
+      footer {
+        justify-content: center;
+        padding-top: 18px;
+        color: #52655e;
+        font-size: 13px;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 100%;
+        background: #249468;
+      }
+      pre {
+        max-width: min(720px, 95vw);
+        white-space: pre-wrap;
+        color: #982d22;
+      }
+      @media (max-width: 520px) {
+        header {
+          padding: 10px;
+        }
+        nav {
+          gap: 6px;
+          flex-wrap: wrap;
+        }
+        main {
+          padding: 12px 0;
+        }
+        .device {
+          border-width: 3px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span class="mark">V</span> Vitul
+        <span class="target">/ mp-wechat</span>
+      </div>
+      <nav>
+        <select aria-label="屏幕尺寸" id="device">
+          <option>320 × 568</option>
+          <option selected>390 × 844</option>
+          <option>412 × 915</option>
+        </select>
+        <button id="rotate">旋转</button><button id="locale">English</button
+        ><button id="reload">重新加载</button>
+      </nav>
+    </header>
+    <main>
+      <div class="device">
+        <div class="bar">
+          <b id="title"></b>
+          <div class="capsule">··· <i></i></div>
+        </div>
+        <iframe title="WeChat mini program"></iframe>
+      </div>
+      <footer>
+        <span class="dot"></span
+        ><span id="status">浏览器模拟 · 数据在重新加载后清空</span>
+      </footer>
+      <pre role="alert"></pre>
+    </main>
+    <script>
+      const frame = document.querySelector('iframe'),
+        screenBox = document.querySelector('.device')
+      const $ = (id) => document.getElementById(id)
+      let wide = false,
+        lang = 'zh-CN'
+      function size() {
+        const dims = $('device').value.split(' × ').map(Number)
+        if (wide) dims.reverse()
+        screenBox.style.width = Math.min(dims[0], innerWidth - 16) + 'px'
+        screenBox.style.height = dims[1] + 'px'
+      }
+      function load() {
+        frame.src = '/screen/' + lang
+      }
+      $('title').textContent = __VITUL_TITLE__
+      $('device').onchange = size
+      $('rotate').onclick = () => {
+        wide = !wide
+        size()
+      }
+      $('locale').onclick = () => {
+        lang = lang === 'zh-CN' ? 'en' : 'zh-CN'
+        $('locale').textContent = lang === 'en' ? '中文' : 'English'
+        load()
+      }
+      $('reload').onclick = load
+      addEventListener('resize', size)
+      size()
+      load()
+      const events = new EventSource('/events')
+      events.onmessage = (e) => {
+        const result = JSON.parse(e.data)
+        document.querySelector('pre').textContent = result.error || ''
+        if (result.reload) load()
+      }
+      events.onerror = () => {
+        $('status').textContent = '预览服务已断开'
+      }
+      events.onopen = () => {
+        $('status').textContent = '浏览器模拟 · 数据在重新加载后清空'
+      }
+    </script>
+  </body>
+</html>

@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-[GitHub 仓库](https://github.com/agentos-org/vitul) · [平台支持范围](docs/SUPPORT-zh_CN.md) · [维护与发布规则](docs/MAINTENANCE-zh_CN.md)
+[GitHub 仓库](https://github.com/agentos-org/vitul) · [平台支持范围](docs/SUPPORT-zh_CN.md) · [维护与发布规则](docs/MAINTENANCE-zh_CN.md) · [升级到 CLI 5](docs/releases/v5.0.0-zh_CN.md)
 
 Vitul 是一套以 OpenTool 为核心的应用开发工具链。macOS、Windows、Android 和 iOS 应用使用系统 WebView；AgentOS 应用使用基于 Chromium 的嵌入式 WebView。
 
@@ -31,10 +31,26 @@ Vitul 是一套以 OpenTool 为核心的应用开发工具链。macOS、Windows�
 | ---------------- | ------------------------------ | ------------- | ---------------------------------------------------------------------- |
 | macOS 和 Windows | 系统 WebView                   | 平台宿主 IPC  | 基于 HTTP/JSON-RPC 的 OpenTool                                         |
 | Android 和 iOS   | 系统 WebView                   | Tauri IPC     | 通过 Tauri IPC 传递 OpenTool JSON-RPC；`streamCall` 使用 Tauri Channel |
+| 微信小程序 | Taro React 与微信组件 | 微信 JS API | 可选 TypeScript OpenTool，在微信逻辑层运行 |
 | AgentOS 小程序 | Flutter 系统 WebView | AgentOS Web Bridge | 可选 TypeScript OpenTool，运行在 QuickJS-NG |
 | AgentOS          | 基于 Chromium 的嵌入式 WebView | 宿主 IPC 桥接 | 基于 HTTP/JSON-RPC 的 OpenTool                                         |
 
 业务操作放在 OpenTool 后端中。窗口控制、对话框、剪贴板、通知等操作通过宿主 API 桥接执行。
+
+## 微信小程序
+
+用 `vitul create field-notes --template mp-wechat` 创建微信项目，或在已有 v2 项目中
+新增 `mpWechat` 配置和 `@litevar/vitul-mp-wechat` 依赖。
+`pnpm vitul dev --target mp-wechat` 启动浏览器模拟和监听重编译，
+`pnpm vitul build --target mp-wechat` 生成 `dist-mp-wechat/` 工程。
+以上步骤无需微信账号。详见[微信开发指南](docs/mp-wechat-zh_CN.md)。
+
+构建本地 CLI 后，在仓库根目录用[随手记](examples/mp-agentos/README.md) 同时试用两个目标。
+
+```sh
+pnpm --filter vitul-notes run dev:all
+pnpm --filter vitul-notes run build:all
+```
 
 ## AgentOS 小程序
 
@@ -88,6 +104,7 @@ pnpm vitul dev
 | --- | --- | --- |
 | 应用前端 | `http://localhost:1520` | 同步修改 `vite.config.ts` 的 `server.port` 和 `vitul.conf.json` 的 `build.devUrl`。 |
 | Vite 设备热更新 | 设置 `VITUL_DEV_HOST` 时使用 `1521` | 修改 `vite.config.ts` 的 `server.hmr.port`。本机开发通常复用前端端口。 |
+| 微信小程序预览 | `http://127.0.0.1:1523/` | 被占用时自动顺延。用 `--port 1523` 固定端口。 |
 | AgentOS 小程序预览 | `http://127.0.0.1:1522/` | 被占用时自动尝试下一个端口。用 `--port 1522` 可以固定端口。 |
 
 预设 Vite 模板使用固定前端端口。对于未配置 `build.devUrl` 的静态应用，

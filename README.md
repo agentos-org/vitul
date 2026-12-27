@@ -2,7 +2,7 @@
 
 [简体中文](README-zh_CN.md)
 
-[GitHub repository](https://github.com/agentos-org/vitul) · [Supported platforms](docs/SUPPORT.md) · [Maintenance and releases](docs/MAINTENANCE.md)
+[GitHub repository](https://github.com/agentos-org/vitul) · [Supported platforms](docs/SUPPORT.md) · [Maintenance and releases](docs/MAINTENANCE.md) · [Upgrade to CLI 5](docs/releases/v5.0.0.md)
 
 Vitul is an OpenTool-first app development toolchain. Apps on macOS, Windows,
 Android, and iOS use their system WebView; AgentOS apps use an embedded WebView
@@ -36,12 +36,29 @@ replace root config with another version's example or a packaged manifest.
 | ----------------- | ------------------------------- | ----------------- | ------------------------------------------------------------------- |
 | macOS and Windows | System WebView                  | Host-specific IPC | OpenTool over HTTP/JSON-RPC                                         |
 | Android and iOS   | System WebView                  | Tauri IPC         | OpenTool JSON-RPC over Tauri IPC; `streamCall` uses a Tauri Channel |
+| WeChat mini programs | Taro React and WeChat components | WeChat JS APIs | Optional local TypeScript OpenTool |
 | AgentOS mini programs | Flutter system WebView | AgentOS Web Bridge | Optional TypeScript OpenTool on QuickJS-NG |
 | AgentOS           | Embedded Chromium-based WebView | Host IPC bridge   | OpenTool over HTTP/JSON-RPC                                         |
 
 Business operations belong in the OpenTool backend. Window controls, dialogs,
 clipboard, notifications, and other operating-system actions go through the
 host API bridge.
+
+## WeChat mini programs
+
+Use `vitul create field-notes --template mp-wechat` or add `mpWechat`
+and `@litevar/vitul-mp-wechat` to a v2 app. Run `pnpm vitul dev --target mp-wechat`
+for local browser simulation and `pnpm vitul build --target mp-wechat`
+to generate `dist-mp-wechat/`. Both work without a WeChat account.
+See the [WeChat guide](docs/mp-wechat.md).
+
+After building the CLI, try [Vitul Notes](examples/mp-agentos/README.md)
+on both platforms from this repository.
+
+```sh
+pnpm --filter vitul-notes run dev:all
+pnpm --filter vitul-notes run build:all
+```
 
 ## AgentOS mini programs
 
@@ -110,6 +127,7 @@ Generated projects require Node.js 22.13 or newer and use pnpm 12.4.2.
 | --- | --- | --- |
 | App frontend | `http://localhost:1520` | Match `server.port` in `vite.config.ts` to `build.devUrl` in `vitul.conf.json`. |
 | Vite hot reload for devices | `1521` when `VITUL_DEV_HOST` is set | Set `server.hmr.port` in `vite.config.ts`. Local development normally reuses the frontend port. |
+| WeChat mini program preview | `http://127.0.0.1:1523/` | Tries the next free port. Use `--port 1523` for a fixed port. |
 | AgentOS mini program preview | `http://127.0.0.1:1522/` | The preview tries the next free port. Use `--port 1522` to require that port. |
 
 The preset Vite frontend uses a fixed port. For static apps without a

@@ -13,6 +13,10 @@ Tooling requires Node.js 22.12+. React is optional for Web-only projects.
 | `@litevar/vitul-mp-agentos/runtime` | Use `defineTool` and async `host` APIs in QuickJS |
 | `@litevar/vitul-mp-agentos/tooling` | Node entry used by the Vitul CLI |
 
+In a foreground QuickJS tool with `file.user-selected`, use
+`await host.file.save('Note.md', text)` to export a new file. The result is
+`{ name }` or `null` on cancellation. Use `host.file.pick()` to request a read handle.
+
 Use `pnpm vitul dev --target mp-agentos` for browser and QR preview.
 The browser preview starts at `http://127.0.0.1:1522/` and tries the next
 available port. Pass `--port 1522` to pin it. Pairing uses a separate temporary port.

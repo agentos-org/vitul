@@ -18,5 +18,12 @@ function runWith(runFn, args, ...nativeArgs) {
 }
 
 module.exports.run = (args, binName) => runWith(run, args, binName ?? null)
-module.exports.runVitul = (args) => runWith(runVitul, args)
+module.exports.runVitul = (args) => {
+  // The standalone Rust CLI has its own version.
+  if (args[0] === '--version' || args[0] === '-V') {
+    console.log(`vitul ${require('./package.json').version}`)
+    return Promise.resolve()
+  }
+  return runWith(runVitul, args)
+}
 module.exports.logError = logError

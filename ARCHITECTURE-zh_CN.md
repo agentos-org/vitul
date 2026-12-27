@@ -31,8 +31,14 @@ Vitul 将应用的业务后端与操作系统宿主分开。业务调用使用 O
 ### 小程序
 
 小程序的 CLI 目标和模板统一命名为 `mp-<平台>`，SDK 包名为
-`@litevar/vitul-mp-<平台>`。目前只实现了 [`mp-agentos`](docs/mp-agentos-zh_CN.md)。
-将来若支持微信小程序，目标和包名分别使用 `mp-wechat` 和 `@litevar/vitul-mp-wechat`。
+`@litevar/vitul-mp-<平台>`。`mini_program.rs` 负责 [`mp-agentos`](docs/mp-agentos-zh_CN.md)
+和 [`mp-wechat`](docs/mp-wechat-zh_CN.md) 的命令分发、模板生成、权限校验和 SDK 启动。
+桌面运行时配置会移除两端的专用配置。
+
+`crates/vitul-cli/src/mp_wechat.rs` 校验 `mpWechat`。
+`packages/mp-wechat` 使用 esbuild、Taro React 渲染器和微信模板生成本地工程。
+微信页面和工具共享 JS 上下文，浏览器模拟使用独立的 DOM 组件和内存 API。
+[随手记](examples/mp-agentos/) 两端共用 TypeScript 工具和 React 状态，渲染与存储各自独立。
 
 `crates/vitul-cli/src/mp_agentos` 校验 `vitul.conf.json` 中的 `mpAgentos`，
 生成的 `app.json` 使用 `"platform": "mp-agentos"`。`packages/mp-agentos` 提供页面组件、

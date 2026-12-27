@@ -13,6 +13,10 @@ gets its own QuickJS instance outside the WebView. Packaging requires the
 Vitul CLI, Node.js 22.12+, pnpm and tar. It runs independently of Docker,
 Tauri, the Rust app backend, Android SDK and Xcode.
 
+The [Notes example](../examples/mp-agentos/README.md) also supports [WeChat](mp-wechat.md).
+Use `pnpm --filter vitul-notes run dev:all` for two local previews and
+`pnpm --filter vitul-notes run build:all` to build both outputs.
+
 ## Try this checkout
 
 Run these commands at the Vitul repository root. Compiling the CLI itself
@@ -235,7 +239,14 @@ defineTool(async ({ method, params, snapshot }) => {
 | `storage` | `host.storage.get/set/remove` | JSON values, missing keys return null |
 | `fs.app` | `host.fs.readText/writeText/remove` | App-private relative paths, no parent traversal |
 | `file.user-selected` | `host.file.pick/readText/writeText` | Foreground picker for txt, md, csv and json up to 512 KiB. Opaque handle, confirmation and revision check on write |
+| `file.user-selected` | `host.file.save(name, text)` | Save a new UTF-8 txt, md, csv or json file up to 512 KiB. Returns `{ name }` or `null` on cancellation. |
 | `network` | `host.http.request(url, {method, body})` | Requires nonempty `network.allowedDomains`. Returns `{status, body}` |
+
+Call `const saved = await host.file.save('Note.md', text)` in a foreground tool.
+The user chooses the folder and can change the suggested filename in My Files.
+The host returns the final name without a path or handle. Existing files cannot
+be overwritten. Use `pick()` and `writeText()` to edit a selected file.
+The browser preview accepts the suggested name without writing to disk.
 
 Private files and storage share 16 MiB and 1024 items, up to 1 MiB each.
 Allow exact lowercase DNS names without wildcards, IPs, schemes or paths.

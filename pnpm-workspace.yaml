@@ -4,6 +4,7 @@ packages:
   - packages/cli
   - packages/vitul
   - packages/mp-agentos
+  - packages/mp-wechat
   - examples/mp-agentos
   - packages/create-vitul-app
   - crates/tauri-schema-worker
@@ -14,6 +15,8 @@ packages:
 linkWorkspacePackages: true
 
 allowBuilds:
+  '@parcel/watcher': false
+  '@swc/core': false
   # appium's postinstall only auto-installs drivers for global installs; ours
   # are regular devDependencies of packages/api-e2e, which appium picks up on
   # its own, so there is nothing for it to do

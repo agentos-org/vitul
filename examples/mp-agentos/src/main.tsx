@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useState } from 'react'
+import { useNotes } from './useNotes'
 import { callOpenTool } from '@litevar/vitul-mp-agentos'
 import {
   MiniAppLayout,
@@ -14,30 +14,8 @@ import './style.css'
 function Notebook() {
   const { locale } = useMiniAppLayout()
   const zh = locale.startsWith('zh')
-  const [notes, setNotes] = useState<string[]>([])
-  const [draft, setDraft] = useState('')
-  const [error, setError] = useState('')
-  const [pending, setPending] = useState(false)
-
-  async function run(method: string, text?: string) {
-    setPending(true)
-    try {
-      const result = await callOpenTool<{ notes: string[] }>(
-        method,
-        text ? { text } : {}
-      )
-      setNotes(result.notes)
-      if (method === 'notes_add') setDraft('')
-      setError('')
-    } catch (e) {
-      setError(String(e))
-    } finally {
-      setPending(false)
-    }
-  }
-  useEffect(() => {
-    void run('notes_list')
-  }, [])
+  const { notes, draft, setDraft, pending, error, add, remove } =
+    useNotes(callOpenTool)
 
   return (
     <MiniAppLayout>
@@ -61,7 +39,7 @@ function Notebook() {
               <span>{text}</span>
               <button
                 disabled={pending}
-                onClick={() => run('notes_remove', text)}
+                onClick={() => remove(text)}
                 aria-label={zh ? '删除' : 'Delete'}
               >
                 ×
@@ -74,7 +52,7 @@ function Notebook() {
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            if (!pending && draft.trim()) void run('notes_add', draft)
+            add()
           }}
         >
           <input

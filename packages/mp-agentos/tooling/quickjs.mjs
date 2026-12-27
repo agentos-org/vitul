@@ -90,6 +90,21 @@ export function mockHost(manifest) {
       return { status: 200, body: '{"mock":true}' }
     }
     if (method === 'file.pick') return { name: 'Sample.txt', handle: 'sample' }
+    if (method === 'file.save') {
+      const { name, text } = args
+      if (
+        typeof name !== 'string'
+        || name.startsWith('.')
+        || /[/\\\x00-\x1f\x7f]/.test(name)
+        || !/\.(txt|md|csv|json)$/i.test(name)
+        || typeof text !== 'string'
+        || text.includes('\0')
+        || Buffer.byteLength(text, 'utf8') > 512 * 1024
+      )
+        throw new Error('invalid_arguments')
+      // Simulate accepting the suggested name without writing to disk.
+      return { name }
+    }
     if (api === 'file' && args.handle !== 'sample')
       throw new Error('invalid_handle')
     if (

@@ -50,9 +50,18 @@ fn explicit_template_has_no_desktop_backend() {
   assert!(config.get("agentos").is_none());
   assert_eq!(config["mpAgentos"]["frontend"]["entry"], "src/main.tsx");
   assert!(config.get("agentosMobile").is_none());
+  assert!(config.get("mpWechat").is_none());
+  assert!(root.join("src/notes.ts").is_file());
+  assert!(!root.join("src/wechat").exists());
   let npm: Value = serde_json::from_slice(&fs::read(root.join("package.json")).unwrap()).unwrap();
   assert!(npm["dependencies"]["@litevar/vitul-mp-agentos"].is_string());
   assert!(npm["dependencies"].get("@litevar/vitul-mobile").is_none());
+  assert!(
+    npm["dependencies"]
+      .get("@litevar/vitul-mp-wechat")
+      .is_none()
+  );
+  assert!(!npm.to_string().contains("workspace:"));
   for action in ["dev", "build"] {
     assert_eq!(
       npm["scripts"][action],

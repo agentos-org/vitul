@@ -374,6 +374,67 @@ test('a shared UI selects the mp-agentos transport without changing the desktop 
   )
 })
 
+test('QuickJS file.save sends the suggested name and text and preserves the host result', async () => {
+  const { build: bundle } = await import('esbuild')
+  const { outputFiles } = await bundle({
+    stdin: {
+      resolveDir: example,
+      contents: `
+        import { defineTool, host } from '@litevar/vitul-mp-agentos/runtime'
+        defineTool(async ({ params }) => ({
+          saved: await host.file.save(params.name, params.text)
+        }))
+      `
+    },
+    bundle: true,
+    platform: 'neutral',
+    write: false
+  })
+  const params = { name: 'Note.md', text: '明天见\n第二行' }
+  const call = (host) =>
+    execute(
+      outputFiles[0].text,
+      { method: 'export', params, snapshot: {} },
+      host
+    )
+  const saved = await call((method, args) => {
+    assert.equal(method, 'file.save')
+    assert.deepEqual(args, params)
+    return { name: '随手记.md' }
+  })
+  assert.deepEqual(saved, { saved: { name: '随手记.md' } })
+  assert.deepEqual(await call(() => null), { saved: null })
+  assert.deepEqual(await call(mockHost({ permissions: [] })), {
+    error: 'permission_denied'
+  })
+})
+
+test('browser file.save checks filenames and the UTF-8 limit without granting a handle', () => {
+  const api = mockHost({ permissions: ['file.user-selected'] })
+  const save = (name, text) => api('file.save', { name, text })
+  for (const name of ['笔记.md', 'Draft.TXT', 'table.csv', 'data.json']) {
+    assert.deepEqual(save(name, ''), { name })
+  }
+  for (const name of [
+    '../file.txt',
+    'sub\\file.md',
+    '.secret.txt',
+    'page.html',
+    null
+  ]) {
+    assert.throws(() => save(name, 'abc'), /invalid_arguments/)
+  }
+  const limit = 'é'.repeat(256 * 1024)
+  assert.deepEqual(save('note.md', limit), { name: 'note.md' })
+  for (const text of [limit + '!', 'a\0b', null]) {
+    assert.throws(() => save('note.md', text), /invalid_arguments/)
+  }
+  assert.throws(
+    () => api('file.readText', { handle: 'note.md' }),
+    /invalid_handle/
+  )
+})
+
 test('browser permissions cover user files, private paths and exact HTTPS hosts', () => {
   const api = mockHost({
     permissions: ['network', 'fs.app', 'file.user-selected'],

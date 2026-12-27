@@ -32,6 +32,9 @@ export const host = {
   file: {
     pick: () =>
       invoke<{ handle: string; name: string } | null>('file.pick', {}),
+    /** Save a new text file. Returns the chosen name, or null on cancellation. */
+    save: (name: string, text: string) =>
+      invoke<{ name: string } | null>('file.save', { name, text }),
     readText: (handle: string) => invoke<string>('file.readText', { handle }),
     writeText: (handle: string, text: string) =>
       invoke<void>('file.writeText', { handle, text })

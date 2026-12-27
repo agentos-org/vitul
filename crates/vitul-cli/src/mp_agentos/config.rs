@@ -1,11 +1,12 @@
 use super::{CONFIG_KEY, TARGET};
-use anyhow::{Context, Result, bail, ensure};
+use crate::mini_program::{Network, check_permissions, safe_path, valid_labels};
+use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use std::collections::HashSet;
 use std::{
-  collections::HashSet,
   fs,
-  path::{Component, Path, PathBuf},
+  path::{Path, PathBuf},
 };
 
 #[derive(Deserialize, Serialize)]
@@ -34,61 +35,10 @@ pub(super) struct Tool {
   entry: String,
   pub schema: Option<String>,
 }
-#[derive(Deserialize, Serialize)]
-#[serde(deny_unknown_fields, rename_all = "camelCase")]
-struct Network {
-  allowed_domains: Vec<String>,
-}
-
 pub(super) struct Project {
   pub settings: Settings,
   pub manifest: Value,
   pub icon: PathBuf,
-}
-
-pub(super) fn safe_path(root: &Path, raw: &str, file: bool) -> Result<PathBuf> {
-  ensure!(
-    !raw.is_empty()
-      && !raw.chars().any(char::is_control)
-      && !raw.contains(['\\', ':', '"', '<', '>', '&', '#', '?', '%'])
-      && !raw
-        .split('/')
-        .any(|p| p.is_empty() || p == "." || p == ".." || p == "node_modules"),
-    "invalid project-relative path: {raw}"
-  );
-  let mut path = root.to_owned();
-  for part in Path::new(raw).components() {
-    let Component::Normal(part) = part else {
-      bail!("invalid project-relative path: {raw}")
-    };
-    path.push(part);
-    let metadata =
-      fs::symlink_metadata(&path).with_context(|| format!("missing {}", path.display()))?;
-    ensure!(
-      !metadata.file_type().is_symlink(),
-      "symlinks are forbidden: {}",
-      path.display()
-    );
-  }
-  ensure!(
-    if file { path.is_file() } else { path.is_dir() },
-    "wrong file type: {raw}"
-  );
-  Ok(path)
-}
-
-fn valid_labels(value: &str) -> bool {
-  value.len() <= 253
-    && value.contains('.')
-    && value.split('.').all(|label| {
-      !label.is_empty()
-        && label.len() <= 63
-        && !label.starts_with('-')
-        && !label.ends_with('-')
-        && label
-          .bytes()
-          .all(|x| x.is_ascii_lowercase() || x.is_ascii_digit() || x == b'-')
-    })
 }
 
 fn require_version(version: &str, field: &str) -> Result<()> {
@@ -138,37 +88,8 @@ impl Project {
       ensure!(!zh.trim().is_empty(), "nameZh must not be blank");
       manifest["name_zh"] = json!(zh);
     }
-    let mut seen = HashSet::new();
-    for p in &cfg.permissions {
-      ensure!(
-        matches!(
-          p.as_str(),
-          "storage" | "fs.app" | "file.user-selected" | "network"
-        ) && seen.insert(p),
-        "unknown or duplicate mp-agentos permission: {p}"
-      );
-    }
-    ensure!(
-      cfg.permissions.iter().any(|p| p == "network") == cfg.network.is_some(),
-      "network permission and network.allowedDomains must be declared together"
-    );
+    check_permissions(&cfg.permissions, cfg.network.as_ref())?;
     if let Some(net) = &cfg.network {
-      ensure!(
-        !net.allowed_domains.is_empty(),
-        "network.allowedDomains must not be empty"
-      );
-      let mut domains = HashSet::new();
-      for d in &net.allowed_domains {
-        ensure!(
-          valid_labels(d)
-            && d
-              .rsplit('.')
-              .next()
-              .is_some_and(|t| t.bytes().all(|b| b.is_ascii_lowercase()))
-            && domains.insert(d),
-          "invalid or duplicate allowed domain: {d}"
-        );
-      }
       manifest["network"] = json!(net);
     }
     let icon = cfg

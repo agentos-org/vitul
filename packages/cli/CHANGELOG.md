@@ -1,5 +1,25 @@
 # Changelog
 
+## [5.0.0]
+
+### Breaking Changes
+
+- New Vite projects use `1520` for the frontend and `1521` for device HMR
+  (previously `1420` and `1421`). The built-in static server starts at `1520`
+  (previously `1430`). Explicit project settings are preserved.
+- The npm command reports the `@litevar/vitul-cli` version for `--version`
+  and `-V`. Scripts reading the Rust CLI version should use the standalone
+  binary. See the [migration guide](../../docs/releases/v5.0.0.md).
+
+### Features
+
+- Create, preview and build `mp-agentos` and `mp-wechat` targets. Vitul Notes
+  demonstrates two mini programs sharing one project and TypeScript logic.
+- Pair an AgentOS Mobile development build by QR code. The AgentOS SDK
+  supports both `host.file.pick()` and `host.file.save(name, text)`.
+- Preview WeChat in a browser and generate a local WeChat project without
+  an account.
+
 ## [4.0.0]
 
 ### Breaking Changes

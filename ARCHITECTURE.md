@@ -42,9 +42,18 @@ through the desktop IPC layer.
 ### Mini programs
 
 Mini programs follow the naming pattern `mp-<platform>` for the CLI target
-and template, and `@litevar/vitul-mp-<platform>` for the SDK. The only
-implemented target is [`mp-agentos`](docs/mp-agentos.md). A future WeChat
-integration would use `mp-wechat` and `@litevar/vitul-mp-wechat`.
+and template, and `@litevar/vitul-mp-<platform>` for the SDK. The shared
+`mini_program.rs` module routes [`mp-agentos`](docs/mp-agentos.md)
+and [`mp-wechat`](docs/mp-wechat.md), handles templates and CLI flags,
+checks permissions and launches the selected SDK. The desktop runtime
+configuration omits both target blocks.
+
+`crates/vitul-cli/src/mp_wechat.rs` validates `mpWechat`.
+`packages/mp-wechat` uses esbuild, the Taro React renderer and WeChat
+templates to emit a local project. The page and its tool share a JS context.
+The browser simulator uses separate DOM components and in-memory APIs.
+[Vitul Notes](examples/mp-agentos/) shares its TypeScript tool and React
+state across both platforms while keeping rendering and storage independent.
 
 `crates/vitul-cli/src/mp_agentos` validates `mpAgentos` in `vitul.conf.json`
 and writes `"platform": "mp-agentos"` to `app.json`. The SDK in

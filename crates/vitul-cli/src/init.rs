@@ -5,6 +5,7 @@ use std::{
   path::{Path, PathBuf},
 };
 
+pub(super) const JS_CLI_REQUIREMENT: &str = "^5.0.0";
 const BACKEND_CARGO: &str = include_str!("../templates/backend.Cargo.toml");
 const BACKEND_LIB: &str = include_str!("../templates/backend-lib.rs");
 const BACKEND_MAIN: &str = include_str!("../templates/backend-main.rs");
@@ -36,7 +37,9 @@ const PRESET_IOS_MINIMUM_VERSION: &str = "26.0";
 
 pub fn run(args: Vec<OsString>) -> Result<()> {
   if args.iter().any(|arg| arg == "--help" || arg == "-h") {
-    println!("{CREATE_HELP}\nUse --template mp-agentos for an AgentOS mini program.");
+    println!(
+      "{CREATE_HELP}\nUse --template mp-agentos or --template mp-wechat for a mini program."
+    );
     return Ok(());
   }
   if args.iter().any(|arg| arg == "--version" || arg == "-v") {
@@ -52,10 +55,18 @@ pub fn run(args: Vec<OsString>) -> Result<()> {
   let package_name = package_name(&directory_name);
   let product_name = product_name.unwrap_or_else(|| display_name(&directory_name));
   let window_title = window_title.unwrap_or_else(|| product_name.clone());
-  if option_value(&args, "--template", "-t").as_deref() == Some(crate::mp_agentos::TARGET) {
+  if let Some(target @ (crate::mp_agentos::TARGET | crate::mp_wechat::TARGET)) =
+    option_value(&args, "--template", "-t").as_deref()
+  {
     let identifier = option_value(&args, "--identifier", "--identifier")
       .unwrap_or_else(|| default_identifier(&package_name));
-    return crate::mp_agentos::create(&project_root, &package_name, &product_name, &identifier);
+    return crate::mini_program::create(
+      &project_root,
+      &package_name,
+      &product_name,
+      &identifier,
+      target,
+    );
   }
   reject_unsupported_runtime_version_option(&args)?;
   if option_value(&args, "--identifier", "--identifier").is_none() {
@@ -80,7 +91,9 @@ pub fn run(args: Vec<OsString>) -> Result<()> {
   if has_option(&args, "--template", "-t") {
     let template = option_value(&args, "--template", "-t");
     if template.as_deref() != Some(PRESET_TEMPLATE) {
-      bail!("Unknown Vitul template. Use `--template react-ts` or `--template mp-agentos`");
+      bail!(
+        "Unknown Vitul template. Use `--template react-ts`, `--template mp-agentos` or `--template mp-wechat`"
+      );
     }
   } else {
     args.extend([
@@ -578,7 +591,7 @@ fn configure_frontend_dependencies(project_root: &Path) -> Result<()> {
   dependencies.remove("@tauri-apps/cli");
   dependencies.insert(
     "@litevar/vitul-cli".to_owned(),
-    serde_json::Value::String("^4.0.0".into()),
+    serde_json::Value::String(JS_CLI_REQUIREMENT.into()),
   );
   package["packageManager"] = serde_json::Value::String("pnpm@12.4.2".into());
   package["engines"] = serde_json::json!({ "node": ">=22.13.0", "pnpm": ">=12.4.2" });
@@ -636,7 +649,7 @@ mod tests {
     let package: serde_json::Value =
       serde_json::from_slice(&fs::read(project.path().join("package.json")).unwrap()).unwrap();
     assert!(package["devDependencies"].get("@tauri-apps/cli").is_none());
-    assert_eq!(package["devDependencies"]["@litevar/vitul-cli"], "^4.0.0");
+    assert_eq!(package["devDependencies"]["@litevar/vitul-cli"], "^5.0.0");
     assert_eq!(package["scripts"]["vitul"], "vitul");
     assert_eq!(package["scripts"]["check"], "tsc -b --pretty false");
     assert!(package["scripts"].get("tauri").is_none());

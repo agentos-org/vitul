@@ -21,7 +21,40 @@ if (!process.env.CI) {
   )
 }
 
+const cliVersion = JSON.parse(
+  readFileSync(resolve(__dirname, '../package.json'), 'utf8')
+).version
+
 describe('[CLI] @litevar/vitul-cli', () => {
+  it.each(['--version', '-V'])('reports the npm CLI version via %s', (flag) => {
+    const result = spawnSync(
+      process.execPath,
+      [resolve(__dirname, '../vitul.js'), flag],
+      { encoding: 'utf8' }
+    )
+    expect(result.status).toBe(0)
+    expect(result.stdout.trim()).toBe(`vitul ${cliVersion}`)
+  })
+
+  it.each(['mp-agentos', 'mp-wechat'])(
+    'uses the current CLI in the %s template',
+    async (target) => {
+      const root = mkdtempSync(resolve(tmpdir(), 'vitul-mp-test-'))
+      try {
+        const cli = await import('../main.js')
+        await cli.runVitul(['create', root, '--template', target])
+        const manifest = JSON.parse(
+          readFileSync(resolve(root, 'package.json'), 'utf8')
+        )
+        expect(manifest.devDependencies['@litevar/vitul-cli']).toBe(
+          `^${cliVersion}`
+        )
+      } finally {
+        rmSync(root, { recursive: true, force: true })
+      }
+    }
+  )
+
   it(
     'creates an OpenTool-first project with the preset React and pnpm stack',
     { timeout: 15 * 60 * 1000 },
@@ -32,7 +65,6 @@ describe('[CLI] @litevar/vitul-cli', () => {
         process.chdir(testRoot)
 
         const cli = await import('../main.js')
-        await cli.runVitul(['--version'])
         await cli.runVitul([
           'create',
           '.',
@@ -90,7 +122,9 @@ describe('[CLI] @litevar/vitul-cli', () => {
         expect(packageJson.name).not.toBe('vitul-app')
         expect(packageJson.name).toMatch(/^[a-z][a-z0-9_-]*$/)
         expect(packageJson.dependencies['agentos-sdk-ts']).toBe('^6.1.0')
-        expect(packageJson.devDependencies['@litevar/vitul-cli']).toBe('^4.0.0')
+        expect(packageJson.devDependencies['@litevar/vitul-cli']).toBe(
+          `^${cliVersion}`
+        )
         expect(packageJson.dependencies.react).toBe('^19.1.0')
         expect(packageJson.devDependencies['@vitejs/plugin-react']).toBe(
           '^6.0.2'

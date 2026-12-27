@@ -11,6 +11,10 @@ AgentOS Mobile 共用同一个 `.agt` 包。宿主对本地包和扫码会话都
 这条构建路径只需要可用的 Vitul CLI、Node.js 22.12+、pnpm 和 tar，无需配置
 Rust 业务后端、Docker、Android SDK 或 Xcode。
 
+[随手记](../examples/mp-agentos/README.md) 同时支持[微信小程序](mp-wechat-zh_CN.md)。
+用 `pnpm --filter vitul-notes run dev:all` 预览两端，
+`pnpm --filter vitul-notes run build:all` 同时构建两份产物。
+
 ## 从源码试用
 
 在 Vitul 根目录执行下面的命令。编译仓库里的 CLI 本身需要 Rust 工具链。
@@ -203,7 +207,13 @@ defineTool(async ({ method, params, snapshot }) => {
 | `storage` | `host.storage.get/set/remove` | JSON 键值，缺失返回 null |
 | `fs.app` | `host.fs.readText/writeText/remove` | 应用私有相对路径，禁止父目录与绝对路径 |
 | `file.user-selected` | `host.file.pick/readText/writeText` | 前台选择 txt、md、csv、json，使用临时句柄，写入前再次确认并校验版本，最多 512 KiB |
+| `file.user-selected` | `host.file.save(name, text)` | 新建 UTF-8 文本文件，支持 txt、md、csv、json，最多 512 KiB。成功返回 `{ name }`，取消返回 `null`。 |
 | `network` | `host.http.request(url, {method, body})` | 同时声明非空 `network.allowedDomains`，返回 `{status, body}` |
+
+在前台工具中调用 `const saved = await host.file.save('笔记.md', text)`。
+用户在「我的文件」选择目录，可修改建议文件名。成功后只返回最终文件名，不授予路径或读取句柄。
+保存时不能覆盖已有文件。修改已有文件请先用 `pick()` 获取句柄，再调用 `writeText()`。
+浏览器预览会模拟接受建议文件名，文件不会写入磁盘。
 
 私有存储和文件共享 16 MiB、1024 项配额，单项最多 1 MiB。
 白名单只接受完整小写域名，无通配符、IP、协议或路径，不隐含子域名。

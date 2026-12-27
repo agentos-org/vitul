@@ -10,5 +10,10 @@
     "frontend": { "entry": "src/main.tsx" },
     "opentool": { "entry": "src/opentool.ts", "schema": "src/opentool.json" },
     "permissions": ["storage"]
+  },
+  "mpWechat": {
+    "frontend": { "entry": "src/wechat/index.tsx" },
+    "opentool": { "entry": "src/wechat/opentool.ts" },
+    "permissions": ["storage"]
   }
 }

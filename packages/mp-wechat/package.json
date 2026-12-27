@@ -1,0 +1,45 @@
+{
+  "name": "@litevar/vitul-mp-wechat",
+  "version": "0.1.0",
+  "description": "WeChat mini program SDK, Taro React rendering and local preview for Vitul",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "files": [
+    "src",
+    "tooling"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react.ts",
+    "./runtime": "./src/runtime.ts",
+    "./tooling": "./tooling/index.mjs"
+  },
+  "dependencies": {
+    "@tarojs/helper": "4.3.3",
+    "@tarojs/plugin-framework-react": "4.3.3",
+    "@tarojs/plugin-platform-weapp": "4.3.3",
+    "@tarojs/react": "4.3.3",
+    "@tarojs/runtime": "4.3.3",
+    "@tarojs/service": "4.3.3",
+    "@tarojs/shared": "4.3.3",
+    "esbuild": "0.28.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "ts:check": "tsc --noEmit",
+    "test": "pnpm run ts:check && node --test tests/*.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

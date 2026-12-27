@@ -1,14 +1,20 @@
 # Vitul CLI
 
-[English](README.md)
+[English](README.md) · [升级到 CLI 5](../../docs/releases/v5.0.0-zh_CN.md)
 
 Vitul CLI 面向用户提供 `vitul` 命令。它负责运行 Vitul 应用生命周期命令，并在需要时使用从 Tauri 派生的桌面工具。
 
 ## 开发端口
 
 新项目的前端默认端口为 `1520`，设置 `VITUL_DEV_HOST` 时设备热更新使用 `1521`。
-小程序预览从 `1522` 开始寻找空闲端口。若要固定预览端口，使用
+AgentOS 和微信小程序预览分别从 `1522` 和 `1523` 开始寻找空闲端口。若要固定预览端口，使用
 `vitul dev --target mp-agentos --port 1522`。
+
+## 微信小程序
+
+使用 `vitul create notes --template mp-wechat` 创建项目，随后运行 `dev` 或 `build` 时
+指定 `--target mp-wechat`。配合 `@litevar/vitul-mp-wechat` 可以在无账号环境预览并生成
+微信工程。参阅[微信开发指南](../../docs/mp-wechat-zh_CN.md)。
 
 ## AgentOS 小程序
 

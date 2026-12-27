@@ -7,10 +7,17 @@
     "vitul": "vitul",
     "dev": "vitul dev --target mp-agentos",
     "build": "vitul build --target mp-agentos",
-    "check": "tsc --noEmit"
+    "dev:agentos": "vitul dev --target mp-agentos --no-qr",
+    "build:agentos": "vitul build --target mp-agentos",
+    "dev:wechat": "vitul dev --target mp-wechat",
+    "build:wechat": "vitul build --target mp-wechat",
+    "check": "tsc --noEmit",
+    "dev:all": "concurrently --kill-others --names agentos,wechat \"pnpm dev:agentos\" \"pnpm dev:wechat\"",
+    "build:all": "concurrently --names agentos,wechat \"pnpm build:agentos\" \"pnpm build:wechat\""
   },
   "dependencies": {
     "@litevar/vitul-mp-agentos": "workspace:*",
+    "@litevar/vitul-mp-wechat": "workspace:*",
     "opentool-ts": "4.0.0",
     "react": "19.2.4",
     "react-dom": "19.2.4"
@@ -19,6 +26,7 @@
     "@litevar/vitul-cli": "workspace:*",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "concurrently": "^9.2.1"
   }
 }
