@@ -11,7 +11,6 @@ use std::{ffi::OsString, fs, io, path::Path};
 
 pub(super) const TARGET: &str = "mp-agentos";
 pub(super) const CONFIG_KEY: &str = "mpAgentos";
-pub(super) const SDK: &str = "@litevar/vitul-mp-agentos";
 const OUTPUT_DIR: &str = "dist-mp-agentos";
 
 pub fn run(root: &Path, mode: &str, args: &[OsString]) -> Result<()> {
@@ -23,7 +22,7 @@ pub fn run(root: &Path, mode: &str, args: &[OsString]) -> Result<()> {
     "port":crate::option_value(args,"--port","--port"), "host":crate::option_value(args,"--host","--host"),
     "qr":!args.iter().any(|s|s=="--no-qr")
   });
-  mini_program::tooling(root, TARGET, mode, SDK, &context)?;
+  mini_program::tooling(root, TARGET, mode, &context)?;
   if mode == "dev" {
     return Ok(());
   }

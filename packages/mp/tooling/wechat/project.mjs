@@ -11,62 +11,31 @@ import {
   writeFile
 } from 'node:fs/promises'
 import { build } from 'esbuild'
-import helper from '@tarojs/helper'
-import weapp from '@tarojs/plugin-platform-weapp'
+import { existsSync } from 'node:fs'
 
 const require = createRequire(import.meta.url)
 const here = dirname(fileURLToPath(import.meta.url))
-const sdk = resolve(here, '../src')
-const page = 'pages/index/index'
+const sdk = resolve(here, '../../src')
 const json = (value) => JSON.stringify(value, null, 2) + '\n'
 
-// Keep the Taro runtime, component IDs, WXML and WXS helpers on the same
-// version. Taro's Weapp plugin provides both the template and its metadata.
-function templates() {
-  const platform = new weapp.Weapp({ helper }, {}, {})
-  platform.modifyTemplate({})
-  const { template } = platform
-  const base = template.buildTemplate({
-    includes: new Set([
-      'view',
-      'static-view',
-      'pure-view',
-      'click-view',
-      'catch-view',
-      'text',
-      'static-text',
-      'input',
-      'button'
-    ]),
-    exclude: new Set(),
-    thirdPartyComponents: new Map(),
-    scopedIncludes: new Map(),
-    includeAll: false
-  })
-  return {
-    'base.wxml': base,
-    'utils.wxs': template.buildXScript(),
-    'comp.wxml': template.buildBaseComponentTemplate('.wxml'),
-    'comp.json': json({
-      component: true,
-      styleIsolation: 'apply-shared',
-      usingComponents: { comp: './comp' }
-    }),
-    'comp.js': "require('./runtime.js').component()\n",
-    [page + '.wxml']: template.buildPageTemplate('../../base.wxml', {
-      content: {},
-      path: page
-    }),
-    [page + '.json']: json({ usingComponents: { comp: '../../comp' } }),
-    [page + '.js']: "require('../../runtime.js').page()\n"
-  }
-}
+// Source checkouts use the pinned Taro plugins. npm packages contain their
+// fixed templates and runtime modules, without the Taro build service.
+const source = existsSync(join(here, '../../scripts/wechat-templates.mjs'))
+const { page, files: templates } = source
+  ? (await import('../../scripts/wechat-templates.mjs')).default
+  : require('./prebuilt/templates.json')
+const framework = source
+  ? '@tarojs/plugin-framework-react/dist/runtime'
+  : './prebuilt/react.js'
+const platform = source
+  ? '@tarojs/plugin-platform-weapp/dist/runtime'
+  : './prebuilt/platform.js'
 
 function appEntry(app) {
   return `
  import React from 'react'
  import ReactDOM from '@tarojs/react'
- import {createReactApp} from '@tarojs/plugin-framework-react/dist/runtime'
+ import {createReactApp} from ${JSON.stringify(framework)}
  import {createPageConfig,createRecursiveComponentConfig,window} from '@tarojs/runtime'
  const config=window.__taroAppConfig=${JSON.stringify(app)}
  class Root extends React.Component {render(){return this.props.children}}
@@ -96,9 +65,7 @@ export async function compile(root, options, browser = false) {
     ? 'import ' + JSON.stringify(resolve(root, config.opentool.entry)) + ';'
     : ''
   const contents = [
-    browser
-      ? "import './mock.ts'"
-      : "import '@tarojs/plugin-platform-weapp/dist/runtime'",
+    browser ? "import './mock.ts'" : 'import ' + JSON.stringify(platform),
     tool,
     'import Screen from ' + entry,
     browser ? browserEntry : appEntry(app)
@@ -117,6 +84,7 @@ export async function compile(root, options, browser = false) {
     bundle: true,
     minify: true,
     platform: 'neutral',
+    conditions: ['mp-wechat', 'module'],
     banner: browser
       ? {}
       : {
@@ -152,7 +120,7 @@ export async function compile(root, options, browser = false) {
     },
     plugins: [
       {
-        name: 'vitul-mp-wechat',
+        name: 'vitul-mp:wechat',
         setup(b) {
           // Pin the renderer and every consumer of hooks to the SDK's React.
           b.onResolve(
@@ -160,8 +128,13 @@ export async function compile(root, options, browser = false) {
             ({ path }) => ({ path: require.resolve(path) })
           )
           b.onResolve(
-            { filter: /^@litevar\/vitul-mp-wechat(?:\/.*)?$/ },
+            { filter: /^@litevar\/vitul-mp(?:\/.*)?$/ },
             ({ path }) => {
+              if (
+                path !== '@litevar/vitul-mp'
+                && !/^@litevar\/vitul-mp\/wechat(?:\/react)?$/.test(path)
+              )
+                throw Error('Unsupported mp-wechat import: ' + path)
               if (browser && path.endsWith('/react'))
                 return { path: join(here, 'components.tsx') }
               return { path: require.resolve(path) }
@@ -198,7 +171,7 @@ export async function compile(root, options, browser = false) {
   return {
     files,
     project: {
-      ...templates(),
+      ...templates,
       'runtime.js': js,
       'app.wxss': css,
       'app.json': json(app),

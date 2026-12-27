@@ -14,7 +14,7 @@ import {
 import { resolve, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { execute, mockHost } from '../tooling/quickjs.mjs'
+import { execute, mockHost } from '../tooling/agentos/quickjs.mjs'
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const example = resolve(root, 'examples/mp-agentos')
 const cli = resolve(root, 'packages/cli/vitul.js')
@@ -52,14 +52,35 @@ function tar(cwd, opts, entry) {
   return result.stdout
 }
 
-test('SDK exports and Notes dependency match the mp-agentos target', async () => {
+test('one SDK serves both CLI targets and both Notes entry points', async () => {
   const sdk = JSON.parse(
     await readFile(new URL('../package.json', import.meta.url))
   )
   const notes = JSON.parse(await readFile(join(example, 'package.json')))
-  assert.equal(sdk.name, '@litevar/vitul-mp-agentos')
+  assert.equal(sdk.name, '@litevar/vitul-mp')
   assert.equal(notes.dependencies[sdk.name], 'workspace:*')
-  for (const entry of ['', '/react', '/style.css', '/runtime', '/tooling']) {
+  assert.deepEqual(
+    Object.keys(notes.dependencies).filter((n) => n.startsWith('@litevar/')),
+    [sdk.name]
+  )
+  const config = JSON.parse(await readFile(join(example, 'vitul.conf.json')))
+  assert.equal(config.mpAgentos.opentool.entry, 'src/opentool.ts')
+  assert.equal(config.mpWechat.opentool.entry, config.mpAgentos.opentool.entry)
+  const paths = [
+    '',
+    '/agentos',
+    '/agentos/react',
+    '/agentos/style.css',
+    '/agentos/tooling',
+    '/wechat',
+    '/wechat/react',
+    '/wechat/tooling'
+  ]
+  assert.deepEqual(
+    Object.keys(sdk.exports).sort(),
+    paths.map((p) => '.' + p).sort()
+  )
+  for (const entry of paths) {
     const resolved = import.meta.resolve(sdk.name + entry)
     assert.equal(
       resolved,
@@ -123,6 +144,18 @@ test('npm CLI stages only release files, exposes only declared functions and pre
     ['notes_list', 'notes_add']
   )
   const js = tar(dir, '-xOzf', './' + manifest.opentool.entry)
+  assert.doesNotMatch(
+    js,
+    /chooseMessageFile|agentos\.web\.bridge|__VITUL_WECHAT__/
+  )
+  const ui = entries.find(
+    (name) => name.endsWith('.js') && name.includes('/web/')
+  )
+  assert.ok(ui)
+  assert.doesNotMatch(
+    tar(dir, '-xOzf', ui),
+    /__vitulHost|chooseMessageFile|file\.save/
+  )
   const host = mockHost(manifest)
   const call = (method, params = {}) =>
     execute(js, { method, params, snapshot: {} }, host)
@@ -175,7 +208,7 @@ test('isolated browser preview handles safe areas, 320px, rotation, theme and re
   const old = process.cwd()
   process.chdir(dir)
   t.after(() => process.chdir(old))
-  const { run } = await import('@litevar/vitul-mp-agentos/tooling')
+  const { run } = await import('@litevar/vitul-mp/agentos/tooling')
   const out = await mkdtemp(join(tmpdir(), 'vitul-preview-'))
   const config = JSON.parse(await readFile('vitul.conf.json')).mpAgentos
   await assert.rejects(
@@ -270,16 +303,20 @@ test('isolated browser preview handles safe areas, 320px, rotation, theme and re
 })
 
 test('AgentOS bridge validates both response IDs and never falls back to HTTP', async (t) => {
-  const { transform } = await import('esbuild')
-  const { code } = await transform(
-    await readFile(join(root, 'packages/mp-agentos/src/index.ts'), 'utf8'),
-    {
-      loader: 'ts',
-      format: 'esm'
-    }
-  )
+  const { build } = await import('esbuild')
+  const { outputFiles } = await build({
+    absWorkingDir: root,
+    entryPoints: [
+      fileURLToPath(import.meta.resolve('@litevar/vitul-mp/agentos'))
+    ],
+    platform: 'neutral',
+    format: 'esm',
+    bundle: true,
+    write: false
+  })
   const { callOpenTool, streamCallOpenTool } = await import(
-    'data:text/javascript;base64,' + Buffer.from(code).toString('base64')
+    'data:text/javascript;base64,'
+      + Buffer.from(outputFiles[0].contents).toString('base64')
   )
   const original = globalThis.fetch
   t.after(() => {
@@ -380,7 +417,7 @@ test('QuickJS file.save sends the suggested name and text and preserves the host
     stdin: {
       resolveDir: example,
       contents: `
-        import { defineTool, host } from '@litevar/vitul-mp-agentos/runtime'
+        import { defineTool, host } from '@litevar/vitul-mp'
         defineTool(async ({ params }) => ({
           saved: await host.file.save(params.name, params.text)
         }))

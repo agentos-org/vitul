@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "tooling/*.ts", "tooling/*.tsx"]
+  "include": ["src", "tooling/**/*.ts", "tooling/**/*.tsx"]
 }

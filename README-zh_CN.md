@@ -37,10 +37,17 @@ Vitul 是一套以 OpenTool 为核心的应用开发工具链。macOS、Windows�
 
 业务操作放在 OpenTool 后端中。窗口控制、对话框、剪贴板、通知等操作通过宿主 API 桥接执行。
 
+## 一个 SDK 开发两种小程序
+
+两个目标共用 [`@litevar/vitul-mp`](packages/mp/README.md#中文)。从包根导入 `callOpenTool`、
+`defineTool` 和 `storage` 等公共 API。将 `mpAgentos.opentool.entry` 与
+`mpWechat.opentool.entry` 指向同一文件，按平台分别配置页面、权限和网络域名。
+以[随手记](examples/mp-agentos/)为例，切换 `--target` 即可切换适配器。
+
 ## 微信小程序
 
 用 `vitul create field-notes --template mp-wechat` 创建微信项目，或在已有 v2 项目中
-新增 `mpWechat` 配置和 `@litevar/vitul-mp-wechat` 依赖。
+新增 `mpWechat` 配置和 `@litevar/vitul-mp` 依赖。
 `pnpm vitul dev --target mp-wechat` 启动浏览器模拟和监听重编译，
 `pnpm vitul build --target mp-wechat` 生成 `dist-mp-wechat/` 工程。
 以上步骤无需微信账号。详见[微信开发指南](docs/mp-wechat-zh_CN.md)。
@@ -56,7 +63,7 @@ pnpm --filter vitul-notes run build:all
 
 用 `vitul create field-notes --template mp-agentos` 显式创建小程序。
 默认模板继续使用 Rust 后端。已有 v2 项目可按需添加 `mpAgentos` 配置和
-`@litevar/vitul-mp-agentos` 依赖。
+`@litevar/vitul-mp` 依赖。
 
 ```sh
 pnpm vitul dev --target mp-agentos

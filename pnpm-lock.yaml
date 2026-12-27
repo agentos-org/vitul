@@ -243,12 +243,9 @@ importers:
 
   examples/mp-agentos:
     dependencies:
-      '@litevar/vitul-mp-agentos':
+      '@litevar/vitul-mp':
         specifier: workspace:*
-        version: link:../../packages/mp-agentos
-      '@litevar/vitul-mp-wechat':
-        specifier: workspace:*
-        version: link:../../packages/mp-wechat
+        version: link:../../packages/mp
       opentool-ts:
         specifier: 4.0.0
         version: 4.0.0(debug@4.4.3(supports-color@10.2.2))(supports-color@10.2.2)
@@ -405,8 +402,17 @@ importers:
         specifier: ^5.0.0
         version: link:../cli
 
-  packages/mp-agentos:
+  packages/mp:
     dependencies:
+      '@tarojs/react':
+        specifier: 4.3.3
+        version: 4.3.3(react@18.3.1)
+      '@tarojs/runtime':
+        specifier: 4.3.3
+        version: 4.3.3
+      '@tarojs/shared':
+        specifier: 4.3.3
+        version: 4.3.3
       '@vitejs/plugin-react':
         specifier: ^6.1.1
         version: 6.1.1(vite@8.3.7(@types/node@24.11.0)(esbuild@0.28.1)(jiti@2.6.1)(sass@1.109.0)(terser@5.46.0)(tsx@4.23.0)(yaml@2.9.0))
@@ -425,6 +431,12 @@ importers:
       quickjs-emscripten:
         specifier: ^0.32.0
         version: 0.32.0
+      react:
+        specifier: 18.3.1
+        version: 18.3.1
+      react-dom:
+        specifier: 18.3.1
+        version: 18.3.1(react@18.3.1)
       selfsigned:
         specifier: ^5.2.0
         version: 5.5.0
@@ -435,58 +447,24 @@ importers:
       '@playwright/test':
         specifier: ^1.65.1
         version: 1.66.1
-      '@types/react':
-        specifier: ^19
-        version: 19.3.0
-      react:
-        specifier: 19.2.4
-        version: 19.2.4
-      typescript:
-        specifier: ~6.0.3
-        version: 6.0.3
-
-  packages/mp-wechat:
-    dependencies:
       '@tarojs/helper':
         specifier: 4.3.3
         version: 4.3.3(supports-color@10.2.2)
       '@tarojs/plugin-framework-react':
         specifier: 4.3.3
-        version: 4.3.3(@tarojs/helper@4.3.3(supports-color@10.2.2))(@tarojs/runtime@4.3.3)(@tarojs/shared@4.3.3)(react@18.3.1)
+        version: 4.3.3(@tarojs/helper@4.3.3(supports-color@10.2.2))(@tarojs/runtime@4.3.3)(@tarojs/shared@4.3.3)(@vitejs/plugin-react@6.1.1(vite@8.3.7(@types/node@24.11.0)(esbuild@0.28.1)(jiti@2.6.1)(sass@1.109.0)(terser@5.46.0)(tsx@4.23.0)(yaml@2.9.0)))(react@18.3.1)(vite@8.3.7(@types/node@24.11.0)(esbuild@0.28.1)(jiti@2.6.1)(sass@1.109.0)(terser@5.46.0)(tsx@4.23.0)(yaml@2.9.0))
       '@tarojs/plugin-platform-weapp':
         specifier: 4.3.3
         version: 4.3.3(@tarojs/service@4.3.3(supports-color@10.2.2))(@tarojs/shared@4.3.3)
-      '@tarojs/react':
-        specifier: 4.3.3
-        version: 4.3.3(react@18.3.1)
-      '@tarojs/runtime':
-        specifier: 4.3.3
-        version: 4.3.3
       '@tarojs/service':
         specifier: 4.3.3
         version: 4.3.3(supports-color@10.2.2)
-      '@tarojs/shared':
-        specifier: 4.3.3
-        version: 4.3.3
-      esbuild:
-        specifier: 0.28.1
-        version: 0.28.1
-      react:
-        specifier: 18.3.1
-        version: 18.3.1
-      react-dom:
-        specifier: 18.3.1
-        version: 18.3.1(react@18.3.1)
-    devDependencies:
-      '@playwright/test':
-        specifier: ^1.65.1
-        version: 1.66.1
       '@types/react':
-        specifier: ^18
-        version: 18.3.33
+        specifier: ^19
+        version: 19.3.0
       '@types/react-dom':
-        specifier: ^18
-        version: 18.3.7(@types/react@18.3.33)
+        specifier: ^19
+        version: 19.3.0(@types/react@19.3.0)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -3022,27 +3000,16 @@ packages:
   '@types/normalize-package-data@2.4.4':
     resolution: {integrity: sha512-37i+OaWTh9qeK4LSHPsyRC7NahnGotNuZvjLSgcPzblpHB3rrCJxAOgI5gCdKm7coonsaX1Of0ILiTcnZjbfxA==}
 
-  '@types/prop-types@15.7.15':
-    resolution: {integrity: sha512-F6bEyamV9jKGAFBEmlQnesRPGOQqS2+Uwi0Em15xenOxHaf2hv6L8YCVn3rPdPJOiJfPiCnLIRyvwVaqMY3MIw==}
-
   '@types/qs@6.15.1':
     resolution: {integrity: sha512-GZHUBZR9hckSUhrxmp1nG6NwdpM9fCunJwyThLW1X3AyHgd9IlHb6VANpQQqDr2o/qQp6McZ3y/IA2rVzKzSbw==}
 
   '@types/range-parser@1.2.7':
     resolution: {integrity: sha512-hKormJbkJqzQGhziax5PItDUTMAM9uE2XXQmM37dyd4hVM+5aVl7oVxMVUiVQn2oCQFN/LKCZdvSM0pFRqbSmQ==}
 
-  '@types/react-dom@18.3.7':
-    resolution: {integrity: sha512-MEe3UeoENYVFXzoXEWsvcpg6ZvlrFNlOQ7EOsvhI3CfAXwzPfO8Qwuxd40nepsYKqyyVQnTdEfv68q91yLcKrQ==}
-    peerDependencies:
-      '@types/react': ^18.0.0
-
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
     peerDependencies:
       '@types/react': ^19.3.0
-
-  '@types/react@18.3.33':
-    resolution: {integrity: sha512-+Ytb0uX6HEePdv//VP1wwFa2HmJQRJ3avEI6afVUcnpgBDPw25+7nFJMov3sVDqBigSPz+RaPRNrAqYKeAFXDw==}
 
   '@types/react@19.3.0':
     resolution: {integrity: sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==}
@@ -8617,7 +8584,7 @@ snapshots:
       - '@swc/helpers'
       - supports-color
 
-  '@tarojs/plugin-framework-react@4.3.3(@tarojs/helper@4.3.3(supports-color@10.2.2))(@tarojs/runtime@4.3.3)(@tarojs/shared@4.3.3)(react@18.3.1)':
+  '@tarojs/plugin-framework-react@4.3.3(@tarojs/helper@4.3.3(supports-color@10.2.2))(@tarojs/runtime@4.3.3)(@tarojs/shared@4.3.3)(@vitejs/plugin-react@6.1.1(vite@8.3.7(@types/node@24.11.0)(esbuild@0.28.1)(jiti@2.6.1)(sass@1.109.0)(terser@5.46.0)(tsx@4.23.0)(yaml@2.9.0)))(react@18.3.1)(vite@8.3.7(@types/node@24.11.0)(esbuild@0.28.1)(jiti@2.6.1)(sass@1.109.0)(terser@5.46.0)(tsx@4.23.0)(yaml@2.9.0))':
     dependencies:
       '@tarojs/helper': 4.3.3(supports-color@10.2.2)
       '@tarojs/runtime': 4.3.3
@@ -8627,7 +8594,9 @@ snapshots:
       lodash: 4.18.1
       tslib: 2.8.1
     optionalDependencies:
+      '@vitejs/plugin-react': 6.1.1(vite@8.3.7(@types/node@24.11.0)(esbuild@0.28.1)(jiti@2.6.1)(sass@1.109.0)(terser@5.46.0)(tsx@4.23.0)(yaml@2.9.0))
       react: 18.3.1
+      vite: 8.3.7(@types/node@24.11.0)(esbuild@0.28.1)(jiti@2.6.1)(sass@1.109.0)(terser@5.46.0)(tsx@4.23.0)(yaml@2.9.0)
 
   '@tarojs/plugin-platform-weapp@4.3.3(@tarojs/service@4.3.3(supports-color@10.2.2))(@tarojs/shared@4.3.3)':
     dependencies:
@@ -8777,24 +8746,13 @@ snapshots:
 
   '@types/normalize-package-data@2.4.4': {}
 
-  '@types/prop-types@15.7.15': {}
-
   '@types/qs@6.15.1': {}
 
   '@types/range-parser@1.2.7': {}
 
-  '@types/react-dom@18.3.7(@types/react@18.3.33)':
-    dependencies:
-      '@types/react': 18.3.33
-
   '@types/react-dom@19.3.0(@types/react@19.3.0)':
     dependencies:
       '@types/react': 19.3.0
-
-  '@types/react@18.3.33':
-    dependencies:
-      '@types/prop-types': 15.7.15
-      csstype: 3.2.3
 
   '@types/react@19.3.0':
     dependencies:

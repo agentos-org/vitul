@@ -15,7 +15,7 @@ to require that exact preview port.
 ## WeChat mini programs
 
 Use `vitul create notes --template mp-wechat` and `--target mp-wechat`
-with `dev` or `build`. The `@litevar/vitul-mp-wechat` SDK supports local
+with `dev` or `build`. The `@litevar/vitul-mp` SDK supports local
 preview and WeChat project generation without an account. See the
 [WeChat guide](../../docs/mp-wechat.md).
 
@@ -23,7 +23,7 @@ preview and WeChat project generation without an account. See the
 
 Use `vitul create notes --template mp-agentos`, then select the explicit
 `mp-agentos` target with `dev` or `build`. This requires Node.js 22.12+
-and `@litevar/vitul-mp-agentos`. See the [guide](../../docs/mp-agentos.md)
+and `@litevar/vitul-mp`. See the [guide](../../docs/mp-agentos.md)
 for local source setup and QR pairing. Standalone Android and iOS commands
 retain their existing behavior.
 

@@ -1,0 +1,39 @@
+export type Data = Record<string, unknown>
+export type ToolRequest = { method: string; params: Data; snapshot: Data }
+export type ToolHandler = (request: ToolRequest) => Promise<Data>
+export type Platform = 'mp-agentos' | 'mp-wechat'
+export type FileSelection = { handle: string; name: string }
+export type HttpOptions = { method?: 'GET' | 'POST'; body?: string }
+export type Host = {
+  storage: {
+    get<T = unknown>(key: string): Promise<T | null>
+    set(key: string, value: unknown): Promise<void>
+    remove(key: string): Promise<void>
+  }
+  fs: {
+    readText(path: string): Promise<string>
+    writeText(path: string, text: string): Promise<void>
+    remove(path: string): Promise<void>
+  }
+  file: {
+    pick(): Promise<FileSelection | null>
+    readText(handle: string): Promise<string>
+    writeText(handle: string, text: string): Promise<void>
+    save(name: string, text: string): Promise<{ name: string } | null>
+  }
+  http: {
+    request(
+      url: string,
+      options?: HttpOptions
+    ): Promise<{ status: number; body: string }>
+  }
+}
+
+export class OpenToolError extends Error {
+  constructor(
+    readonly code: string | number,
+    message: string
+  ) {
+    super(message)
+  }
+}

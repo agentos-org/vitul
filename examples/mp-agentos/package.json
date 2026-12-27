@@ -16,8 +16,7 @@
     "build:all": "concurrently --names agentos,wechat \"pnpm build:agentos\" \"pnpm build:wechat\""
   },
   "dependencies": {
-    "@litevar/vitul-mp-agentos": "workspace:*",
-    "@litevar/vitul-mp-wechat": "workspace:*",
+    "@litevar/vitul-mp": "workspace:*",
     "opentool-ts": "4.0.0",
     "react": "19.2.4",
     "react-dom": "19.2.4"

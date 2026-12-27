@@ -37,8 +37,7 @@ The project maintainer is [@LiteVar](https://github.com/LiteVar).
 | JavaScript CLI binding (`@litevar/vitul-cli`)                               | `5.0.0`        | Native CLI package; its version tracks the CLI binding release.            |
 | Global npm command (`@litevar/vitul`)                                       | `0.7.0`        | Wrapper package for the `vitul` executable.                                |
 | npm project creator (`create-vitul-app`)                                    | `0.7.0`        | Wrapper package for `npm create vitul-app`.                                |
-| AgentOS mini program SDK (`@litevar/vitul-mp-agentos`)                       | `0.1.0`        | Preview and packaging for `mp-agentos`.                                    |
-| WeChat mini program SDK (`@litevar/vitul-mp-wechat`)                         | `0.1.0`        | Browser simulation and project generation for `mp-wechat`.                 |
+| Mini program SDK (`@litevar/vitul-mp`) | `0.1.0` | Shared APIs, preview and build tools for `mp-agentos` and `mp-wechat`. |
 | AgentOS TypeScript SDK (`agentos-sdk-ts`)                                   | `^6.1.0`       | Minimum SDK version used by generated app templates.                       |
 | OpenTool Rust SDK (`opentool-rust`)                                         | `0.2.0`        | Generated backends use OpenTool 2.0.0 documents and JSON-RPC 2.0.          |
 | Generated app and backend defaults                                          | `0.1.0`        | Starter app versions, independent of the Vitul CLI version.                |

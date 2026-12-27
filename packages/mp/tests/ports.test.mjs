@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { preview } from '../tooling/preview.mjs'
+import { preview } from '../tooling/agentos/preview.mjs'
 
 test('preview starts at 1522 and only auto-selects a free port without --port', async () => {
   const root = await mkdtemp(join(tmpdir(), 'vitul-ports-'))

@@ -14,7 +14,7 @@ fn run(dir: &Path, args: &[&str]) -> Output {
 }
 
 #[test]
-fn wechat_template_is_local_and_only_installs_its_own_sdk() {
+fn wechat_template_uses_the_shared_tool_and_only_the_wechat_ui() {
   let tmp = tempfile::tempdir().unwrap();
   let out = run(
     tmp.path(),
@@ -33,8 +33,9 @@ fn wechat_template_is_local_and_only_installs_its_own_sdk() {
   );
   let root = tmp.path().join("wx-notes");
   for file in [
+    "pnpm-workspace.yaml",
     "src/wechat/index.tsx",
-    "src/wechat/opentool.ts",
+    "src/opentool.ts",
     "src/wechat/style.css",
     "src/notes.ts",
     "src/useNotes.ts",
@@ -44,7 +45,7 @@ fn wechat_template_is_local_and_only_installs_its_own_sdk() {
   }
   for file in [
     "src/main.tsx",
-    "src/opentool.ts",
+    "src/wechat/opentool.ts",
     "src-vitul",
     "backend",
     "icon.png",
@@ -59,12 +60,16 @@ fn wechat_template_is_local_and_only_installs_its_own_sdk() {
   assert!(cfg["mpWechat"].get("appId").is_none());
   assert!(cfg.get("mpAgentos").is_none());
   let package = read("package.json");
-  assert!(
+  assert_eq!(package["dependencies"]["@litevar/vitul-mp"], "^0.1.0");
+  assert_eq!(
     package["dependencies"]
-      .get("@litevar/vitul-mp-agentos")
-      .is_none()
+      .as_object()
+      .unwrap()
+      .keys()
+      .filter(|name| name.starts_with("@litevar/"))
+      .count(),
+    1
   );
-  assert!(package["dependencies"]["@litevar/vitul-mp-wechat"].is_string());
   assert!(!package.to_string().contains("workspace:"));
   for action in ["dev", "build"] {
     assert_eq!(

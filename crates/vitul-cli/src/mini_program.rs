@@ -11,7 +11,9 @@ use std::{
   process::{Command, Stdio},
 };
 
-// Only named targets can select a tooling package. Everything after "--"
+const SDK: &str = "@litevar/vitul-mp";
+
+// Only named targets can select a tooling entry. Everything after "--"
 // belongs to the app, not to the CLI.
 pub fn target(args: &[OsString]) -> Result<Option<&'static str>> {
   let mut found = None;
@@ -90,7 +92,12 @@ pub fn run(root: &Path, mode: &str, args: &[OsString], target: &str) -> Result<(
   }
 }
 
-pub fn tooling(root: &Path, target: &str, mode: &str, sdk: &str, context: &Value) -> Result<()> {
+pub fn tooling(root: &Path, target: &str, mode: &str, context: &Value) -> Result<()> {
+  let adapter = match target {
+    mp_agentos::TARGET => "agentos",
+    mp_wechat::TARGET => "wechat",
+    _ => bail!("unsupported Vitul target: {target}"),
+  };
   // A Node/N-API parent may mark fd 0 close-on-exec. Give the preview its
   // own terminal descriptor so QR refresh also works via "pnpm vitul dev".
   #[cfg(unix)]
@@ -107,7 +114,7 @@ pub fn tooling(root: &Path, target: &str, mode: &str, sdk: &str, context: &Value
   let mut child = Command::new("node")
     .args(["--input-type=module", "-e"])
     .arg(format!(
-      "import {{ run }} from '{sdk}/tooling'; await run(JSON.parse(process.argv[1]))"
+      "import {{ run }} from '{SDK}/{adapter}/tooling'; await run(JSON.parse(process.argv[1]))"
     ))
     .arg(context.to_string())
     .current_dir(root)
@@ -115,7 +122,7 @@ pub fn tooling(root: &Path, target: &str, mode: &str, sdk: &str, context: &Value
     .stdout(Stdio::piped())
     .stderr(Stdio::piped())
     .spawn()
-    .with_context(|| format!("{target} requires Node.js 22.12+ and {sdk} in the project"))?;
+    .with_context(|| format!("{target} requires Node.js 22.12+ and {SDK} in the project"))?;
   // Node wrappers may set close-on-exec on the terminal descriptors.
   // Forward both streams while Vite is alive, including the pairing QR.
   let mut out = child.stdout.take().unwrap();
@@ -128,7 +135,7 @@ pub fn tooling(root: &Path, target: &str, mode: &str, sdk: &str, context: &Value
     .map_err(|_| anyhow::anyhow!("{target} log forwarding failed"))??;
   ensure!(
     status.success(),
-    "{target} {mode} failed. Verify the project has {sdk} installed."
+    "{target} {mode} failed. Verify the project has {SDK} installed."
   );
   Ok(())
 }
@@ -237,9 +244,16 @@ pub fn create(root: &Path, name: &str, product: &str, id: &str, target: &str) ->
     };
   }
   copy!("src/notes.ts");
+  copy!("src/opentool.ts");
   copy!("src/useNotes.ts");
   copy!("src/env.d.ts");
   copy!("tsconfig.json");
+  // pnpm 12 requires a choice for lifecycle scripts. esbuild ships the
+  // platform binary as an optional dependency and works without postinstall.
+  fs::write(
+    root.join("pnpm-workspace.yaml"),
+    "allowBuilds:\n  esbuild: false\n",
+  )?;
   let mut package: Value = serde_json::from_slice(example!("package.json"))?;
   package["name"] = json!(name);
   // Only the dual-target example starts two CLI processes together.
@@ -251,9 +265,8 @@ pub fn create(root: &Path, name: &str, product: &str, id: &str, target: &str) ->
   let mut config: Value = serde_json::from_slice(example!("vitul.conf.json"))?;
   config["identifier"] = json!(id);
   config["productName"] = json!(product);
-  let (sdk, other_sdk, other_key) = if target == mp_agentos::TARGET {
+  let other_key = if target == mp_agentos::TARGET {
     copy!("src/main.tsx");
-    copy!("src/opentool.ts");
     copy!("src/style.css");
     copy!("src/opentool.json");
     copy!("icon.png");
@@ -261,11 +274,10 @@ pub fn create(root: &Path, name: &str, product: &str, id: &str, target: &str) ->
       .as_object_mut()
       .unwrap()
       .remove("nameZh");
-    (mp_agentos::SDK, mp_wechat::SDK, mp_wechat::CONFIG_KEY)
+    mp_wechat::CONFIG_KEY
   } else {
     fs::create_dir_all(root.join("src/wechat"))?;
     copy!("src/wechat/index.tsx");
-    copy!("src/wechat/opentool.ts");
     copy!("src/wechat/style.css");
     package["dependencies"]["react"] = json!("18.3.1");
     package["dependencies"]
@@ -277,14 +289,10 @@ pub fn create(root: &Path, name: &str, product: &str, id: &str, target: &str) ->
       .as_object_mut()
       .unwrap()
       .remove("@types/react-dom");
-    (mp_wechat::SDK, mp_agentos::SDK, mp_agentos::CONFIG_KEY)
+    mp_agentos::CONFIG_KEY
   };
   config.as_object_mut().unwrap().remove(other_key);
-  package["dependencies"]
-    .as_object_mut()
-    .unwrap()
-    .remove(other_sdk);
-  package["dependencies"][sdk] = json!("^0.1.0");
+  package["dependencies"][SDK] = json!("^0.1.0");
   package["scripts"]
     .as_object_mut()
     .unwrap()
@@ -302,7 +310,7 @@ pub fn create(root: &Path, name: &str, product: &str, id: &str, target: &str) ->
   fs::write(
     root.join("README.md"),
     format!(
-      "# {product}\n\nVitul mini program for `{target}` using `{sdk}`.\n\nUse Node.js 22.12+ and pnpm. Run `pnpm install`, `pnpm check`, then `pnpm dev` for preview or `pnpm build` for `dist-{target}/`.\n\n[Development guide](https://github.com/agentos-org/vitul/blob/main/docs/{target}.md) · [中文文档](https://github.com/agentos-org/vitul/blob/main/docs/{target}-zh_CN.md)\n"
+      "# {product}\n\nVitul mini program for `{target}` using `{SDK}`.\n\nUse Node.js 22.12+ and pnpm. Run `pnpm install`, `pnpm check`, then `pnpm dev` for preview or `pnpm build` for `dist-{target}/`.\n\n[Development guide](https://github.com/agentos-org/vitul/blob/main/docs/{target}.md) · [中文文档](https://github.com/agentos-org/vitul/blob/main/docs/{target}-zh_CN.md)\n"
     ),
   )?;
   println!(

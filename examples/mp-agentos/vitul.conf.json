@@ -13,7 +13,7 @@
   },
   "mpWechat": {
     "frontend": { "entry": "src/wechat/index.tsx" },
-    "opentool": { "entry": "src/wechat/opentool.ts" },
+    "opentool": { "entry": "src/opentool.ts" },
     "permissions": ["storage"]
   }
 }

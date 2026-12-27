@@ -1,21 +1,19 @@
 import { createRoot } from 'react-dom/client'
 import { useNotes } from './useNotes'
-import { callOpenTool } from '@litevar/vitul-mp-agentos'
 import {
   MiniAppLayout,
   MiniAppHeader,
   MiniAppContent,
   MiniAppBottomBar,
   useMiniAppLayout
-} from '@litevar/vitul-mp-agentos/react'
-import '@litevar/vitul-mp-agentos/style.css'
+} from '@litevar/vitul-mp/agentos/react'
+import '@litevar/vitul-mp/agentos/style.css'
 import './style.css'
 
 function Notebook() {
   const { locale } = useMiniAppLayout()
   const zh = locale.startsWith('zh')
-  const { notes, draft, setDraft, pending, error, add, remove } =
-    useNotes(callOpenTool)
+  const { notes, draft, setDraft, pending, error, add, remove } = useNotes()
 
   return (
     <MiniAppLayout>

@@ -13,8 +13,9 @@
 
 ### Features
 
-- Create, preview and build `mp-agentos` and `mp-wechat` targets. Vitul Notes
-  demonstrates two mini programs sharing one project and TypeScript logic.
+- Create, preview and build `mp-agentos` and `mp-wechat` targets with one
+  `@litevar/vitul-mp` dependency. Vitul Notes shares its TypeScript tool
+  entry and state hook. The two targets keep separate permission lists.
 - Pair an AgentOS Mobile development build by QR code. The AgentOS SDK
   supports both `host.file.pick()` and `host.file.save(name, text)`.
 - Preview WeChat in a browser and generate a local WeChat project without

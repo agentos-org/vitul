@@ -1,4 +1,17 @@
-type Params = Record<string, unknown>
+import { OpenToolError, type Data as Params } from '../shared/api'
+
+export { OpenToolError }
+export { defineTool, host, storage, fs, file, http } from './runtime'
+export const platform = 'mp-agentos'
+
+export function getLanguage(): string {
+  return (
+    (typeof document !== 'undefined' && document.documentElement.lang)
+    || (typeof navigator !== 'undefined' && navigator.language)
+    || 'zh-CN'
+  )
+}
+
 type Reply = {
   id: string
   ok: boolean
@@ -20,21 +33,13 @@ type AgentOSWindow = Window & {
   agentos?: Environment
   agentosMobile?: Environment
 }
-export class OpenToolError extends Error {
-  constructor(
-    readonly code: string | number,
-    message: string
-  ) {
-    super(message)
-  }
-}
 let sequence = 0
 
 export async function callOpenTool<T = Params>(
   method: string,
   params: Params = {}
 ): Promise<T> {
-  const scope = window as AgentOSWindow
+  const scope = (typeof window === 'undefined' ? {} : window) as AgentOSWindow
   const bridge = scope.agentos?.bridge ?? scope.agentosMobile?.bridge
   if (!bridge?.request)
     throw new OpenToolError(

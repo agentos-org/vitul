@@ -8,7 +8,7 @@ import { join } from 'node:path'
 process.chdir(
   fileURLToPath(new URL('../../../examples/mp-agentos/', import.meta.url))
 )
-const { run } = await import('@litevar/vitul-mp-agentos/tooling')
+const { run } = await import('@litevar/vitul-mp/agentos/tooling')
 const { mpAgentos: config } = JSON.parse(await readFile('vitul.conf.json'))
 const manifest = {
   manifestVersion: 1,

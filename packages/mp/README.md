@@ -1,0 +1,96 @@
+# @litevar/vitul-mp
+
+[中文](#中文) · [AgentOS guide](../../docs/mp-agentos.md) · [WeChat guide](../../docs/mp-wechat.md) · [Vitul Notes](../../examples/mp-agentos/README.md)
+
+Install one TypeScript SDK for `mp-agentos` and `mp-wechat`. The CLI selects the
+adapter during preview and build. Each target has a separate UI, permission
+list, domain allowlist and storage. Both can use the same OpenTool entry.
+
+## Shared code
+
+Once the matching packages are published, use `pnpm add @litevar/vitul-mp`
+with Vitul CLI 5. To try this checkout first, follow the guide for your target.
+
+In `src/opentool.ts`, register one asynchronous handler. Declare `storage` in
+each target's `permissions` in `vitul.conf.json`.
+
+```ts
+import { defineTool, storage } from '@litevar/vitul-mp'
+
+defineTool(async ({ method, params }) => {
+  if (method === 'save' && typeof params.text === 'string') {
+    await storage.set('draft', params.text)
+    return { saved: true }
+  }
+  if (method === 'read') return { text: await storage.get<string>('draft') }
+  return { error: 'invalid_request' }
+})
+```
+
+Use the same call from either page.
+
+```ts
+import { callOpenTool } from '@litevar/vitul-mp'
+
+const draft = await callOpenTool<{ text: string | null }>('read')
+```
+
+Keep storage, files and network access inside the tool. AgentOS runs it in
+QuickJS, separate from the WebView. WeChat runs it in the page's JS context.
+Pass JSON values and return an object. Tool errors reject the page call.
+
+| Root export | Permission | Behavior |
+| --- | --- | --- |
+| `storage.get/set/remove` | `storage` | A missing key returns `null`. |
+| `fs.readText/writeText/remove` | `fs.app` | App-private, relative paths. |
+| `file.pick/readText` | `file.user-selected` | Pick returns `{ handle, name }` or `null` on cancellation. Treat the handle as opaque. |
+| `file.writeText` | `file.user-selected` | AgentOS confirms changes. WeChat rejects with `selected_file_read_only`. |
+| `file.save(name, text)` | `file.user-selected` | AgentOS returns `{ name }` or `null`. WeChat rejects with `unsupported`. |
+| `http.request(url, options)` | `network` | Declare `network.allowedDomains`. HTTPS GET and POST return `{ status, body }`. |
+
+`host` groups the same four APIs. `platform` is the current CLI target.
+`capabilities.fileSave` and `capabilities.fileWrite` report platform support.
+Access still depends on permission and foreground state. Use `getLanguage()`
+in the page. Import platform-specific APIs only in that target's files.
+
+| Import under `@litevar/vitul-mp` | Purpose |
+| --- | --- |
+| `/agentos` | AgentOS bridge and QuickJS host |
+| `/agentos/react`, `/agentos/style.css` | WebView layout, safe area, capsule and styles |
+| `/wechat` | WeChat adapter and the typed `wx` subset. Native calls follow WeChat's own permission model. |
+| `/wechat/react` | `View`, `Text`, `Button` and `Input` for Taro and the browser simulator |
+| `/agentos/tooling`, `/wechat/tooling` | Node.js 22.12+ build entry points used by the CLI |
+
+## Migration and testing
+
+Replace the separate preview SDK dependencies with `@litevar/vitul-mp`.
+Move runtime and page API imports to the package root. Update component and
+CSS imports using the table. There are no compatibility aliases. Keep
+`mpAgentos` and `mpWechat` and the existing `--target` names.
+
+Build the CLI first. Run `PW_CHANNEL=chrome pnpm --filter @litevar/vitul-mp test`
+with system Chrome, or omit `PW_CHANNEL` for Playwright Chromium. Use `pnpm pack`
+from this folder to test distribution. The prepack script generates the fixed
+WeChat templates and includes the two licensed Taro runtime modules. The
+Taro build service is only needed in this repository.
+New templates include a `pnpm-workspace.yaml` that disables the esbuild
+install script. Keep optional dependencies enabled for its platform binary.
+
+## 中文
+
+AgentOS 和微信小程序共用 `@litevar/vitul-mp`。将旧的分平台依赖合并为这一个包，
+从包根导入 `defineTool`、`callOpenTool`、`storage`、`fs`、`file`、`http`。
+原有 `host.storage` 等写法可从包根导入 `host` 后继续使用。旧包名没有兼容别名。
+`mpAgentos`、`mpWechat` 和两个 CLI 目标保持不变。
+
+[随手记](../../examples/mp-agentos/README.md) 两端共用 `src/opentool.ts`。
+在工具里访问宿主能力，在页面里使用 `callOpenTool`。分别声明权限和网络域名。
+`platform` 表示当前目标。`capabilities.fileSave` 和 `capabilities.fileWrite`
+表示平台是否支持新建和回写用户文件，实际调用仍需授权。微信选择的文件只读，
+两端都可通过 `fs` 读写应用私有文件。新模板的 `pnpm-workspace.yaml` 禁用了
+esbuild 的安装脚本，请保留可选依赖以安装对应平台的二进制文件。
+
+- [AgentOS](../../docs/mp-agentos-zh_CN.md) 从 `@litevar/vitul-mp/agentos/react`
+  导入布局组件，从 `@litevar/vitul-mp/agentos/style.css` 导入样式。
+- [微信](../../docs/mp-wechat-zh_CN.md) 从 `@litevar/vitul-mp/wechat/react`
+  导入页面组件。仅在微信专用代码中从 `@litevar/vitul-mp/wechat` 导入 `wx`。

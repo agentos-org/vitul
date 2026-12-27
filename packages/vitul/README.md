@@ -19,6 +19,6 @@ local project generation. See the [WeChat guide](https://github.com/agentos-org/
 To create an AgentOS mini program, use `vitul create notes --template mp-agentos`.
 Run `vitul dev --target mp-agentos` for preview and
 `vitul build --target mp-agentos` for a shared Android/iOS archive.
-This target requires Node.js 22.12+ and `@litevar/vitul-mp-agentos`. See the
+This target requires Node.js 22.12+ and `@litevar/vitul-mp`. See the
 [development guide](https://github.com/agentos-org/vitul/blob/main/docs/mp-agentos.md)
 for checkout setup before the matching npm release.

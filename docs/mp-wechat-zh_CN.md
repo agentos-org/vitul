@@ -1,6 +1,6 @@
 # 用 Vitul 开发微信小程序
 
-[English](mp-wechat.md) · [双端随手记](../examples/mp-agentos/README.md) · [微信 SDK](../packages/mp-wechat/)
+[English](mp-wechat.md) · [双端随手记](../examples/mp-agentos/README.md) · [小程序 SDK](../packages/mp/)
 
 `mp-wechat` 使用 Taro 的 React 渲染器和微信模板生成器，把一个 React 页面和可选的
 TypeScript OpenTool 编译为微信小程序工程。创建项目、本机浏览器预览、监听重编译和
@@ -46,20 +46,20 @@ pnpm vitul build --target mp-wechat
 
 指定 `--port` 时要求端口可用。模板自带 `pnpm dev` 和 `pnpm build` 快捷命令。
 `vitul`、`cargo vitul` 和 npm CLI 都支持 `-t mp-wechat` 和 `--target=mp-wechat`。
-单端模板只引入所选平台的 SDK。默认桌面模板继续使用 Rust。
+单端模板共用一个 SDK，只生成所选平台的页面和配置。默认桌面模板继续使用 Rust。
 
 配套 npm 包发布前，将 `VITUL_ROOT` 设为已构建的 Vitul 源码绝对路径。
 第一步用 `node "$VITUL_ROOT/packages/cli/vitul.js" create field-notes --template mp-wechat`。
 进入新项目后，在 `pnpm install` 前设置本机依赖。
 
 ```sh
-npm pkg set "dependencies.@litevar/vitul-mp-wechat=link:$VITUL_ROOT/packages/mp-wechat" \
+npm pkg set "dependencies.@litevar/vitul-mp=link:$VITUL_ROOT/packages/mp" \
   "devDependencies.@litevar/vitul-cli=link:$VITUL_ROOT/packages/cli"
 ```
 
 ## 给现有项目添加微信目标
 
-添加 `@litevar/vitul-mp-wechat`，保留现有配置，在 v2 根配置里添加 `mpWechat`。
+添加 `@litevar/vitul-mp`，保留现有配置，在 v2 根配置里添加 `mpWechat`。
 下面的示例仅授权存储。无 OpenTool 的页面可省略 `opentool` 和 `permissions`。
 
 ```json
@@ -70,32 +70,32 @@ npm pkg set "dependencies.@litevar/vitul-mp-wechat=link:$VITUL_ROOT/packages/mp-
   "version": "1.0.0",
   "mpWechat": {
     "frontend": { "entry": "src/wechat/index.tsx" },
-    "opentool": { "entry": "src/wechat/opentool.ts" },
+    "opentool": { "entry": "src/opentool.ts" },
     "permissions": ["storage"]
   }
 }
 ```
 
 - 页面入口为默认导出 React 组件的 TSX 或 JSX 文件。使用
-  `@litevar/vitul-mp-wechat/react` 的 `View`、`Text`、`Input`、`Button`，
+  `@litevar/vitul-mp/wechat/react` 的 `View`、`Text`、`Input`、`Button`，
   `Input` 从 `event.detail.value` 读取输入。页面导入的 CSS 会编译到 `app.wxss`，
   请使用类选择器和微信支持的样式。当前支持单页和上述四种组件。
-- [笔记业务](../examples/mp-agentos/src/notes.ts) 通过参数接收存储接口。
-  [状态钩子](../examples/mp-agentos/src/useNotes.ts) 接收 `callOpenTool`。
-  [微信页面](../examples/mp-agentos/src/wechat/index.tsx) 与
-  [AgentOS 页面](../examples/mp-agentos/src/main.tsx) 共享这两份代码。
-  微信构建会为所有 React 导入选用 SDK 内的 React 18，AgentOS 示例保留 React 19。
-  共享代码应使用两端都有的 React API，避免依赖 DOM。
-- `@litevar/vitul-mp-wechat` 导出 `callOpenTool` 和 `getLanguage`。
-  `@litevar/vitul-mp-wechat/runtime` 导出 `defineTool` 和 `host`。
+- [笔记业务](../examples/mp-agentos/src/notes.ts) 从 `@litevar/vitul-mp` 直接导入 `storage`，
+  [状态钩子](../examples/mp-agentos/src/useNotes.ts) 从同一包导入 `callOpenTool`。
+  通过 [`src/opentool.ts`](../examples/mp-agentos/src/opentool.ts) 为两端注册同一份工具。
+  微信使用 SDK 的 React 18，AgentOS 示例使用项目的 React 19。共享代码应避免依赖 DOM。
+- 从包根导入 `getLanguage`、`defineTool` 和 `host`。微信专用代码可从
+  `@litevar/vitul-mp/wechat` 导入 `wx`。
+
   工具和页面在微信逻辑层同一 JS 上下文中运行，调用按顺序执行，参数和结果通过 JSON 复制。
   代码随工程分发，不可放置密钥。AgentOS 的 QuickJS、胶囊和对话授权仍由 AgentOS 宿主提供。
 
 ```ts
-import { defineTool, host } from '@litevar/vitul-mp-wechat/runtime'
-import { Notes } from '../notes'
+import { defineTool } from '@litevar/vitul-mp'
+import { Notes } from './notes'
 
-defineTool(({ method, params }) => new Notes(host.storage).call(method, params))
+const notes = new Notes()
+defineTool(({ method, params }) => notes.call(method, params))
 ```
 
 ## 能力和验收边界
@@ -109,7 +109,9 @@ SDK 默认拒绝没有声明权限的调用。权限约束只覆盖 SDK 接口�
 | `file.user-selected` | `host.file.pick/readText` | `wx.chooseMessageFile`，只读临时句柄，限 512 KiB 以内的 txt、md、csv、json | 示例文本 |
 | `network` | `host.http.request` | `wx.request` 的 HTTPS GET 或 POST | 仅返回模拟响应，无外部请求 |
 
-选中文件无法原地覆盖，`host.file.writeText` 会返回 `selected_file_read_only` 错误。
+微信的 `capabilities.fileWrite` 和 `capabilities.fileSave` 都是 `false`。
+声明选取权限后，`file.writeText` 仍会以 `selected_file_read_only` 拒绝，
+`file.save` 会以 `unsupported` 拒绝。应用私有文件可用 `fs.writeText` 写入。
 联网时同时声明 `"permissions":["network"]` 和
 `"network":{"allowedDomains":["api.example.org"]}`。SDK 检查初始请求的完整小写域名，
 仅允许 HTTPS 443，子域名单独声明。仍需在微信侧配置合法域名并验证实际网络行为。
@@ -129,8 +131,7 @@ SDK 默认拒绝没有声明权限的调用。权限约束只覆盖 SDK 接口�
 
 ```sh
 cargo test -p vitul-cli
-PW_CHANNEL=chrome pnpm --filter @litevar/vitul-mp-wechat test
-PW_CHANNEL=chrome pnpm --filter @litevar/vitul-mp-agentos test
+PW_CHANNEL=chrome pnpm --filter @litevar/vitul-mp test
 pnpm --filter @litevar/vitul-cli test
 ```
 

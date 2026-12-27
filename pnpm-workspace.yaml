@@ -3,8 +3,7 @@ packages:
   - packages/api-e2e
   - packages/cli
   - packages/vitul
-  - packages/mp-agentos
-  - packages/mp-wechat
+  - packages/mp
   - examples/mp-agentos
   - packages/create-vitul-app
   - crates/tauri-schema-worker
@@ -13,6 +12,13 @@ packages:
   - examples/agentos/process/frame-video
 
 linkWorkspacePackages: true
+
+# WeChat imports only Taro's dist/runtime via esbuild. The optional Vite
+# integration is unused. These versions belong to the AgentOS WebView build.
+peerDependencyRules:
+  allowedVersions:
+    '@tarojs/plugin-framework-react@4.3.3>vite': '8'
+    '@tarojs/plugin-framework-react@4.3.3>@vitejs/plugin-react': '6'
 
 allowBuilds:
   '@parcel/watcher': false

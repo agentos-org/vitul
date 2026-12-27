@@ -42,22 +42,26 @@ through the desktop IPC layer.
 ### Mini programs
 
 Mini programs follow the naming pattern `mp-<platform>` for the CLI target
-and template, and `@litevar/vitul-mp-<platform>` for the SDK. The shared
+and template. Both use [`@litevar/vitul-mp`](packages/mp/README.md). The shared
 `mini_program.rs` module routes [`mp-agentos`](docs/mp-agentos.md)
 and [`mp-wechat`](docs/mp-wechat.md), handles templates and CLI flags,
-checks permissions and launches the selected SDK. The desktop runtime
-configuration omits both target blocks.
+checks permissions and launches the selected tooling entry. The desktop runtime
+configuration omits both target blocks. The package root exports shared APIs.
+The `#platform` import defaults to the AgentOS adapter. The WeChat preview
+and project compiler set the `mp-wechat` condition to select the WeChat
+adapter. React components have separate platform entry points.
 
 `crates/vitul-cli/src/mp_wechat.rs` validates `mpWechat`.
-`packages/mp-wechat` uses esbuild, the Taro React renderer and WeChat
+`packages/mp/tooling/wechat` uses esbuild, the Taro React renderer and WeChat
 templates to emit a local project. The page and its tool share a JS context.
 The browser simulator uses separate DOM components and in-memory APIs.
 [Vitul Notes](examples/mp-agentos/) shares its TypeScript tool and React
 state across both platforms while keeping rendering and storage independent.
 
 `crates/vitul-cli/src/mp_agentos` validates `mpAgentos` in `vitul.conf.json`
-and writes `"platform": "mp-agentos"` to `app.json`. The SDK in
-`packages/mp-agentos` provides layout components, the bridge, Vite preview
+and writes `"platform": "mp-agentos"` to `app.json`. The adapter in
+`packages/mp/src/agentos` and tools in `packages/mp/tooling/agentos`
+provide layout components, the bridge, Vite preview
 and JS bundling. AgentOS Mobile runs QuickJS-NG, checks permissions and
 handles native I/O. The same project can keep its Rust backend for desktop
 and AgentOS Linux.

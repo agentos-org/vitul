@@ -1,6 +1,6 @@
 # Build an AgentOS mini program with `mp-agentos`
 
-[简体中文](mp-agentos-zh_CN.md) · [Notes example](../examples/mp-agentos/) · [`@litevar/vitul-mp-agentos`](../packages/mp-agentos/)
+[简体中文](mp-agentos-zh_CN.md) · [Notes example](../examples/mp-agentos/) · [`@litevar/vitul-mp`](../packages/mp/)
 
 Use `mp-agentos` for the CLI target, template and `app.json` platform.
 Configure the project under `mpAgentos` in `vitul.conf.json`. Both Android and
@@ -16,6 +16,12 @@ Tauri, the Rust app backend, Android SDK and Xcode.
 The [Notes example](../examples/mp-agentos/README.md) also supports [WeChat](mp-wechat.md).
 Use `pnpm --filter vitul-notes run dev:all` for two local previews and
 `pnpm --filter vitul-notes run build:all` to build both outputs.
+
+Both targets can use [one tool entry](../examples/mp-agentos/src/opentool.ts).
+Import `defineTool`, `callOpenTool`, `storage`, `fs`, `file` and `http` from
+`@litevar/vitul-mp`. The `host` object also groups these four APIs.
+On AgentOS, use `callOpenTool` from the page and access host APIs inside
+the tool. AgentOS-specific exports live under `@litevar/vitul-mp/agentos`.
 
 ## Try this checkout
 
@@ -54,7 +60,7 @@ for the first command. Inside the new directory run this extra step before
 `pnpm install`. Keep the local links out of published projects.
 
 ```sh
-npm pkg set "dependencies.@litevar/vitul-mp-agentos=link:$VITUL_ROOT/packages/mp-agentos" \
+npm pkg set "dependencies.@litevar/vitul-mp=link:$VITUL_ROOT/packages/mp" \
   "devDependencies.@litevar/vitul-cli=link:$VITUL_ROOT/packages/cli"
 ```
 
@@ -62,6 +68,7 @@ npm pkg set "dependencies.@litevar/vitul-mp-agentos=link:$VITUL_ROOT/packages/mp
 vitul.conf.json
 icon.png
 package.json
+pnpm-workspace.yaml
 tsconfig.json
 src/
   main.tsx
@@ -72,7 +79,7 @@ src/
 
 ### Add `mp-agentos` to a desktop app
 
-Add `@litevar/vitul-mp-agentos` and the `mpAgentos` block below to the
+Add `@litevar/vitul-mp` and the `mpAgentos` block below to the
 existing project. Keep the Rust OpenTool implementation in `backend/` and
 the existing desktop and Linux targets. Reuse `index.html` or `src/main.tsx`
 if portable. Otherwise add `src/mp-agentos/` and share components, parameter
@@ -188,8 +195,8 @@ package after success and prints the path, byte length and SHA-256.
 
 ## WebView and layout
 
-Import `@litevar/vitul-mp-agentos/style.css` only from the `mp-agentos` entry. From
-`@litevar/vitul-mp-agentos/react`, use `MiniAppLayout` around `MiniAppHeader`,
+Import `@litevar/vitul-mp/agentos/style.css` only from the `mp-agentos` entry. From
+`@litevar/vitul-mp/agentos/react`, use `MiniAppLayout` around `MiniAppHeader`,
 `MiniAppContent` and `MiniAppBottomBar`, in order. Use `SafeArea` separately
 for standalone content to avoid double padding. `useMiniAppLayout()` reports
 viewport size, language, theme and the capsule rectangle.
@@ -220,21 +227,21 @@ host requests. Calls sharing a data directory run serially. Node APIs, DOM,
 timers and runtime module loading are unavailable. This example uses storage.
 
 ```ts
-import { defineTool, host } from '@litevar/vitul-mp-agentos/runtime'
+import { defineTool, storage } from '@litevar/vitul-mp'
 
 defineTool(async ({ method, params, snapshot }) => {
   if (method === 'read_note') {
-    return { text: await host.storage.get<string>('note') }
+    return { text: await storage.get<string>('note') }
   }
   if (method === 'save_note' && typeof params.text === 'string') {
-    await host.storage.set('note', params.text)
+    await storage.set('note', params.text)
     return { saved: true }
   }
   return { error: 'invalid_request' }
 })
 ```
 
-| Permission | API from `@litevar/vitul-mp-agentos/runtime` | Host behavior |
+| Permission | API from `@litevar/vitul-mp` | Host behavior |
 | --- | --- | --- |
 | `storage` | `host.storage.get/set/remove` | JSON values, missing keys return null |
 | `fs.app` | `host.fs.readText/writeText/remove` | App-private relative paths, no parent traversal |
@@ -258,7 +265,7 @@ limited to 1 MiB and the request times out after 12 seconds.
 
 ## Bridge 1.0 and Harness
 
-Import `callOpenTool` from `@litevar/vitul-mp-agentos` and call
+Import `callOpenTool` from `@litevar/vitul-mp` and call
 `await callOpenTool('save_note', {text:'hello'})` in the page.
 The SDK prefers `window.agentos.bridge.request` and supports
 `window.agentosMobile.bridge.request`. These names belong to the host WebView API.

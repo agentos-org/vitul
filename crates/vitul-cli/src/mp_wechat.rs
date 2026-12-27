@@ -7,7 +7,6 @@ use std::{ffi::OsString, path::Path};
 
 pub(super) const TARGET: &str = "mp-wechat";
 pub(super) const CONFIG_KEY: &str = "mpWechat";
-pub(super) const SDK: &str = "@litevar/vitul-mp-wechat";
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -58,5 +57,5 @@ pub fn run(root: &Path, mode: &str, args: &[OsString]) -> Result<()> {
     );
   }
   let context = json!({"mode":mode,"config":cfg,"productName":product,"port":crate::option_value(args,"--port","--port")});
-  mini_program::tooling(root, TARGET, mode, SDK, &context)
+  mini_program::tooling(root, TARGET, mode, &context)
 }

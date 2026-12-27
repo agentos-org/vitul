@@ -37,7 +37,7 @@ describe('[CLI] @litevar/vitul-cli', () => {
   })
 
   it.each(['mp-agentos', 'mp-wechat'])(
-    'uses the current CLI in the %s template',
+    'uses the current CLI and shared SDK in the %s template',
     async (target) => {
       const root = mkdtempSync(resolve(tmpdir(), 'vitul-mp-test-'))
       try {
@@ -46,6 +46,10 @@ describe('[CLI] @litevar/vitul-cli', () => {
         const manifest = JSON.parse(
           readFileSync(resolve(root, 'package.json'), 'utf8')
         )
+        const sdk = JSON.parse(
+          readFileSync(resolve(__dirname, '../../mp/package.json'), 'utf8')
+        )
+        expect(manifest.dependencies[sdk.name]).toBe(`^${sdk.version}`)
         expect(manifest.devDependencies['@litevar/vitul-cli']).toBe(
           `^${cliVersion}`
         )

@@ -1,11 +1,10 @@
-import { callOpenTool, getLanguage } from '@litevar/vitul-mp-wechat'
-import { View, Text, Input, Button } from '@litevar/vitul-mp-wechat/react'
+import { getLanguage } from '@litevar/vitul-mp'
+import { View, Text, Input, Button } from '@litevar/vitul-mp/wechat/react'
 import { useNotes } from '../useNotes'
 import './style.css'
 
 export default function Notebook() {
-  const { notes, draft, setDraft, pending, error, add, remove } =
-    useNotes(callOpenTool)
+  const { notes, draft, setDraft, pending, error, add, remove } = useNotes()
   const zh = getLanguage().toLowerCase().startsWith('zh')
   return (
     <View className="notebook">

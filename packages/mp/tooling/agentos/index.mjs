@@ -17,7 +17,8 @@ import { execute } from './quickjs.mjs'
 
 const root = process.cwd()
 const htmlFile = normalizePath(resolve('index.html'))
-const bridge = fileURLToPath(new URL('../src/index.ts', import.meta.url))
+const sdk = fileURLToPath(new URL('../../src/', import.meta.url))
+const bridge = resolve(sdk, 'agentos/index.ts')
 function inside(base, file) {
   const path = relative(base, file)
   return !path.startsWith('..') && !isAbsolute(path)
@@ -143,11 +144,16 @@ export async function toolBundle(entry) {
       {
         name: 'mp-agentos-sources',
         setup(builder) {
+          builder.onResolve(
+            { filter: /^@litevar\/vitul-mp\/wechat(?:\/|$)/ },
+            () => {
+              throw Error('WeChat imports are unavailable on mp-agentos')
+            }
+          )
           builder.onLoad({ filter: /.*/ }, async ({ path }) => {
             if (
               normalizePath(path).includes('/node_modules/')
-              || path
-                === fileURLToPath(new URL('../src/runtime.ts', import.meta.url))
+              || inside(sdk, path)
             )
               return
             if (!inside(root, path) || (await realpath(path)) !== path)
@@ -183,10 +189,12 @@ export async function run(options) {
     resolve: { dedupe: ['react', 'react-dom'] },
     plugins: [
       {
-        name: 'vitul-mp-agentos',
+        name: 'vitul-mp:agentos',
         enforce: 'pre',
         resolveId(source, importer) {
           if (source === htmlFile) return htmlFile
+          if (/^@litevar\/vitul-mp\/wechat(?:\/|$)/.test(source))
+            throw Error('WeChat imports are unavailable on mp-agentos')
           // Only the conventional Vitul transport module is substituted.
           if (
             importer
@@ -202,7 +210,7 @@ export async function run(options) {
           if (
             !isAbsolute(file)
             || normalizePath(file).includes('/node_modules/')
-            || inside(dirname(bridge), file)
+            || inside(sdk, file)
             || inside(out, file)
           )
             return

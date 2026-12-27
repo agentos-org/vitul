@@ -21,8 +21,7 @@ Vitul 当前处于 1.0 之前的预览阶段。指定的公开项目主页、问
 | JavaScript CLI 绑定（`@litevar/vitul-cli`）                     | `5.0.0`  | 原生 CLI 包；版本跟随 CLI 绑定发布。              |
 | 全局 npm 命令（`@litevar/vitul`）                               | `0.7.0`  | `vitul` 命令的包装包。                            |
 | npm 项目创建器（`create-vitul-app`）                            | `0.7.0`  | `npm create vitul-app` 使用的包装包。             |
-| AgentOS 小程序 SDK（`@litevar/vitul-mp-agentos`） | `0.1.0` | 用于 `mp-agentos` 预览和打包。 |
-| 微信小程序 SDK（`@litevar/vitul-mp-wechat`） | `0.1.0` | 用于 `mp-wechat` 浏览器模拟和工程生成。 |
+| 小程序 SDK（`@litevar/vitul-mp`） | `0.1.0` | `mp-agentos` 和 `mp-wechat` 共用的 API、预览与构建工具。 |
 | AgentOS TypeScript SDK（`agentos-sdk-ts`）                      | `^6.1.0` | 生成项目模板使用的最低 SDK 版本。                 |
 | OpenTool Rust SDK（`opentool-rust`）                            | `0.2.0`  | 生成的后端使用 OpenTool 2.0.0 文档和 JSON-RPC 2.0。 |
 | 生成的 App 和后端默认版本                                       | `0.1.0`  | 脚手架应用版本，与 Vitul CLI 版本相互独立。       |

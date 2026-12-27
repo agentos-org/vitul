@@ -1,4 +1,4 @@
-import type { Wechat } from '../src/platform'
+import type { Wechat } from '../../src/wechat/platform'
 const storage = new Map<string, unknown>()
 const files = new Map<string, string>()
 const mock: Wechat = {

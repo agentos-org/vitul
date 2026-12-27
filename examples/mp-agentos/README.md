@@ -1,7 +1,10 @@
 # Vitul Notes · AgentOS + WeChat
 
-One project shares a [TypeScript tool](src/notes.ts) and [React state](src/useNotes.ts)
-across the [AgentOS UI](src/main.tsx) and [WeChat UI](src/wechat/index.tsx).
+Both targets use [`@litevar/vitul-mp`](../../packages/mp/README.md) and
+register [one tool](src/opentool.ts). The [Notes class](src/notes.ts) imports
+`storage` and the [React hook](src/useNotes.ts) imports `callOpenTool`.
+Only the [AgentOS UI](src/main.tsx) and [WeChat UI](src/wechat/index.tsx)
+choose platform components.
 The two targets use separate storage, transports and output directories.
 The example remains in `examples/mp-agentos` so existing host tests can find it.
 
@@ -36,7 +39,8 @@ Only the UI can remove notes.
 ## 中文
 
 同一项目的 [vitul.conf.json](vitul.conf.json) 包含 `mpAgentos` 和 `mpWechat`。
-两端复用笔记业务和 React 状态，各自使用原生能力适配器和页面入口，数据独立。
+两端只依赖一个小程序 SDK [`@litevar/vitul-mp`](../../packages/mp/README.md#中文)，
+共用 [`src/opentool.ts`](src/opentool.ts) 和笔记状态逻辑。各端的页面入口、权限和数据独立。
 执行上方仓库根目录命令，或在本目录执行 `pnpm dev:all` 同时启动两个本机预览，
 `pnpm build:all` 同时构建两个目标。实际端口以终端为准。
 

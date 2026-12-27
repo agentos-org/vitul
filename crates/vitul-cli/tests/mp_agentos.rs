@@ -36,6 +36,7 @@ fn explicit_template_has_no_desktop_backend() {
   );
   assert!(!root.join("backend").exists() && !root.join("src-vitul").exists());
   for file in [
+    "pnpm-workspace.yaml",
     "src/main.tsx",
     "src/opentool.ts",
     "src/opentool.json",
@@ -54,12 +55,15 @@ fn explicit_template_has_no_desktop_backend() {
   assert!(root.join("src/notes.ts").is_file());
   assert!(!root.join("src/wechat").exists());
   let npm: Value = serde_json::from_slice(&fs::read(root.join("package.json")).unwrap()).unwrap();
-  assert!(npm["dependencies"]["@litevar/vitul-mp-agentos"].is_string());
-  assert!(npm["dependencies"].get("@litevar/vitul-mobile").is_none());
-  assert!(
+  assert_eq!(npm["dependencies"]["@litevar/vitul-mp"], "^0.1.0");
+  assert_eq!(
     npm["dependencies"]
-      .get("@litevar/vitul-mp-wechat")
-      .is_none()
+      .as_object()
+      .unwrap()
+      .keys()
+      .filter(|name| name.starts_with("@litevar/"))
+      .count(),
+    1
   );
   assert!(!npm.to_string().contains("workspace:"));
   for action in ["dev", "build"] {

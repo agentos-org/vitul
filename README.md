@@ -44,10 +44,18 @@ Business operations belong in the OpenTool backend. Window controls, dialogs,
 clipboard, notifications, and other operating-system actions go through the
 host API bridge.
 
+## One SDK for both mini program targets
+
+Use [`@litevar/vitul-mp`](packages/mp/README.md) for both targets. Import
+`callOpenTool`, `defineTool` and APIs such as `storage` from the package root.
+Point `mpAgentos.opentool.entry` and `mpWechat.opentool.entry` at the same
+file. Give each target its own page, permissions and allowed domains.
+[Vitul Notes](examples/mp-agentos/) selects the adapter with `--target`.
+
 ## WeChat mini programs
 
 Use `vitul create field-notes --template mp-wechat` or add `mpWechat`
-and `@litevar/vitul-mp-wechat` to a v2 app. Run `pnpm vitul dev --target mp-wechat`
+and `@litevar/vitul-mp` to a v2 app. Run `pnpm vitul dev --target mp-wechat`
 for local browser simulation and `pnpm vitul build --target mp-wechat`
 to generate `dist-mp-wechat/`. Both work without a WeChat account.
 See the [WeChat guide](docs/mp-wechat.md).
@@ -64,7 +72,7 @@ pnpm --filter vitul-notes run build:all
 
 Use `vitul create field-notes --template mp-agentos` for a mini app.
 The default template keeps the Rust backend. An existing schema v2 app can
-opt in through `mpAgentos` and `@litevar/vitul-mp-agentos`.
+opt in through `mpAgentos` and `@litevar/vitul-mp`.
 
 ```sh
 pnpm vitul dev --target mp-agentos

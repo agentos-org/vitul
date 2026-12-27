@@ -3,6 +3,7 @@ import test from 'node:test'
 import { spawnSync } from 'node:child_process'
 import {
   mkdtemp,
+  mkdir,
   cp,
   writeFile,
   readFile,
@@ -14,7 +15,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createContext, runInContext } from 'node:vm'
 import { setTimeout as delay } from 'node:timers/promises'
-import { preview } from '../tooling/preview.mjs'
+import { preview } from '../tooling/wechat/preview.mjs'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const example = join(root, 'examples/mp-agentos')
@@ -176,7 +177,7 @@ test('one Notes project builds isolated AgentOS and WeChat artifacts and runs it
   const script = await text(join(app, 'runtime.js'))
   assert.doesNotMatch(
     script,
-    /should-never-ship|agentos\.web\.bridge|preview\.html|VitulChannel|@vite\/client|EventSource\('/
+    /should-never-ship|__vitulHost|agentos\.web\.bridge|preview\.html|VitulChannel|@vite\/client|EventSource\('/
   )
   const store = new Map()
   const first = await openPage(app, store)
@@ -205,7 +206,7 @@ test('a page without tools builds with an optional AppID and ignores AgentOS set
   await writeFile(join(dir, 'vitul.conf.json'), JSON.stringify(config))
   await writeFile(
     join(dir, 'page.tsx'),
-    "import {Text} from '@litevar/vitul-mp-wechat/react';export default function Page(){return <Text>Local</Text>}"
+    "import {Text} from '@litevar/vitul-mp/wechat/react';export default function Page(){return <Text>Local</Text>}"
   )
   ok(build(dir, '-t', 'mp-wechat'))
   const dest = join(dir, 'dist-mp-wechat')
@@ -298,4 +299,81 @@ test('local browser preview edits Notes, reloads on changes and updates native f
   const runtime = join(dir, 'dist-mp-wechat/miniprogram/runtime.js')
   assert.match(await text(runtime), /Fresh headline/)
   assert.deepEqual(errors, [])
+})
+
+test('target-specific SDK imports cannot cross build targets', async (t) => {
+  const dir = await fixture(t)
+  await writeFile(
+    join(dir, 'src/wechat/index.tsx'),
+    "import {host} from '@litevar/vitul-mp/agentos'; export default () => host"
+  )
+  const wx = build(dir, '--target=mp-wechat')
+  assert.notEqual(wx.status, 0)
+  assert.match(wx.stderr, /Unsupported mp-wechat import/)
+  await writeFile(
+    join(dir, 'src/opentool.ts'),
+    "import {wx} from '@litevar/vitul-mp/wechat'; console.log(wx)"
+  )
+  const agent = build(dir, '--target=mp-agentos')
+  assert.notEqual(agent.status, 0)
+  assert.match(agent.stderr, /WeChat imports are unavailable/)
+})
+
+test('the packed SDK builds both targets without the Taro compiler plugins', async (t) => {
+  const dir = await fixture(t)
+  const sdk = join(dir, 'node_modules/@litevar/vitul-mp')
+  const source = join(root, 'packages/mp')
+  // pnpm can be a native executable or a Node script.
+  const runner = process.env.npm_execpath ?? 'pnpm'
+  const script = /\.[cm]?js$/.test(runner)
+  const args = ['pack', '--pack-destination', dir]
+  ok(
+    spawnSync(
+      script ? process.execPath : runner,
+      script ? [runner, ...args] : args,
+      {
+        cwd: source,
+        encoding: 'utf8',
+        timeout: 30000
+      }
+    )
+  )
+  const tarball = (await readdir(dir)).find((file) => file.endsWith('.tgz'))
+  assert.ok(tarball)
+  await mkdir(sdk, { recursive: true })
+  ok(
+    spawnSync(
+      'tar',
+      ['-xzf', join(dir, tarball), '--strip-components', '1', '-C', sdk],
+      {
+        encoding: 'utf8'
+      }
+    )
+  )
+  const manifest = await json(join(sdk, 'package.json'))
+  assert.equal(manifest.name, '@litevar/vitul-mp')
+  assert.equal((await readdir(sdk)).includes('scripts'), false)
+  // Link only declared production dependencies. This also exercises the
+  // package at its installed node_modules path without a network install.
+  for (const name of Object.keys(manifest.dependencies)) {
+    assert.doesNotMatch(name, /^@tarojs\/(helper|service|plugin-)/)
+    const dest = join(sdk, 'node_modules', name)
+    await mkdir(join(dest, '..'), { recursive: true })
+    await symlink(join(source, 'node_modules', name), dest, 'junction')
+  }
+  ok(build(dir, '--target=mp-agentos'))
+  ok(build(dir, '--target=mp-wechat'))
+  const wechat = join(dir, 'dist-mp-wechat/miniprogram')
+  assert.match(
+    await text(join(wechat, 'runtime.js')),
+    /Copyright \(c\) 2018 O2Team/
+  )
+  const store = new Map()
+  const page = await openPage(wechat, store)
+  t.after(() => page.close())
+  page.event('draft', 'input', { value: 'packed' })
+  await until(() => page.find('add').p2 === false)
+  page.event('add', 'tap')
+  await until(() => page.find('note'))
+  assert.deepEqual(store.get('vitul:notes'), ['packed'])
 })

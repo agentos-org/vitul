@@ -1,4 +1,5 @@
-import { defineTool, host } from '@litevar/vitul-mp-agentos/runtime'
+import { defineTool } from '@litevar/vitul-mp'
 import { Notes } from './notes'
 
-defineTool(({ method, params }) => new Notes(host.storage).call(method, params))
+const notes = new Notes()
+defineTool(({ method, params }) => notes.call(method, params))

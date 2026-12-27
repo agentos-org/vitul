@@ -1,6 +1,6 @@
 # Build a WeChat mini program with Vitul
 
-[简体中文](mp-wechat-zh_CN.md) · [Vitul Notes](../examples/mp-agentos/README.md) · [SDK](../packages/mp-wechat/)
+[简体中文](mp-wechat-zh_CN.md) · [Vitul Notes](../examples/mp-agentos/README.md) · [SDK](../packages/mp/)
 
 `mp-wechat` generates a local WeChat project from one React page and an
 optional TypeScript OpenTool. Project creation, browser simulation, watching
@@ -49,7 +49,7 @@ pnpm vitul build --target mp-wechat
 
 An explicit port must be free. The template also supports `pnpm dev` and
 `pnpm build`. The Rust, Cargo and npm entry points accept `-t mp-wechat`
-and `--target=mp-wechat`. Standalone templates select one SDK each.
+and `--target=mp-wechat`. Both templates use the same SDK and include only the selected UI.
 The default desktop template retains the Rust backend.
 
 Before the corresponding npm release, set `VITUL_ROOT` to the absolute
@@ -57,13 +57,13 @@ path of the built checkout. Use `node "$VITUL_ROOT/packages/cli/vitul.js" create
 run this step before installing dependencies.
 
 ```sh
-npm pkg set "dependencies.@litevar/vitul-mp-wechat=link:$VITUL_ROOT/packages/mp-wechat" \
+npm pkg set "dependencies.@litevar/vitul-mp=link:$VITUL_ROOT/packages/mp" \
   "devDependencies.@litevar/vitul-cli=link:$VITUL_ROOT/packages/cli"
 ```
 
 ## Add WeChat to an existing app
 
-Add the `@litevar/vitul-mp-wechat` package and the `mpWechat` block to your
+Add the `@litevar/vitul-mp` package and the `mpWechat` block to your
 v2 root configuration. Keep the other targets. For a UI-only page, omit
 `opentool` and `permissions`.
 
@@ -75,34 +75,36 @@ v2 root configuration. Keep the other targets. For a UI-only page, omit
   "version": "1.0.0",
   "mpWechat": {
     "frontend": { "entry": "src/wechat/index.tsx" },
-    "opentool": { "entry": "src/wechat/opentool.ts" },
+    "opentool": { "entry": "src/opentool.ts" },
     "permissions": ["storage"]
   }
 }
 ```
 
 - Default-export a React component in a TSX or JSX entry. Use `View`, `Text`,
-  `Input` and `Button` from `@litevar/vitul-mp-wechat/react`. Read input using
+  `Input` and `Button` from `@litevar/vitul-mp/wechat/react`. Read input using
   `event.detail.value`. Imported CSS becomes `app.wxss`. Use class selectors
   and WeChat-compatible styles. This release supports one page and these
   four components.
-- The [Notes tool](../examples/mp-agentos/src/notes.ts) accepts a storage
-  adapter. The [hook](../examples/mp-agentos/src/useNotes.ts) accepts
-  `callOpenTool`. The [WeChat UI](../examples/mp-agentos/src/wechat/index.tsx)
-  and the [AgentOS UI](../examples/mp-agentos/src/main.tsx) use both. The
-  WeChat bundler resolves React imports to the SDK's React 18 renderer.
-  AgentOS retains React 19. Shared code should use common React APIs and
-  avoid the DOM.
-- Import `callOpenTool` and `getLanguage` from `@litevar/vitul-mp-wechat`.
+- The [Notes tool](../examples/mp-agentos/src/notes.ts) imports `storage` and
+  the [hook](../examples/mp-agentos/src/useNotes.ts) imports `callOpenTool`
+  from `@litevar/vitul-mp`. Both targets register the same
+  [tool entry](../examples/mp-agentos/src/opentool.ts). WeChat uses the SDK's
+  React 18 renderer. The AgentOS example uses the project's React 19.
+  Keep shared code independent of the DOM.
+- Import `getLanguage`, `defineTool` and `host` from the root. WeChat-only code
+  can import `wx` from `@litevar/vitul-mp/wechat`.
+
   The tool and page run in the same WeChat logic context. Tool calls execute
   serially and use JSON copies of requests and results. Keep secrets out of
   distributed code. QuickJS and chat grants are specific to the AgentOS host.
 
 ```ts
-import { defineTool, host } from '@litevar/vitul-mp-wechat/runtime'
-import { Notes } from '../notes'
+import { defineTool } from '@litevar/vitul-mp'
+import { Notes } from './notes'
 
-defineTool(({ method, params }) => new Notes(host.storage).call(method, params))
+const notes = new Notes()
+defineTool(({ method, params }) => notes.call(method, params))
 ```
 
 ## APIs and verification limits
@@ -117,7 +119,10 @@ calls. WeChat manages direct calls to platform APIs.
 | `file.user-selected` | `host.file.pick/readText` | `wx.chooseMessageFile`, temporary read-only handles for txt, md, csv and json files up to 512 KiB | Sample text |
 | `network` | `host.http.request` | HTTPS GET and POST via `wx.request` | Mock response without external requests |
 
-Writing a selected file raises `selected_file_read_only`. For networking,
+On WeChat, `capabilities.fileWrite` and `capabilities.fileSave` are false.
+Even with picker permission, `file.writeText` rejects with `selected_file_read_only`
+and `file.save` rejects with `unsupported`. Use `fs.writeText` for private files.
+For networking,
 declare both `"permissions":["network"]` and
 `"network":{"allowedDomains":["api.example.org"]}`. The SDK checks the
 initial request against exact lowercase hosts on HTTPS port 443. List
@@ -142,8 +147,7 @@ as shown here.
 
 ```sh
 cargo test -p vitul-cli
-PW_CHANNEL=chrome pnpm --filter @litevar/vitul-mp-wechat test
-PW_CHANNEL=chrome pnpm --filter @litevar/vitul-mp-agentos test
+PW_CHANNEL=chrome pnpm --filter @litevar/vitul-mp test
 pnpm --filter @litevar/vitul-cli test
 ```
 

@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import type * as Native from '../src/react'
+import type * as Native from '../../src/wechat/react'
 
 export function View(props: ComponentProps<typeof Native.View>) {
   return <div {...props} />

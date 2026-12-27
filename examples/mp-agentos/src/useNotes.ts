@@ -1,11 +1,7 @@
+import { callOpenTool } from '@litevar/vitul-mp'
 import { useEffect, useState } from 'react'
 
-export function useNotes(
-  callOpenTool: <T>(
-    method: string,
-    params?: Record<string, unknown>
-  ) => Promise<T>
-) {
+export function useNotes() {
   const [notes, setNotes] = useState<string[]>([])
   const [draft, setDraft] = useState('')
   const [error, setError] = useState('')

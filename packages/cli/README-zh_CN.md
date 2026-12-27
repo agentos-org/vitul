@@ -13,14 +13,14 @@ AgentOS 和微信小程序预览分别从 `1522` 和 `1523` 开始寻找空闲�
 ## 微信小程序
 
 使用 `vitul create notes --template mp-wechat` 创建项目，随后运行 `dev` 或 `build` 时
-指定 `--target mp-wechat`。配合 `@litevar/vitul-mp-wechat` 可以在无账号环境预览并生成
+指定 `--target mp-wechat`。配合 `@litevar/vitul-mp` 可以在无账号环境预览并生成
 微信工程。参阅[微信开发指南](../../docs/mp-wechat-zh_CN.md)。
 
 ## AgentOS 小程序
 
 使用 `vitul create notes --template mp-agentos` 创建小程序，随后对 `dev`
 和 `build` 显式指定 `--target mp-agentos`。需要 Node.js 22.12+ 和
-`@litevar/vitul-mp-agentos`。参阅[源码配置与扫码联调](../../docs/mp-agentos-zh_CN.md)。
+`@litevar/vitul-mp`。参阅[源码配置与扫码联调](../../docs/mp-agentos-zh_CN.md)。
 独立 Android、iOS 应用继续使用原有命令。
 
 ## npm 包

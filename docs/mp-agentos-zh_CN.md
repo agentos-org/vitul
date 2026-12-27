@@ -1,6 +1,6 @@
 # 用 `mp-agentos` 开发 AgentOS 小程序
 
-[English](mp-agentos.md) · [随手记示例](../examples/mp-agentos/) · [`@litevar/vitul-mp-agentos`](../packages/mp-agentos/)
+[English](mp-agentos.md) · [随手记示例](../examples/mp-agentos/) · [`@litevar/vitul-mp`](../packages/mp/)
 
 CLI 目标、模板和 `app.json` 的 `platform` 均使用 `mp-agentos`。
 项目配置写入 `vitul.conf.json` 的 `mpAgentos` 字段。Android 和 iOS 上的
@@ -14,6 +14,11 @@ Rust 业务后端、Docker、Android SDK 或 Xcode。
 [随手记](../examples/mp-agentos/README.md) 同时支持[微信小程序](mp-wechat-zh_CN.md)。
 用 `pnpm --filter vitul-notes run dev:all` 预览两端，
 `pnpm --filter vitul-notes run build:all` 同时构建两份产物。
+
+两个目标从 `@litevar/vitul-mp` 导入 `defineTool`、`callOpenTool`、`storage`、`fs`、
+`file` 和 `http`，可共用 [`src/opentool.ts`](../examples/mp-agentos/src/opentool.ts)。
+`host` 也提供相同的四组接口。AgentOS 页面通过 `callOpenTool` 调用工具，
+仅在工具内部访问宿主能力。平台专用接口可从 `@litevar/vitul-mp/agentos` 导入。
 
 ## 从源码试用
 
@@ -49,7 +54,7 @@ pnpm vitul build --target mp-agentos
 在新项目的 `pnpm install` 之前执行下面这一步。本机链接只用于开发。
 
 ```sh
-npm pkg set "dependencies.@litevar/vitul-mp-agentos=link:$VITUL_ROOT/packages/mp-agentos" \
+npm pkg set "dependencies.@litevar/vitul-mp=link:$VITUL_ROOT/packages/mp" \
   "devDependencies.@litevar/vitul-cli=link:$VITUL_ROOT/packages/cli"
 ```
 
@@ -57,6 +62,7 @@ npm pkg set "dependencies.@litevar/vitul-mp-agentos=link:$VITUL_ROOT/packages/mp
 vitul.conf.json
 icon.png
 package.json
+pnpm-workspace.yaml
 tsconfig.json
 src/
   main.tsx
@@ -65,7 +71,7 @@ src/
   opentool.json
 ```
 
-已有项目可按需添加 `@litevar/vitul-mp-agentos`、入口和根配置的 `mpAgentos` 段。
+已有项目可按需添加 `@litevar/vitul-mp`、入口和根配置的 `mpAgentos` 段。
 保留 `backend/` 中的 Rust OpenTool 以及原有桌面和 Linux 构建命令。
 可复用 `src/main.tsx` 或 `index.html`，也可以在 `src/mp-agentos/` 新建入口，
 共享组件、参数类型和方法名。仅 `mp-agentos` 构建会将解析到 `src/opentool.ts` 的相对导入
@@ -163,8 +169,8 @@ src/
 
 ## WebView 和布局
 
-只在 `mp-agentos` 入口导入 `@litevar/vitul-mp-agentos/style.css`。
-从 `@litevar/vitul-mp-agentos/react` 导入 `MiniAppLayout`，按顺序放入
+只在 `mp-agentos` 入口导入 `@litevar/vitul-mp/agentos/style.css`。
+从 `@litevar/vitul-mp/agentos/react` 导入 `MiniAppLayout`，按顺序放入
 `MiniAppHeader`、`MiniAppContent`、`MiniAppBottomBar`。
 `SafeArea` 可用于独立内容，避免与已有安全区内边距叠加。
 `useMiniAppLayout()` 读取尺寸、语言、主题和胶囊矩形。
@@ -188,21 +194,21 @@ src/
 同一数据目录的调用串行执行。下例仅需要 `storage`。
 
 ```ts
-import { defineTool, host } from '@litevar/vitul-mp-agentos/runtime'
+import { defineTool, storage } from '@litevar/vitul-mp'
 
 defineTool(async ({ method, params, snapshot }) => {
   if (method === 'read_note') {
-    return { text: await host.storage.get<string>('note') }
+    return { text: await storage.get<string>('note') }
   }
   if (method === 'save_note' && typeof params.text === 'string') {
-    await host.storage.set('note', params.text)
+    await storage.set('note', params.text)
     return { saved: true }
   }
   return { error: 'invalid_request' }
 })
 ```
 
-| 权限 | 通过 `@litevar/vitul-mp-agentos/runtime` 调用 | 宿主约束 |
+| 权限 | 通过 `@litevar/vitul-mp` 调用 | 宿主约束 |
 | --- | --- | --- |
 | `storage` | `host.storage.get/set/remove` | JSON 键值，缺失返回 null |
 | `fs.app` | `host.fs.readText/writeText/remove` | 应用私有相对路径，禁止父目录与绝对路径 |
@@ -223,7 +229,7 @@ defineTool(async ({ method, params, snapshot }) => {
 
 ## Bridge 1.0 与对话授权
 
-页面使用 `import { callOpenTool } from '@litevar/vitul-mp-agentos'`，例如
+页面使用 `import { callOpenTool } from '@litevar/vitul-mp'`，例如
 `await callOpenTool('save_note', { text: 'hello' })`。
 首选 `window.agentos.bridge.request`，兼容 `window.agentosMobile.bridge.request`。
 这两个名称属于宿主 WebView 接口。项目配置字段使用 `mpAgentos`。
