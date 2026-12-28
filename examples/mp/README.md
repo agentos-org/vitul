@@ -6,7 +6,6 @@ register [one tool](src/opentool.ts). The [Notes class](src/notes.ts) imports
 Only the [AgentOS UI](src/main.tsx) and [WeChat UI](src/wechat/index.tsx)
 choose platform components.
 The two targets use separate storage, transports and output directories.
-The example remains in `examples/mp-agentos` so existing host tests can find it.
 
 From the Vitul root, use Node.js 22.12+, pnpm and the Rust toolchain.
 

@@ -4,7 +4,7 @@
 > for prototypes and evaluation. APIs, configuration and package formats may
 > change between releases.
 
-[中文](#中文) · [AgentOS guide](../../docs/mp-agentos.md) · [WeChat guide](../../docs/mp-wechat.md) · [Vitul Notes](../../examples/mp-agentos/README.md)
+[中文](#中文) · [AgentOS guide](../../docs/mp-agentos.md) · [WeChat guide](../../docs/mp-wechat.md) · [Vitul Notes](../../examples/mp/README.md)
 
 Install one TypeScript SDK for `mp-agentos` and `mp-wechat`. The CLI selects the
 adapter during preview and build. Each target has a separate UI, permission
@@ -96,7 +96,7 @@ AgentOS 和微信小程序共用 `@litevar/vitul-mp`。将旧的分平台依赖�
 原有 `host.storage` 等写法可从包根导入 `host` 后继续使用。旧包名没有兼容别名。
 `mpAgentos`、`mpWechat` 和两个 CLI 目标保持不变。
 
-[随手记](../../examples/mp-agentos/README.md) 两端共用 `src/opentool.ts`。
+[随手记](../../examples/mp/README.md) 两端共用 `src/opentool.ts`。
 在工具里访问宿主能力，在页面里使用 `callOpenTool`。分别声明权限和网络域名。
 `platform` 表示当前目标。`capabilities.fileSave` 和 `capabilities.fileWrite`
 表示平台是否支持新建和回写用户文件，实际调用仍需授权。微信选择的文件只读，

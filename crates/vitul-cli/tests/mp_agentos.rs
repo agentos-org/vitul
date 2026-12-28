@@ -112,7 +112,7 @@ fn unsupported_names_never_start_desktop_or_generate_a_project() {
   assert!(!root.join("src-vitul").exists());
 
   let mut config: Value = serde_json::from_slice(include_bytes!(
-    "../../../examples/mp-agentos/vitul.conf.json"
+    "../../../examples/mp/vitul.conf.json"
   ))
   .unwrap();
   let old = config.as_object_mut().unwrap().remove("mpAgentos").unwrap();
@@ -130,7 +130,7 @@ fn rejects_invalid_input_before_launching_node_or_touching_last_package() {
   let root = tmp.path();
   fs::write(
     root.join("icon.png"),
-    include_bytes!("../../../examples/mp-agentos/icon.png"),
+    include_bytes!("../../../examples/mp/icon.png"),
   )
   .unwrap();
   fs::write(root.join("index.html"), "<main>test</main>").unwrap();

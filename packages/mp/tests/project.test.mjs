@@ -18,7 +18,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { preview } from '../tooling/wechat/preview.mjs'
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
-const example = join(root, 'examples/mp-agentos')
+const example = join(root, 'examples/mp')
 const cli = join(root, 'packages/cli/vitul.js')
 const text = (file) => readFile(file, 'utf8')
 const json = async (file) => JSON.parse(await text(file))

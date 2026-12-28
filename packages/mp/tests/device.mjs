@@ -6,7 +6,7 @@ import { createServer } from 'node:http'
 import qr from 'qrcode'
 import { join } from 'node:path'
 process.chdir(
-  fileURLToPath(new URL('../../../examples/mp-agentos/', import.meta.url))
+  fileURLToPath(new URL('../../../examples/mp/', import.meta.url))
 )
 const { run } = await import('@litevar/vitul-mp/agentos/tooling')
 const { mpAgentos: config } = JSON.parse(await readFile('vitul.conf.json'))

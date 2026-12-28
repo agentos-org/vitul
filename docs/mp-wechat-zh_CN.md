@@ -1,6 +1,6 @@
 # 用 Vitul 开发微信小程序
 
-[English](mp-wechat.md) · [双端随手记](../examples/mp-agentos/README.md) · [小程序 SDK](../packages/mp/)
+[English](mp-wechat.md) · [双端随手记](../examples/mp/README.md) · [小程序 SDK](../packages/mp/)
 
 `mp-wechat` 使用 Taro 的 React 渲染器和微信模板生成器，把一个 React 页面和可选的
 TypeScript OpenTool 编译为微信小程序工程。创建项目、本机浏览器预览、监听重编译和
@@ -24,7 +24,7 @@ pnpm --filter vitul-notes run dev:all
 工程并刷新浏览器，内存数据会清空。修改 `vitul.conf.json` 后需要重启开发服务。
 
 另开终端执行 `pnpm --filter vitul-notes run build:all`。同一份
-[项目配置](../examples/mp-agentos/vitul.conf.json) 会在 `examples/mp-agentos/` 下产生两份输出。
+[项目配置](../examples/mp/vitul.conf.json) 会在 `examples/mp/` 下产生两份输出。
 
 | 目标 | 单独预览 | 单独构建 | 产物 |
 | --- | --- | --- | --- |
@@ -80,9 +80,9 @@ npm pkg set "dependencies.@litevar/vitul-mp=link:$VITUL_ROOT/packages/mp" \
   `@litevar/vitul-mp/wechat/react` 的 `View`、`Text`、`Input`、`Button`，
   `Input` 从 `event.detail.value` 读取输入。页面导入的 CSS 会编译到 `app.wxss`，
   请使用类选择器和微信支持的样式。当前支持单页和上述四种组件。
-- [笔记业务](../examples/mp-agentos/src/notes.ts) 从 `@litevar/vitul-mp` 直接导入 `storage`，
-  [状态钩子](../examples/mp-agentos/src/useNotes.ts) 从同一包导入 `callOpenTool`。
-  通过 [`src/opentool.ts`](../examples/mp-agentos/src/opentool.ts) 为两端注册同一份工具。
+- [笔记业务](../examples/mp/src/notes.ts) 从 `@litevar/vitul-mp` 直接导入 `storage`，
+  [状态钩子](../examples/mp/src/useNotes.ts) 从同一包导入 `callOpenTool`。
+  通过 [`src/opentool.ts`](../examples/mp/src/opentool.ts) 为两端注册同一份工具。
   微信使用 SDK 的 React 18，AgentOS 示例使用项目的 React 19。共享代码应避免依赖 DOM。
 - 从包根导入 `getLanguage`、`defineTool` 和 `host`。微信专用代码可从
   `@litevar/vitul-mp/wechat` 导入 `wx`。

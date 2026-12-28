@@ -42,7 +42,7 @@ Vitul 是一套以 OpenTool 为核心的应用开发工具链。macOS、Windows�
 两个小程序目标及共用的 [`@litevar/vitul-mp`](packages/mp/README.md#中文) SDK 均为**实验性**。
 从包根导入 `callOpenTool`、`defineTool` 和 `storage` 等公共 API。将 `mpAgentos.opentool.entry` 与
 `mpWechat.opentool.entry` 指向同一文件，按平台分别配置页面、权限和网络域名。
-以[随手记](examples/mp-agentos/)为例，切换 `--target` 即可切换适配器。
+以[随手记](examples/mp/)为例，切换 `--target` 即可切换适配器。
 
 ## 微信小程序
 
@@ -52,7 +52,7 @@ Vitul 是一套以 OpenTool 为核心的应用开发工具链。macOS、Windows�
 `pnpm vitul build --target mp-wechat` 生成 `dist-mp-wechat/` 工程。
 以上步骤无需微信账号。详见[微信开发指南](docs/mp-wechat-zh_CN.md)。
 
-构建本地 CLI 后，在仓库根目录用[随手记](examples/mp-agentos/README.md) 同时试用两个目标。
+构建本地 CLI 后，在仓库根目录用[随手记](examples/mp/README.md) 同时试用两个目标。
 
 ```sh
 pnpm --filter vitul-notes run dev:all
@@ -72,7 +72,7 @@ pnpm vitul build --target mp-agentos
 
 可在浏览器预览，或用已登录的 AgentOS Mobile 开发版扫描终端二维码。Android 和 iOS 共用
 `dist-mp-agentos/` 下的同一个 `.agt`。参阅[源码使用、权限与协议](docs/mp-agentos-zh_CN.md)
-及[随手记示例](examples/mp-agentos/README.md)。
+及[随手记示例](examples/mp/README.md)。
 
 ## 熟悉 Tauri？
 

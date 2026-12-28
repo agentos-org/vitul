@@ -51,7 +51,7 @@ SDK are **experimental**. Import `callOpenTool`, `defineTool` and APIs such as
 `storage` from the package root.
 Point `mpAgentos.opentool.entry` and `mpWechat.opentool.entry` at the same
 file. Give each target its own page, permissions and allowed domains.
-[Vitul Notes](examples/mp-agentos/) selects the adapter with `--target`.
+[Vitul Notes](examples/mp/) selects the adapter with `--target`.
 
 ## WeChat mini programs
 
@@ -61,7 +61,7 @@ for local browser simulation and `pnpm vitul build --target mp-wechat`
 to generate `dist-mp-wechat/`. Both work without a WeChat account.
 See the [WeChat guide](docs/mp-wechat.md).
 
-After building the CLI, try [Vitul Notes](examples/mp-agentos/README.md)
+After building the CLI, try [Vitul Notes](examples/mp/README.md)
 on both platforms from this repository.
 
 ```sh
@@ -83,7 +83,7 @@ pnpm vitul build --target mp-agentos
 Preview in a browser or scan the terminal QR with a signed-in AgentOS Mobile
 development build. Share the resulting `dist-mp-agentos/*.agt` between Android and iOS.
 See the [source setup, permissions and protocol](docs/mp-agentos.md)
-and [Notes example](examples/mp-agentos/README.md).
+and [Notes example](examples/mp/README.md).
 
 ## Coming from Tauri?
 

@@ -4,7 +4,7 @@ Examples are grouped by what they demonstrate:
 
 - [Starter](starter/README.md) contains the recommended Vitul desktop and
   AgentOS starter app.
-- [Vitul Notes (`mp-agentos` and `mp-wechat`)](mp-agentos/README.md) shares one tool and React hook across two mini program targets. Run `pnpm --filter vitul-notes run dev:all` or `pnpm --filter vitul-notes run build:all` after building the CLI.
+- [Vitul Notes (`mp-agentos` and `mp-wechat`)](mp/README.md) shares one tool and React hook across two mini program targets. Run `pnpm --filter vitul-notes run dev:all` or `pnpm --filter vitul-notes run build:all` after building the CLI.
 - [AgentOS apps](agentos/README.md) groups installable AgentOS examples by
   package runtime profile.
 

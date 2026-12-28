@@ -1,6 +1,6 @@
 # 用 `mp-agentos` 开发 AgentOS 小程序
 
-[English](mp-agentos.md) · [随手记示例](../examples/mp-agentos/) · [`@litevar/vitul-mp`](../packages/mp/)
+[English](mp-agentos.md) · [随手记示例](../examples/mp/) · [`@litevar/vitul-mp`](../packages/mp/)
 
 CLI 目标、模板和 `app.json` 的 `platform` 均使用 `mp-agentos`。
 项目配置写入 `vitul.conf.json` 的 `mpAgentos` 字段。Android 和 iOS 上的
@@ -11,12 +11,12 @@ AgentOS Mobile 共用同一个 `.agt` 包。宿主对本地包和扫码会话都
 这条构建路径只需要可用的 Vitul CLI、Node.js 22.12+、pnpm 和 tar，无需配置
 Rust 业务后端、Docker、Android SDK 或 Xcode。
 
-[随手记](../examples/mp-agentos/README.md) 同时支持[微信小程序](mp-wechat-zh_CN.md)。
+[随手记](../examples/mp/README.md) 同时支持[微信小程序](mp-wechat-zh_CN.md)。
 用 `pnpm --filter vitul-notes run dev:all` 预览两端，
 `pnpm --filter vitul-notes run build:all` 同时构建两份产物。
 
 两个目标从 `@litevar/vitul-mp` 导入 `defineTool`、`callOpenTool`、`storage`、`fs`、
-`file` 和 `http`，可共用 [`src/opentool.ts`](../examples/mp-agentos/src/opentool.ts)。
+`file` 和 `http`，可共用 [`src/opentool.ts`](../examples/mp/src/opentool.ts)。
 `host` 也提供相同的四组接口。AgentOS 页面通过 `callOpenTool` 调用工具，
 仅在工具内部访问宿主能力。平台专用接口可从 `@litevar/vitul-mp/agentos` 导入。
 
@@ -32,7 +32,7 @@ pnpm --filter vitul-notes dev
 ```
 
 在另一个终端执行 `pnpm --filter vitul-notes build`。检查
-`examples/mp-agentos/dist-mp-agentos/` 下的包，可用 `tar -tzf <包路径>` 查看内容。
+`examples/mp/dist-mp-agentos/` 下的包，可用 `tar -tzf <包路径>` 查看内容。
 示例只请求 `storage`。添加一条笔记、旋转屏幕、切到英文和深色，然后删除笔记。
 
 ## 新建项目或复用桌面项目

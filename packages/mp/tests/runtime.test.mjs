@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { execute, mockHost } from '../tooling/agentos/quickjs.mjs'
 
 const example = fileURLToPath(
-  new URL('../../../examples/mp-agentos/', import.meta.url)
+  new URL('../../../examples/mp/', import.meta.url)
 )
 
 async function runtime(permissions = [], domains = [], tool = '') {

@@ -40,7 +40,7 @@ Vitul 将应用的业务后端与操作系统宿主分开。业务调用使用 O
 `crates/vitul-cli/src/mp_wechat.rs` 校验 `mpWechat`。
 `packages/mp/tooling/wechat` 使用 esbuild、Taro React 渲染器和微信模板生成本地工程。
 微信页面和工具共享 JS 上下文，浏览器模拟使用独立的 DOM 组件和内存 API。
-[随手记](examples/mp-agentos/) 两端共用 TypeScript 工具和 React 状态，渲染与存储各自独立。
+[随手记](examples/mp/) 两端共用 TypeScript 工具和 React 状态，渲染与存储各自独立。
 
 `crates/vitul-cli/src/mp_agentos` 校验 `vitul.conf.json` 中的 `mpAgentos`，
 生成的 `app.json` 使用 `"platform": "mp-agentos"`。`packages/mp/src/agentos` 与 `packages/mp/tooling/agentos` 提供页面组件、

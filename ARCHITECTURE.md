@@ -55,7 +55,7 @@ adapter. React components have separate platform entry points.
 `packages/mp/tooling/wechat` uses esbuild, the Taro React renderer and WeChat
 templates to emit a local project. The page and its tool share a JS context.
 The browser simulator uses separate DOM components and in-memory APIs.
-[Vitul Notes](examples/mp-agentos/) shares its TypeScript tool and React
+[Vitul Notes](examples/mp/) shares its TypeScript tool and React
 state across both platforms while keeping rendering and storage independent.
 
 `crates/vitul-cli/src/mp_agentos` validates `mpAgentos` in `vitul.conf.json`

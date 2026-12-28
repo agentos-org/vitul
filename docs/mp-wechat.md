@@ -1,6 +1,6 @@
 # Build a WeChat mini program with Vitul
 
-[简体中文](mp-wechat-zh_CN.md) · [Vitul Notes](../examples/mp-agentos/README.md) · [SDK](../packages/mp/)
+[简体中文](mp-wechat-zh_CN.md) · [Vitul Notes](../examples/mp/README.md) · [SDK](../packages/mp/)
 
 `mp-wechat` generates a local WeChat project from one React page and an
 optional TypeScript OpenTool. Project creation, browser simulation, watching
@@ -26,8 +26,8 @@ or shared code regenerates the project and reloads the WeChat preview,
 clearing its in-memory data. Restart after changing `vitul.conf.json`.
 
 In another terminal, run `pnpm --filter vitul-notes run build:all`. Both
-outputs live under `examples/mp-agentos/` alongside the single
-[project configuration](../examples/mp-agentos/vitul.conf.json).
+outputs live under `examples/mp/` alongside the single
+[project configuration](../examples/mp/vitul.conf.json).
 
 | Target | Browser preview | Build | Output |
 | --- | --- | --- | --- |
@@ -86,10 +86,10 @@ v2 root configuration. Keep the other targets. For a UI-only page, omit
   `event.detail.value`. Imported CSS becomes `app.wxss`. Use class selectors
   and WeChat-compatible styles. This release supports one page and these
   four components.
-- The [Notes tool](../examples/mp-agentos/src/notes.ts) imports `storage` and
-  the [hook](../examples/mp-agentos/src/useNotes.ts) imports `callOpenTool`
+- The [Notes tool](../examples/mp/src/notes.ts) imports `storage` and
+  the [hook](../examples/mp/src/useNotes.ts) imports `callOpenTool`
   from `@litevar/vitul-mp`. Both targets register the same
-  [tool entry](../examples/mp-agentos/src/opentool.ts). WeChat uses the SDK's
+  [tool entry](../examples/mp/src/opentool.ts). WeChat uses the SDK's
   React 18 renderer. The AgentOS example uses the project's React 19.
   Keep shared code independent of the DOM.
 - Import `getLanguage`, `defineTool` and `host` from the root. WeChat-only code

@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { execute, mockHost } from '../tooling/agentos/quickjs.mjs'
 const root = fileURLToPath(new URL('../../../', import.meta.url))
-const example = resolve(root, 'examples/mp-agentos')
+const example = resolve(root, 'examples/mp')
 const cli = resolve(root, 'packages/cli/vitul.js')
 const fixture = async (t) => {
   const dir = await mkdtemp(join(example, 'test-'))

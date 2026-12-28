@@ -4,7 +4,7 @@ packages:
   - packages/cli
   - packages/vitul
   - packages/mp
-  - examples/mp-agentos
+  - examples/mp
   - packages/create-vitul-app
   - crates/tauri-schema-worker
   - tests/fixtures/desktop-api

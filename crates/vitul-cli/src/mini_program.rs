@@ -235,7 +235,7 @@ pub fn create(root: &Path, name: &str, product: &str, id: &str, target: &str) ->
   fs::create_dir_all(root.join("src"))?;
   macro_rules! example {
     ($p:literal) => {
-      include_bytes!(concat!("../../../examples/mp-agentos/", $p))
+      include_bytes!(concat!("../../../examples/mp/", $p))
     };
   }
   macro_rules! copy {

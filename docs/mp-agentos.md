@@ -1,6 +1,6 @@
 # Build an AgentOS mini program with `mp-agentos`
 
-[简体中文](mp-agentos-zh_CN.md) · [Notes example](../examples/mp-agentos/) · [`@litevar/vitul-mp`](../packages/mp/)
+[简体中文](mp-agentos-zh_CN.md) · [Notes example](../examples/mp/) · [`@litevar/vitul-mp`](../packages/mp/)
 
 Use `mp-agentos` for the CLI target, template and `app.json` platform.
 Configure the project under `mpAgentos` in `vitul.conf.json`. Both Android and
@@ -13,11 +13,11 @@ gets its own QuickJS instance outside the WebView. Packaging requires the
 Vitul CLI, Node.js 22.12+, pnpm and tar. It runs independently of Docker,
 Tauri, the Rust app backend, Android SDK and Xcode.
 
-The [Notes example](../examples/mp-agentos/README.md) also supports [WeChat](mp-wechat.md).
+The [Notes example](../examples/mp/README.md) also supports [WeChat](mp-wechat.md).
 Use `pnpm --filter vitul-notes run dev:all` for two local previews and
 `pnpm --filter vitul-notes run build:all` to build both outputs.
 
-Both targets can use [one tool entry](../examples/mp-agentos/src/opentool.ts).
+Both targets can use [one tool entry](../examples/mp/src/opentool.ts).
 Import `defineTool`, `callOpenTool`, `storage`, `fs`, `file` and `http` from
 `@litevar/vitul-mp`. The `host` object also groups these four APIs.
 On AgentOS, use `callOpenTool` from the page and access host APIs inside
@@ -37,7 +37,7 @@ pnpm --filter vitul-notes dev
 
 Open the browser URL. Add a note, rotate the screen, change language and
 theme, then delete the note. Run `pnpm --filter vitul-notes build` in a
-second terminal. Inspect the archive in `examples/mp-agentos/dist-mp-agentos/`
+second terminal. Inspect the archive in `examples/mp/dist-mp-agentos/`
 with `tar -tzf <path>`. This example needs only the storage permission.
 
 ## Start a project
