@@ -31,6 +31,10 @@ trusted publishing for both packages with `agentos-org/vitul` and
 `publish-vitul-commands.yml` before dispatching subsequent releases. The workflow
 defaults to publishing both packages; use its `package` input to publish just one.
 
+The experimental `@litevar/vitul-mp` SDK used a temporary publish workflow for
+0.1.0. See the [SDK checklist](../packages/mp/README.md#open-work) for the
+pending work on device validation and a dedicated release workflow.
+
 The inherited Covector and Rust CLI publishing workflows still target upstream
 identities. Do not use them to publish Vitul packages. A release is ready only
 when its source tag, release notes, artifacts, and checksums have been reviewed

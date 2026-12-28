@@ -1,5 +1,9 @@
 # @litevar/vitul-mp
 
+> **Experimental.** This SDK and its AgentOS and WeChat targets are intended
+> for prototypes and evaluation. APIs, configuration and package formats may
+> change between releases.
+
 [中文](#中文) · [AgentOS guide](../../docs/mp-agentos.md) · [WeChat guide](../../docs/mp-wechat.md) · [Vitul Notes](../../examples/mp-agentos/README.md)
 
 Install one TypeScript SDK for `mp-agentos` and `mp-wechat`. The CLI selects the
@@ -76,7 +80,16 @@ Taro build service is only needed in this repository.
 New templates include a `pnpm-workspace.yaml` that disables the esbuild
 install script. Keep optional dependencies enabled for its platform binary.
 
+## Open work
+
+- Verify pairing, local package installation and permissions on Android and iOS with AgentOS Mobile.
+- Verify the generated WeChat project in WeChat DevTools and on devices with an authorized AppID, including permissions and the submission flow.
+- Add a dedicated SDK publishing workflow that checks installation and both builds in fresh projects using the packed SDK.
+
 ## 中文
+
+> **实验性。** 此 SDK 及 AgentOS、微信小程序目标适用于原型开发和试用。
+> API、配置和产物格式可能随版本调整。
 
 AgentOS 和微信小程序共用 `@litevar/vitul-mp`。将旧的分平台依赖合并为这一个包，
 从包根导入 `defineTool`、`callOpenTool`、`storage`、`fs`、`file`、`http`。
@@ -94,3 +107,9 @@ esbuild 的安装脚本，请保留可选依赖以安装对应平台的二进制
   导入布局组件，从 `@litevar/vitul-mp/agentos/style.css` 导入样式。
 - [微信](../../docs/mp-wechat-zh_CN.md) 从 `@litevar/vitul-mp/wechat/react`
   导入页面组件。仅在微信专用代码中从 `@litevar/vitul-mp/wechat` 导入 `wx`。
+
+### 待完成
+
+- 在 Android 和 iOS 的 AgentOS Mobile 上验证扫码配对、本地安装和权限行为。
+- 使用授权的 AppID，在微信开发者工具和真机上验证生成的工程、权限和提审流程。
+- 增加 SDK 专用发布工作流，在新建项目中验证打包后的 SDK 可安装并可构建两个目标。

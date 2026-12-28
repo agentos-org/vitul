@@ -46,8 +46,9 @@ host API bridge.
 
 ## One SDK for both mini program targets
 
-Use [`@litevar/vitul-mp`](packages/mp/README.md) for both targets. Import
-`callOpenTool`, `defineTool` and APIs such as `storage` from the package root.
+Both mini program targets and their shared [`@litevar/vitul-mp`](packages/mp/README.md)
+SDK are **experimental**. Import `callOpenTool`, `defineTool` and APIs such as
+`storage` from the package root.
 Point `mpAgentos.opentool.entry` and `mpWechat.opentool.entry` at the same
 file. Give each target its own page, permissions and allowed domains.
 [Vitul Notes](examples/mp-agentos/) selects the adapter with `--target`.

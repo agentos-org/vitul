@@ -39,8 +39,8 @@ Vitul 是一套以 OpenTool 为核心的应用开发工具链。macOS、Windows�
 
 ## 一个 SDK 开发两种小程序
 
-两个目标共用 [`@litevar/vitul-mp`](packages/mp/README.md#中文)。从包根导入 `callOpenTool`、
-`defineTool` 和 `storage` 等公共 API。将 `mpAgentos.opentool.entry` 与
+两个小程序目标及共用的 [`@litevar/vitul-mp`](packages/mp/README.md#中文) SDK 均为**实验性**。
+从包根导入 `callOpenTool`、`defineTool` 和 `storage` 等公共 API。将 `mpAgentos.opentool.entry` 与
 `mpWechat.opentool.entry` 指向同一文件，按平台分别配置页面、权限和网络域名。
 以[随手记](examples/mp-agentos/)为例，切换 `--target` 即可切换适配器。
 
