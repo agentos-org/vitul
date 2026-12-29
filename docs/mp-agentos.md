@@ -215,6 +215,35 @@ viewport size, language, theme and the capsule rectangle.
   connections, external scripts, frames and forms. Route application
   requests through `host.http.request` in a tool. OpenTool uses the bridge.
 
+## Recently opened card status
+
+Call `setRecentStatus` in a page to display one line of plain text below
+its snapshot. Preinstalled, installed and local `.agt` apps can use it.
+Web-only pages need no OpenTool entry or additional permissions.
+
+```ts
+import { setRecentStatus } from '@litevar/vitul-mp'
+
+setRecentStatus('Exporting 3 of 8')
+setRecentStatus('Export complete')
+setRecentStatus(null)
+```
+
+Plain HTML can use `window.agentos.setRecentStatus(text)` or its alias
+`window.agentosMobile.setRecentStatus(text)`. The page function returns
+whether it submitted the update. Blank text and `null` clear the custom
+label. Invalid types and strings longer than 128 UTF-16 code units return
+`false` and leave the previous label intact. Mobile collapses whitespace
+and shows an ellipsis when the line doesn't fit. Avoid sensitive content.
+
+Minimizing keeps the status. An authorized QuickJS tool can call
+`await host.setRecentStatus('Export complete')` during execution to update
+the same card. Updates keep the card in place and don't start a background
+task. Reloading, relaunching, explicitly closing, removing the card or
+signing out clears the custom label. Browser preview shows it below the
+simulated phone. Paired live previews have no card and return `false`, as
+does the WeChat target.
+
 ## Async QuickJS runtime
 
 Tools compile to a single neutral ES2020 IIFE. The example uses

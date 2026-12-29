@@ -184,6 +184,29 @@ src/
 - WebView 只加载临时回环地址下的页面资源。CSP 限制页面直连、外部脚本、表单与嵌套页面。
   业务网络使用工具中的 `host.http.request`。没有本地 HTTP OpenTool 服务。
 
+## 「最近打开」卡片状态
+
+在页面中调用 `setRecentStatus`，可以在自己的快照下方显示一行纯文本。
+预装、已安装和本地 `.agt` 都可使用。纯网页无需 OpenTool 或额外权限。
+
+```ts
+import { setRecentStatus } from '@litevar/vitul-mp'
+
+setRecentStatus('正在导出 · 3/8')
+setRecentStatus('导出完成')
+setRecentStatus(null)
+```
+
+纯 HTML 可调用 `window.agentos.setRecentStatus(text)`，也兼容
+`window.agentosMobile.setRecentStatus(text)`。页面函数返回布尔值，表示是否提交了更新。
+传入 `null` 或空白文本清除状态。超过 128 个 UTF-16 代码单元或类型无效时返回 `false`，保留原状态。
+宿主合并连续空白，在卡片上以省略号截断过长的文字。请避免写入敏感内容。
+
+收起后保留状态。已获授权的 QuickJS 工具可以在执行期间调用
+`await host.setRecentStatus('导出完成')` 更新同一张卡片。更新不会改变顺序或启动后台任务。
+重新加载、重新打开、明确关闭、移除卡片和退出账号都会清除自定义状态。
+浏览器预览在模拟手机下方显示状态。扫码实时调试没有最近卡片，和微信目标一样返回 `false`。
+
 ## QuickJS 与异步宿主 API
 
 工具编译为单一 ES2020 neutral IIFE。可以使用 `opentool-ts/opentool-tool`。

@@ -96,11 +96,15 @@ export async function preview(vite, options, getHtml) {
                 || body?.jsonrpc !== '2.0'
               )
                 return res.writeHead(400).end()
+              let recentStatus
               const task = queue.tail.then(async () =>
                 execute(
                   await tool(),
                   { method: body.method, params: body.params, snapshot: {} },
-                  host
+                  (name, args) =>
+                    host(name, args, (text) => {
+                      recentStatus = text
+                    })
                 )
               )
               queue.tail = task.catch(() => {})
@@ -110,6 +114,7 @@ export async function preview(vite, options, getHtml) {
                   id,
                   ok: true,
                   status: 200,
+                  recentStatus,
                   body: { id, jsonrpc: '2.0', result }
                 })
               )

@@ -280,11 +280,15 @@ test('isolated browser preview handles safe areas, 320px, rotation, theme and re
   await page.click('#theme')
   await frame.getByText('My notes').waitFor()
   await frame.locator('html[data-theme="dark"]').waitFor()
+  const status = page.locator('#recent-status')
+  assert.equal(await status.isVisible(), false)
   await input.fill('New idea')
   await frame.getByText('Add', { exact: true }).click()
   await frame.getByText('New idea').waitFor({ timeout: 4500 })
+  await page.getByText('1 note', { exact: true }).waitFor({ timeout: 4500 })
   await frame.getByRole('button', { name: 'Delete' }).click()
   await frame.getByText('New idea').waitFor({ state: 'detached' })
+  await status.waitFor({ state: 'hidden', timeout: 4500 })
   await input.fill('preserve draft')
   await writeFile(
     'src/style.css',
@@ -314,7 +318,7 @@ test('AgentOS bridge validates both response IDs and never falls back to HTTP', 
     bundle: true,
     write: false
   })
-  const { callOpenTool, streamCallOpenTool } = await import(
+  const { callOpenTool, streamCallOpenTool, setRecentStatus } = await import(
     'data:text/javascript;base64,'
       + Buffer.from(outputFiles[0].contents).toString('base64')
   )
@@ -325,6 +329,7 @@ test('AgentOS bridge validates both response IDs and never falls back to HTTP', 
   })
   globalThis.fetch = () => assert.fail('Attempted HTTP fallback')
   globalThis.window = {}
+  assert.equal(setRecentStatus('draft'), false)
   await assert.rejects(callOpenTool('ping'), { code: 'bridge_unavailable' })
   const request = async (message) => {
     const { id, body } = message
@@ -338,6 +343,15 @@ test('AgentOS bridge validates both response IDs and never falls back to HTTP', 
     }
   }
   window.agentosMobile = { bridge: { request } }
+  assert.equal(setRecentStatus('draft'), false)
+  const updates = []
+  window.agentosMobile.setRecentStatus = (text) => {
+    updates.push(text)
+    return true
+  }
+  assert.equal(setRecentStatus('draft'), true)
+  assert.equal(setRecentStatus(null), true)
+  assert.deepEqual(updates, ['draft', null])
   assert.deepEqual(await callOpenTool('ping', { n: 5 }), { echo: { n: 5 } })
   window.agentos = {
     bridge: { request: async (q) => ({ ...(await request(q)), id: 'wrong' }) }

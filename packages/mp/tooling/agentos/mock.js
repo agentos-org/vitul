@@ -1,4 +1,14 @@
 ;(() => {
+  function setRecentStatus(text) {
+    if (text !== null && (typeof text !== 'string' || text.length > 128))
+      return false
+    const line = (text ?? '')
+      .replace(/[\s\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]+/g, ' ')
+      .trim()
+    if (parent !== window)
+      parent.postMessage({ recentStatus: line }, location.origin)
+    return true
+  }
   const bridge = {
     async request(message) {
       const response = await fetch('/__mp-agentos/call', {
@@ -10,10 +20,13 @@
         throw Error(
           'Mock bridge: ' + ((await response.text()) || response.status)
         )
-      return response.json()
+      const reply = await response.json()
+      if ('recentStatus' in reply) setRecentStatus(reply.recentStatus)
+      return reply
     }
   }
-  window.agentos = window.agentosMobile = { bridge }
+  window.agentos = window.agentosMobile = { bridge, setRecentStatus }
+  setRecentStatus(null)
   function apply({ lang, dark, insets }) {
     const root = document.documentElement
     root.lang = lang

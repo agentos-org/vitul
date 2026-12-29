@@ -50,7 +50,26 @@ export const http: Host['http'] = {
     })
 }
 
-export const host: Host = { storage, fs, file, http }
+export const host: Host = {
+  storage,
+  fs,
+  file,
+  http,
+  async setRecentStatus(text) {
+    try {
+      return await invoke<boolean>('recent.setStatus', { text })
+    } catch (error) {
+      // Older hosts reject unknown APIs before dispatch. An optional label
+      // should not turn a successful operation into a failed tool call.
+      if (
+        error instanceof Error
+        && ['permission_denied', 'unsupported'].includes(error.message)
+      )
+        return false
+      throw error
+    }
+  }
+}
 
 export function defineTool(fn: ToolHandler) {
   ;(globalThis as Runtime).callTool = async (request) => {

@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
+import { setRecentStatus } from '@litevar/vitul-mp'
 import { useNotes } from './useNotes'
 import {
   MiniAppLayout,
@@ -14,6 +16,17 @@ function Notebook() {
   const { locale } = useMiniAppLayout()
   const zh = locale.startsWith('zh')
   const { notes, draft, setDraft, pending, error, add, remove } = useNotes()
+
+  useEffect(() => {
+    const count = notes.length
+    setRecentStatus(
+      !count
+        ? null
+        : zh
+          ? `${count} 条笔记`
+          : `${count} ${count === 1 ? 'note' : 'notes'}`
+    )
+  }, [notes.length, zh])
 
   return (
     <MiniAppLayout>

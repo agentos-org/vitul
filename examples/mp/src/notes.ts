@@ -1,4 +1,4 @@
-import { storage } from '@litevar/vitul-mp'
+import { host, storage } from '@litevar/vitul-mp'
 import { Tool } from 'opentool-ts/opentool-tool'
 
 export class Notes extends Tool {
@@ -19,6 +19,8 @@ export class Notes extends Tool {
       return { error: 'unknown_function' }
     }
     await storage.set('notes', notes)
+    // Chat can add a note while the page is closed. Share only the count.
+    await host.setRecentStatus(notes.length ? `📝 ${notes.length}` : null)
     return { notes }
   }
 }

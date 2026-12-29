@@ -3,6 +3,7 @@ export { wx }
 export {
   callOpenTool,
   defineTool,
+  setRecentStatus,
   host,
   storage,
   fs,

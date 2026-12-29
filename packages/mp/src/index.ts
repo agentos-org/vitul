@@ -17,6 +17,7 @@ export {
   callOpenTool,
   defineTool,
   getLanguage,
+  setRecentStatus,
   host,
   storage,
   fs,

@@ -78,6 +78,17 @@
     output {
       color: #526960;
     }
+    #recent-status {
+      width: 180px;
+      padding: 12px;
+      border-radius: 0 0 16px 16px;
+      background: #24262b;
+      color: white;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   </style>
   <header>
     <b>Vitul &nbsp; / &nbsp; mp-agentos</b>
@@ -94,11 +105,28 @@
       <iframe title="App"></iframe>
       <div id="pill">••• <i>◉</i></div>
     </div>
+    <div
+      id="recent-status"
+      role="status"
+      aria-label="Recently opened"
+      hidden
+    ></div>
     <output></output>
   </main>
   <script>
     const $ = (id) => document.getElementById(id),
       frame = document.querySelector('iframe')
+    window.addEventListener('message', (event) => {
+      if (
+        event.origin !== location.origin
+        || event.source !== frame.contentWindow
+      )
+        return
+      const text = event.data?.recentStatus
+      if (typeof text !== 'string') return
+      $('recent-status').textContent = text
+      $('recent-status').hidden = !text
+    })
     let horizontal = false,
       dark = false,
       lang = 'zh-CN'

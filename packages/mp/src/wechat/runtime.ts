@@ -200,4 +200,15 @@ export const http: Host['http'] = {
   }
 }
 
-export const host: Host = { storage, fs, file, http }
+// WeChat has no AgentOS Recently opened card.
+export function setRecentStatus(_text: string | null): boolean {
+  return false
+}
+
+export const host: Host = {
+  storage,
+  fs,
+  file,
+  http,
+  setRecentStatus: async (text) => setRecentStatus(text)
+}

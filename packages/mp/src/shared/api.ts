@@ -5,6 +5,8 @@ export type Platform = 'mp-agentos' | 'mp-wechat'
 export type FileSelection = { handle: string; name: string }
 export type HttpOptions = { method?: 'GET' | 'POST'; body?: string }
 export type Host = {
+  /** Update the calling app's Recent card from a tool, including after minimize. */
+  setRecentStatus(text: string | null): Promise<boolean>
   storage: {
     get<T = unknown>(key: string): Promise<T | null>
     set(key: string, value: unknown): Promise<void>

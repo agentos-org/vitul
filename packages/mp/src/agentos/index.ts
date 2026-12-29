@@ -27,6 +27,7 @@ type Reply = {
 type Bridge = { request: (value: Params) => Promise<Reply> }
 type Environment = {
   bridge?: Bridge
+  setRecentStatus?: (text: string | null) => boolean
   context?: { locale?: string; theme?: string }
 }
 type AgentOSWindow = Window & {
@@ -34,6 +35,14 @@ type AgentOSWindow = Window & {
   agentosMobile?: Environment
 }
 let sequence = 0
+
+/** Publish one line on this page's Recently opened card. Null clears it. */
+export function setRecentStatus(text: string | null): boolean {
+  if (typeof window === 'undefined') return false
+  const scope = window as AgentOSWindow
+  const app = scope.agentos ?? scope.agentosMobile
+  return app?.setRecentStatus?.(text) ?? false
+}
 
 export async function callOpenTool<T = Params>(
   method: string,

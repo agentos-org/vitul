@@ -62,7 +62,18 @@ export async function execute(source, request, host) {
 
 export function mockHost(manifest) {
   const store = new Map()
-  return (method, args) => {
+  return (method, args, setRecentStatus) => {
+    if (method === 'recent.setStatus') {
+      const text = args?.text
+      if (
+        !setRecentStatus
+        || (text !== null && (typeof text !== 'string' || text.length > 128))
+        || Object.keys(args).length !== 1
+      )
+        return false
+      setRecentStatus(text)
+      return true
+    }
     const [api, op] = method.split('.')
     const permission = {
       storage: 'storage',

@@ -52,7 +52,12 @@ Pass JSON values and return an object. Tool errors reject the page call.
 | `file.save(name, text)` | `file.user-selected` | AgentOS returns `{ name }` or `null`. WeChat rejects with `unsupported`. |
 | `http.request(url, options)` | `network` | Declare `network.allowedDomains`. HTTPS GET and POST return `{ status, body }`. |
 
-`host` groups the same four APIs. `platform` is the current CLI target.
+On AgentOS, import [`setRecentStatus`](../../docs/mp-agentos.md#recently-opened-card-status)
+from the package root to label the app's **Recently opened** card. Call
+`setRecentStatus('Saved')` in the page or `await host.setRecentStatus('Saved')`
+in a tool. Pass `null` to clear the label. WeChat returns `false`.
+
+`host` groups the tool APIs. `platform` is the current CLI target.
 `capabilities.fileSave` and `capabilities.fileWrite` report platform support.
 Access still depends on permission and foreground state. Use `getLanguage()`
 in the page. Import platform-specific APIs only in that target's files.
@@ -97,6 +102,10 @@ AgentOS 和微信小程序共用 `@litevar/vitul-mp`。将旧的分平台依赖�
 `mpAgentos`、`mpWechat` 和两个 CLI 目标保持不变。
 
 [随手记](../../examples/mp/README.md) 两端共用 `src/opentool.ts`。
+AgentOS 页面可从包根导入 `setRecentStatus`，调用 `setRecentStatus('已保存')`
+更新自己的[「最近打开」卡片](../../docs/mp-agentos-zh_CN.md#最近打开卡片状态)。
+工具中使用 `await host.setRecentStatus('已保存')`。传入 `null` 清除状态，微信端返回 `false`。
+
 在工具里访问宿主能力，在页面里使用 `callOpenTool`。分别声明权限和网络域名。
 `platform` 表示当前目标。`capabilities.fileSave` 和 `capabilities.fileWrite`
 表示平台是否支持新建和回写用户文件，实际调用仍需授权。微信选择的文件只读，

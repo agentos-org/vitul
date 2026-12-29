@@ -33,7 +33,9 @@ signed-in AgentOS Mobile development build on the same private network.
 Check the address and permissions before approving the one-time QR.
 Keep the QR private. Import an archive via My Files and check its SHA-256.
 Grant the current chat access via the capsule to list and add notes.
-Only the UI can remove notes.
+Only the UI can remove notes. Minimize the app and check the note count
+in **Recently opened**. Adding a note from chat updates the count while
+the page is closed. The status never includes the note text.
 
 ## 中文
 
@@ -47,5 +49,7 @@ Only the UI can remove notes.
   `pnpm dev` 保留扫码模式。用同一局域网内已登录的 AgentOS Mobile 开发版扫码，
   核对地址和权限。请勿分享二维码。把 `dist-mp-agentos/` 的包导入「我的文件」，
   核对摘要后运行。胶囊可授权当前对话列出和新增笔记，删除仅供页面调用。
+  收起后在「最近打开」查看笔记数量。让对话新增一条笔记，卡片上的数量也会更新。
+  状态栏只显示数量，不显示笔记内容。
 - [微信指南](../../docs/mp-wechat-zh_CN.md) 介绍无账号开发。浏览器使用内存模拟，
   源码更新后会重新生成工程并刷新页面。微信开发者工具可导入整个 `dist-mp-wechat/`。

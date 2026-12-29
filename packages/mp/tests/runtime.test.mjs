@@ -5,9 +5,7 @@ import { runInNewContext } from 'node:vm'
 import { fileURLToPath } from 'node:url'
 import { execute, mockHost } from '../tooling/agentos/quickjs.mjs'
 
-const example = fileURLToPath(
-  new URL('../../../examples/mp/', import.meta.url)
-)
+const example = fileURLToPath(new URL('../../../examples/mp/', import.meta.url))
 
 async function runtime(permissions = [], domains = [], tool = '') {
   const { outputFiles } = await build({
@@ -87,6 +85,52 @@ test('permissions default to none and deny calls before invoking WeChat', async 
   assert.equal(values.size, 0)
   assert.equal(requests.length, 0)
   assert.equal(files.size, 1)
+})
+
+test('a tool can update only its own AgentOS card without file or storage grants', async () => {
+  const source = `
+    import { defineTool, host } from '@litevar/vitul-mp'
+    defineTool(async ({ params }) => ({
+      sent: await host.setRecentStatus(params.text)
+    }))
+  `
+  const { outputFiles } = await build({
+    stdin: { resolveDir: example, contents: source },
+    platform: 'neutral',
+    bundle: true,
+    write: false
+  })
+  const host = mockHost({ permissions: [] })
+  const updates = []
+  const publish = (text) => updates.push(text)
+  const call = (text) =>
+    execute(
+      outputFiles[0].text,
+      { method: 'update', params: { text }, snapshot: {} },
+      (method, args) => host(method, args, publish)
+    )
+  assert.deepEqual(await call('Saved'), { sent: true })
+  assert.deepEqual(await call('x'.repeat(129)), { sent: false })
+  assert.deepEqual(await call(null), { sent: true })
+  const olderHost = await execute(
+    outputFiles[0].text,
+    { method: 'update', params: { text: 'Saved' }, snapshot: {} },
+    () => {
+      throw new Error('permission_denied')
+    }
+  )
+  assert.deepEqual(olderHost, { sent: false })
+  assert.equal(
+    host('recent.setStatus', { text: 'bad', id: 'other' }, publish),
+    false
+  )
+  assert.deepEqual(updates, ['Saved', null])
+  const wechat = await runtime([], [], source)
+  assert.equal(wechat.setRecentStatus('Saved'), false)
+  assert.equal(
+    (await wechat.callOpenTool('update', { text: 'Saved' })).sent,
+    false
+  )
 })
 
 test('OpenTool serializes storage updates, snapshots parameters and recovers from errors', async () => {
