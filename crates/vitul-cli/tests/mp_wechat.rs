@@ -60,7 +60,7 @@ fn wechat_template_uses_the_shared_tool_and_only_the_wechat_ui() {
   assert!(cfg["mpWechat"].get("appId").is_none());
   assert!(cfg.get("mpAgentos").is_none());
   let package = read("package.json");
-  assert_eq!(package["dependencies"]["@litevar/vitul-mp"], "^0.1.0");
+  assert_eq!(package["dependencies"]["@litevar/vitul-mp"], "^0.2.0");
   assert_eq!(
     package["dependencies"]
       .as_object()

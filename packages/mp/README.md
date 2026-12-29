@@ -87,6 +87,8 @@ with system Chrome, or omit `PW_CHANNEL` for Playwright Chromium. Use `pnpm pack
 from this folder to test distribution. The prepack script generates the fixed
 WeChat templates and includes the two licensed Taro runtime modules. The
 Taro build service is only needed in this repository.
+The [release workflow](../../.github/workflows/publish-vitul-mp.yml) builds both
+templates from the packed SDK and publishes that same tarball.
 New templates include a `pnpm-workspace.yaml` that disables the esbuild
 install script. Keep optional dependencies enabled for its platform binary.
 
@@ -94,7 +96,6 @@ install script. Keep optional dependencies enabled for its platform binary.
 
 - Verify pairing, local package installation and permissions on Android and iOS with AgentOS Mobile.
 - Verify the generated WeChat project in WeChat DevTools and on devices with an authorized AppID, including permissions and the submission flow.
-- Add a dedicated SDK publishing workflow that checks installation and both builds in fresh projects using the packed SDK.
 
 ## 中文
 
@@ -121,6 +122,7 @@ AgentOS 页面可从包根导入 `setRecentStatus`，调用 `setRecentStatus('�
 表示平台是否支持新建和回写用户文件，实际调用仍需授权。微信选择的文件只读，
 两端都可通过 `fs` 读写应用私有文件。新模板的 `pnpm-workspace.yaml` 禁用了
 esbuild 的安装脚本，请保留可选依赖以安装对应平台的二进制文件。
+[发布工作流](../../.github/workflows/publish-vitul-mp.yml)用打好的 SDK 压缩包构建两个模板，然后将同一份压缩包发布到 npm。
 
 - [AgentOS](../../docs/mp-agentos-zh_CN.md) 从 `@litevar/vitul-mp/agentos/react`
   导入布局组件，从 `@litevar/vitul-mp/agentos/style.css` 导入样式。
@@ -131,4 +133,3 @@ esbuild 的安装脚本，请保留可选依赖以安装对应平台的二进制
 
 - 在 Android 和 iOS 的 AgentOS Mobile 上验证扫码配对、本地安装和权限行为。
 - 使用授权的 AppID，在微信开发者工具和真机上验证生成的工程、权限和提审流程。
-- 增加 SDK 专用发布工作流，在新建项目中验证打包后的 SDK 可安装并可构建两个目标。

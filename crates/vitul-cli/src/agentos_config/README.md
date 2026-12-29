@@ -168,6 +168,15 @@ package, kernel-module, Binderfs, and fixed systemd-service actions.
 apps that need container device mappings or mounts should keep the default
 container mode.
 
+### Audio permissions
+
+Starting with CLI 5.1, native process apps can request `native.audio` in
+`agentos.permissions`. For exclusive access, include both `native.audio`
+and `native.audio.exclusive`. In both native and container modes,
+`vitul agentos validate` rejects the exclusive permission on its own.
+Vitul preserves these requests in `app.json`. Verify access and denial
+on the target host.
+
 ### Native App network profiles
 
 Vitul supports AgentOS Native App network manifest v1 for process apps using

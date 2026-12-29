@@ -292,7 +292,7 @@ pub fn create(root: &Path, name: &str, product: &str, id: &str, target: &str) ->
     mp_agentos::CONFIG_KEY
   };
   config.as_object_mut().unwrap().remove(other_key);
-  package["dependencies"][SDK] = json!("^0.1.0");
+  package["dependencies"][SDK] = json!("^0.2.0");
   package["scripts"]
     .as_object_mut()
     .unwrap()

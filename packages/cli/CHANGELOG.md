@@ -1,5 +1,18 @@
 # Changelog
 
+## [5.1.0]
+
+### Features
+
+- Native AgentOS process apps can request `native.audio` and
+  `native.audio.exclusive`. All execution modes now require `native.audio`
+  alongside `native.audio.exclusive`.
+- Both mini program templates use `@litevar/vitul-mp` `^0.2.0`. AgentOS pages
+  and QuickJS tools can update the Recently opened card with `setRecentStatus`.
+  The AgentOS adapter now uses `agentos-mobile-sdk-ts` for both runtimes.
+  The Notes example moved to `examples/mp` and shows the note count there.
+  See the [upgrade notes](../../docs/releases/v5.1.0.md).
+
 ## [5.0.0]
 
 ### Breaking Changes

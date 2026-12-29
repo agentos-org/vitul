@@ -149,6 +149,13 @@ process 应用。Vitul 始终输出
 
 Native 仅适用于 process 应用。使用 desktop-user profile 的 Native App 可以声明 AgentOS 内置 Host Provider（包括 External Wayland 与 system-deployment）及包内业务 Provider，并按 manifest 权限调用。Native system-deployment 可执行获准的宿主软件包、内核模块、Binderfs 和固定 systemd 服务操作；`linux.device.assign`、`linux.bind-mount` 与 LXC 操作仍仅适用于容器。需要容器设备映射或挂载的应用应保留默认容器模式。
 
+### 音频权限
+
+从 CLI 5.1 起，native 模式的 process 应用可在 `agentos.permissions` 中声明
+`native.audio`。需要独占访问时，同时声明 `native.audio` 和 `native.audio.exclusive`。
+在 native 和容器模式下，单独声明独占权限都会导致 `vitul agentos validate` 失败。
+Vitul 将权限声明写入包内 `app.json`。请在目标宿主上分别验证授权和拒绝时的行为。
+
 ### Native App 网络 profile
 
 Vitul 支持 AgentOS Native App 网络 manifest v1。仅限

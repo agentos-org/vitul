@@ -55,7 +55,7 @@ fn explicit_template_has_no_desktop_backend() {
   assert!(root.join("src/notes.ts").is_file());
   assert!(!root.join("src/wechat").exists());
   let npm: Value = serde_json::from_slice(&fs::read(root.join("package.json")).unwrap()).unwrap();
-  assert_eq!(npm["dependencies"]["@litevar/vitul-mp"], "^0.1.0");
+  assert_eq!(npm["dependencies"]["@litevar/vitul-mp"], "^0.2.0");
   assert_eq!(
     npm["dependencies"]
       .as_object()

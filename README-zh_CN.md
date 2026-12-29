@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-[GitHub 仓库](https://github.com/agentos-org/vitul) · [平台支持范围](docs/SUPPORT-zh_CN.md) · [维护与发布规则](docs/MAINTENANCE-zh_CN.md) · [升级到 CLI 5](docs/releases/v5.0.0-zh_CN.md)
+[GitHub 仓库](https://github.com/agentos-org/vitul) · [平台支持范围](docs/SUPPORT-zh_CN.md) · [维护与发布规则](docs/MAINTENANCE-zh_CN.md) · [CLI 5.1 更新](docs/releases/v5.1.0-zh_CN.md) · [从 CLI 4 升级](docs/releases/v5.0.0-zh_CN.md)
 
 Vitul 是一套以 OpenTool 为核心的应用开发工具链。macOS、Windows、Android 和 iOS 应用使用系统 WebView；AgentOS 应用使用基于 Chromium 的嵌入式 WebView。
 
@@ -94,7 +94,7 @@ Vitul 是一套独立维护、源自 [Tauri 2 上游源码仓库](https://github
 
 Vitul 创建的新应用默认使用 React、TypeScript、Tailwind CSS 4、Vite 和 pnpm，
 通过官方 Vite 插件集成 Tailwind。生成的 iOS 应用以 iOS 26.0 为最低系统版本。
-npm 包名为 `vitul` 和 `create-vitul-app`。包发布后，可这样创建以 OpenTool 为核心的应用：
+`@litevar/vitul` 提供全局命令 `vitul`。执行以下命令，用 npm 已发布的最新版 `create-vitul-app` 创建应用。
 
 ```sh
 pnpm create vitul-app@latest my-app
@@ -185,14 +185,25 @@ AgentOS Desktop 宿主应用；这两者由 AgentOS 自己的项目构建。
 
 ## AgentOS SDK
 
-AgentOS SDK 是调用 AgentOS Gateway API 的客户端库。建议作为对应语言的应用依赖使用，不要把 SDK 源码复制进 Vitul。`vitul create` 生成的项目会在 `package.json` 中预置 TypeScript SDK；默认脚手架不会主动调用它：
+`vitul create` 默认模板预置 `agentos-sdk-ts`。前端通过 OpenTool 调用 Rust 业务后端，
+需要访问 Gateway 时再接入该 SDK。`mp-agentos` 和 `mp-wechat` 模板的页面和工具使用
+`@litevar/vitul-mp`。
 
-| 语言       | 包                                                                | 适用场景                                             |
-| ---------- | ----------------------------------------------------------------- | ---------------------------------------------------- |
-| TypeScript | [`agentos-sdk-ts`](https://github.com/agentos-org/agentos-sdk-ts) | 需要调用本地或远程 AgentOS Gateway 的 Vitul Web 前端 |
-| Dart       | [`agentos_sdk`](https://github.com/agentos-org/agentos-sdk-dart)  | Dart 客户端，包括 AgentOS Desktop 项目               |
+| 代码运行位置 | SDK | 用途 |
+| --- | --- | --- |
+| Vitul Web 前端 | [`agentos-sdk-ts`](https://github.com/agentos-org/agentos-sdk-ts) | 调用本地或远程 AgentOS Gateway。 |
+| AgentOS Mobile 小程序或微信小程序 | [`@litevar/vitul-mp`](packages/mp/README.md#中文) | 连接 TypeScript 页面、OpenTool 和宿主 API。两个目标均为实验性功能。 |
+| AgentOS Mobile 的 WebView 和 QuickJS | [`agentos-mobile-sdk-ts`](https://www.npmjs.com/package/agentos-mobile-sdk-ts) | 让页面通过[桥接接口](docs/mp-agentos-zh_CN.md#bridge-10-与对话授权)调用 OpenTool，让工具访问已获授权的移动端能力。 |
+| AgentOS Mobile 宿主 | [`agentos_mobile_sdk`](https://pub.dev/packages/agentos_mobile_sdk) | 在原生 Dart 或 Flutter 应用内运行对话和工具。 |
+| AgentOS Desktop 或其他 Dart 客户端 | [`agentos_sdk`](https://github.com/agentos-org/agentos-sdk-dart) | 通过 Dart 调用 AgentOS Gateway。 |
 
-Vitul 前端只有在需要调用 AgentOS Gateway API 时才需要在代码中导入 TypeScript SDK；默认脚手架通过 OpenTool 提供业务后端。此处只列出已经提供公开 GitHub 仓库的 SDK。SDK 不负责构建 AgentOS 系统镜像或打包 `.agt` 应用。
+`@litevar/vitul-mp` 直接依赖 `agentos-mobile-sdk-ts`，只在 `mp-agentos` 目标中使用它。
+跨端小程序继续从 `@litevar/vitul-mp` 导入公共 API 即可。移动端 SDK 沿用
+`agentos-sdk-ts` 的 `sdk.模块.方法()` 调用方式，具体能力由 Mobile 宿主提供。
+
+接入 AgentOS SaaS 时，可在 Node.js 20+ 后端或部署脚本中使用
+[`agentos-plus-sdk-ts`](https://www.npmjs.com/package/agentos-plus-sdk-ts)
+登录、查询用量或发布静态站点。Vitul 模板未预装此包，按需在对应的 Node.js 项目中单独安装。
 
 ## 仓库结构
 

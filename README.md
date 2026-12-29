@@ -2,7 +2,7 @@
 
 [简体中文](README-zh_CN.md)
 
-[GitHub repository](https://github.com/agentos-org/vitul) · [Supported platforms](docs/SUPPORT.md) · [Maintenance and releases](docs/MAINTENANCE.md) · [Upgrade to CLI 5](docs/releases/v5.0.0.md)
+[GitHub repository](https://github.com/agentos-org/vitul) · [Supported platforms](docs/SUPPORT.md) · [Maintenance and releases](docs/MAINTENANCE.md) · [CLI 5.1 changes](docs/releases/v5.1.0.md) · [Upgrade from CLI 4](docs/releases/v5.0.0.md)
 
 Vitul is an OpenTool-first app development toolchain. Apps on macOS, Windows,
 Android, and iOS use their system WebView; AgentOS apps use an embedded WebView
@@ -117,9 +117,9 @@ macOS and Xcode. See [Tauri's mobile prerequisites](https://v2.tauri.app/start/p
 
 Vitul-created apps use a preset stack of React, TypeScript, Tailwind CSS 4,
 Vite, and pnpm. Generated iOS apps target iOS 26.0. Tailwind 4 requires Safari
-16.4 or newer, and is integrated through its official Vite plugin. The npm
-entry points are `vitul` and `create-vitul-app`. Once their npm release is
-available, create an OpenTool-first app with:
+16.4 or newer, and is integrated through its official Vite plugin.
+`@litevar/vitul` provides the global `vitul` command. To create an app with
+the latest published version of `create-vitul-app`, run the following commands.
 
 ```sh
 pnpm create vitul-app@latest my-app
@@ -220,20 +220,28 @@ application; build those from their AgentOS projects.
 
 ## AgentOS SDKs
 
-AgentOS SDKs are clients for apps that call AgentOS Gateway APIs. Use them as
-language-specific package dependencies instead of copying their source into
-Vitul. Projects created by `vitul create` include the TypeScript SDK in
-`package.json`; the starter does not call it unless you add that integration:
+The default `vitul create` template includes `agentos-sdk-ts`. It calls the
+Rust backend through OpenTool and only connects to the Gateway when you add
+that integration. The `mp-agentos` and `mp-wechat` templates use
+`@litevar/vitul-mp` for their pages and tools.
 
-| Language   | Package                                                           | Useful for                                                            |
-| ---------- | ----------------------------------------------------------------- | --------------------------------------------------------------------- |
-| TypeScript | [`agentos-sdk-ts`](https://github.com/agentos-org/agentos-sdk-ts) | Vitul web frontends that call an AgentOS Gateway, locally or remotely |
-| Dart       | [`agentos_sdk`](https://github.com/agentos-org/agentos-sdk-dart)  | Dart-based AgentOS clients, including the AgentOS Desktop project     |
+| Where your code runs | SDK | What it does |
+| --- | --- | --- |
+| Vitul web frontend | [`agentos-sdk-ts`](https://github.com/agentos-org/agentos-sdk-ts) | Calls a local or remote AgentOS Gateway. |
+| AgentOS Mobile or WeChat mini program | [`@litevar/vitul-mp`](packages/mp/README.md) | Connects TypeScript pages to OpenTool and host APIs. Both targets are experimental. |
+| AgentOS Mobile WebView and QuickJS | [`agentos-mobile-sdk-ts`](https://www.npmjs.com/package/agentos-mobile-sdk-ts) | Connects the page to OpenTool through the [WebView bridge](docs/mp-agentos.md#bridge-10-and-harness) and gives tools access to authorized Mobile services. |
+| AgentOS Mobile host | [`agentos_mobile_sdk`](https://pub.dev/packages/agentos_mobile_sdk) | Runs conversations and tools in a native Dart or Flutter app. |
+| AgentOS Desktop or another Dart client | [`agentos_sdk`](https://github.com/agentos-org/agentos-sdk-dart) | Calls the AgentOS Gateway from Dart. |
 
-For a Vitul frontend, import the TypeScript SDK only if the app needs AgentOS
-Gateway APIs; the default starter uses OpenTool for its business backend. The
-SDKs do not build AgentOS system images or package `.agt` apps. Only SDKs with
-public GitHub repositories are listed here.
+`@litevar/vitul-mp` depends on `agentos-mobile-sdk-ts` and uses it for
+`mp-agentos` only. Mini programs can keep importing the shared API from
+`@litevar/vitul-mp`. The Mobile SDK follows the `sdk.module.method()` style of
+`agentos-sdk-ts` and exposes the APIs provided by the Mobile host.
+
+For AgentOS SaaS, a Node.js 20+ backend or deployment script can use
+[`agentos-plus-sdk-ts`](https://www.npmjs.com/package/agentos-plus-sdk-ts)
+for sign-in, usage queries, or publishing a static site. Install it separately
+in that Node.js project. Vitul templates do not include it.
 
 ## Repository layout
 

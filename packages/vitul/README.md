@@ -4,7 +4,7 @@ The `vitul` command delegates to [`@litevar/vitul-cli`](https://www.npmjs.com/pa
 Install it globally with `npm install --global @litevar/vitul`, or run commands
 from a project that has `@litevar/vitul-cli` installed.
 
-Wrapper `0.7.0` uses CLI 5. Run `vitul --version` to check the CLI version.
+Wrapper `0.8.0` requires CLI `^5.1.0`. Run `vitul --version` to check the CLI version.
 See the [upgrade guide](../../docs/releases/v5.0.0.md) for the new development
 ports and instructions for building from source.
 
