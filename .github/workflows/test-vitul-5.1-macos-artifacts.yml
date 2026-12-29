@@ -1,0 +1,64 @@
+name: Test Vitul 5.1.0 macOS release binaries
+
+on:
+  push:
+    branches: [release/v5.1.0-macos-verify]
+    paths: [.github/workflows/test-vitul-5.1-macos-artifacts.yml]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: macos-15
+            target: aarch64-apple-darwin
+            arch: arm64
+            machine: arm64
+            binary: cli.darwin-arm64.node
+          - host: macos-26-intel
+            target: x86_64-apple-darwin
+            arch: x64
+            machine: x86_64
+            binary: cli.darwin-x64.node
+    runs-on: ${{ matrix.host }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: e775258e58fb33bcc3fec9965ab4cc5527214f11
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          architecture: ${{ matrix.arch }}
+      - uses: pnpm/action-setup@v4
+      - name: Check the artifact source and native architecture
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_MACHINE: ${{ matrix.machine }}
+        run: |
+          test "$(uname -m)" = "$EXPECTED_MACHINE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/52483761604" --jq '.head_sha')" = "$(git rev-parse HEAD)"
+          pnpm --filter @litevar/vitul-cli install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: '52483761604'
+          name: bindings-${{ matrix.target }}
+          path: packages/cli
+      - name: Test the release binary with Node.js 22
+        env:
+          BINARY: ${{ matrix.binary }}
+        run: |
+          shasum -a 256 "packages/cli/$BINARY"
+          pnpm --dir packages/cli test
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          architecture: ${{ matrix.arch }}
+      - name: Test the release binary with Node.js 24
+        run: pnpm --dir packages/cli test
