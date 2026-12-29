@@ -128,6 +128,12 @@ export async function compile(root, options, browser = false) {
             ({ path }) => ({ path: require.resolve(path) })
           )
           b.onResolve(
+            { filter: /^agentos-mobile-sdk-ts(?:\/|$)/ },
+            ({ path }) => {
+              throw Error('Unsupported mp-wechat import: ' + path)
+            }
+          )
+          b.onResolve(
             { filter: /^@litevar\/vitul-mp(?:\/.*)?$/ },
             ({ path }) => {
               if (

@@ -416,6 +416,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^6.1.1
         version: 6.1.1(vite@8.3.7(@types/node@24.11.0)(esbuild@0.28.1)(jiti@2.6.1)(sass@1.109.0)(terser@5.46.0)(tsx@4.23.0)(yaml@2.9.0))
+      agentos-mobile-sdk-ts:
+        specifier: ^0.1.0
+        version: 0.1.0
       esbuild:
         specifier: 0.28.1
         version: 0.28.1
@@ -3342,6 +3345,9 @@ packages:
   agent-base@7.1.4:
     resolution: {integrity: sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==}
     engines: {node: '>= 14'}
+
+  agentos-mobile-sdk-ts@0.1.0:
+    resolution: {integrity: sha512-HokBd8CzwbRZDSsHFW0oPsSsmsz0nh0+T+eIMVK0Wnuy8nVQS/J66T3EaQjgqjPp+MFSVpoXc/UmBdNT/A5/3g==}
 
   ajv-formats@3.0.1:
     resolution: {integrity: sha512-8iUql50EUR+uUcdRQ3HDqa6EVyo3docL8g5WJ3FNcWmu62IbkGUue/pEyLBW8VGKKucTPgqeks4fIU1DA4yowQ==}
@@ -9314,6 +9320,8 @@ snapshots:
       - supports-color
 
   agent-base@7.1.4: {}
+
+  agentos-mobile-sdk-ts@0.1.0: {}
 
   ajv-formats@3.0.1(ajv@8.20.0):
     optionalDependencies:

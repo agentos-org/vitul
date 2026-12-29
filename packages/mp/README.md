@@ -10,10 +10,15 @@ Install one TypeScript SDK for `mp-agentos` and `mp-wechat`. The CLI selects the
 adapter during preview and build. Each target has a separate UI, permission
 list, domain allowlist and storage. Both can use the same OpenTool entry.
 
+The AgentOS adapter uses `agentos-mobile-sdk-ts` for the WebView page and
+`agentos-mobile-sdk-ts/quickjs` for tools. The WeChat adapter uses `wx`.
+Keep importing shared APIs from `@litevar/vitul-mp` on both targets.
+
 ## Shared code
 
-Once the matching packages are published, use `pnpm add @litevar/vitul-mp`
-with Vitul CLI 5. To try this checkout first, follow the guide for your target.
+Vitul CLI 5.1 templates use `@litevar/vitul-mp` 0.2.0. Once published, upgrade
+existing projects with `pnpm add @litevar/vitul-mp@^0.2.0`. To try this
+checkout first, follow the guide for your target.
 
 In `src/opentool.ts`, register one asynchronous handler. Declare `storage` in
 each target's `permissions` in `vitul.conf.json`.
@@ -96,8 +101,13 @@ install script. Keep optional dependencies enabled for its platform binary.
 > **实验性。** 此 SDK 及 AgentOS、微信小程序目标适用于原型开发和试用。
 > API、配置和产物格式可能随版本调整。
 
+Vitul CLI 5.1 的小程序模板使用 `@litevar/vitul-mp` 0.2.0。发布后，已有项目可运行
+`pnpm add @litevar/vitul-mp@^0.2.0` 升级。发布前可按下方平台指南从源码试用。
+
 AgentOS 和微信小程序共用 `@litevar/vitul-mp`。将旧的分平台依赖合并为这一个包，
 从包根导入 `defineTool`、`callOpenTool`、`storage`、`fs`、`file`、`http`。
+AgentOS 适配器在 WebView 页面使用 `agentos-mobile-sdk-ts`，在工具中使用
+`agentos-mobile-sdk-ts/quickjs`。微信适配器使用 `wx`。跨端项目只需安装上层的 `@litevar/vitul-mp`。
 原有 `host.storage` 等写法可从包根导入 `host` 后继续使用。旧包名没有兼容别名。
 `mpAgentos`、`mpWechat` 和两个 CLI 目标保持不变。
 

@@ -311,6 +311,14 @@ test('target-specific SDK imports cannot cross build targets', async (t) => {
   assert.notEqual(wx.status, 0)
   assert.match(wx.stderr, /Unsupported mp-wechat import/)
   await writeFile(
+    join(dir, 'src/wechat/index.tsx'),
+    "import 'agentos-mobile-sdk-ts/quickjs'; export default () => null"
+  )
+  assert.match(
+    build(dir, '--target=mp-wechat').stderr,
+    /Unsupported mp-wechat import: agentos-mobile-sdk-ts/
+  )
+  await writeFile(
     join(dir, 'src/opentool.ts'),
     "import {wx} from '@litevar/vitul-mp/wechat'; console.log(wx)"
   )
@@ -352,6 +360,10 @@ test('the packed SDK builds both targets without the Taro compiler plugins', asy
   )
   const manifest = await json(join(sdk, 'package.json'))
   assert.equal(manifest.name, '@litevar/vitul-mp')
+  assert.match(
+    manifest.dependencies['agentos-mobile-sdk-ts'],
+    /^\^\d+\.\d+\.\d+$/
+  )
   assert.equal((await readdir(sdk)).includes('scripts'), false)
   // Link only declared production dependencies. This also exercises the
   // package at its installed node_modules path without a network install.

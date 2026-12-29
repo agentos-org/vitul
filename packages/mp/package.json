@@ -1,9 +1,13 @@
 {
   "name": "@litevar/vitul-mp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Cross-platform TypeScript SDK and build tools for AgentOS and WeChat mini programs",
   "license": "MIT OR Apache-2.0",
   "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "./tooling/**"
+  ],
   "engines": {
     "node": ">=22.12"
   },
@@ -32,6 +36,7 @@
     "@tarojs/runtime": "4.3.3",
     "@tarojs/shared": "4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
+    "agentos-mobile-sdk-ts": "^0.1.0",
     "esbuild": "0.28.1",
     "lightningcss": "1.33.0",
     "parse5": "^7.3.0",

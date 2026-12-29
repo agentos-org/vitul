@@ -318,10 +318,11 @@ test('AgentOS bridge validates both response IDs and never falls back to HTTP', 
     bundle: true,
     write: false
   })
-  const { callOpenTool, streamCallOpenTool, setRecentStatus } = await import(
-    'data:text/javascript;base64,'
-      + Buffer.from(outputFiles[0].contents).toString('base64')
-  )
+  const { callOpenTool, streamCallOpenTool, setRecentStatus, OpenToolError } =
+    await import(
+      'data:text/javascript;base64,'
+        + Buffer.from(outputFiles[0].contents).toString('base64')
+    )
   const original = globalThis.fetch
   t.after(() => {
     delete globalThis.window
@@ -330,7 +331,11 @@ test('AgentOS bridge validates both response IDs and never falls back to HTTP', 
   globalThis.fetch = () => assert.fail('Attempted HTTP fallback')
   globalThis.window = {}
   assert.equal(setRecentStatus('draft'), false)
-  await assert.rejects(callOpenTool('ping'), { code: 'bridge_unavailable' })
+  await assert.rejects(
+    callOpenTool('ping'),
+    (error) =>
+      error instanceof OpenToolError && error.code === 'bridge_unavailable'
+  )
   const request = async (message) => {
     const { id, body } = message
     assert.equal(body.id, id)

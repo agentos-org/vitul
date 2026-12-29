@@ -186,6 +186,8 @@ src/
 
 ## 「最近打开」卡片状态
 
+此功能需要 `@litevar/vitul-mp` 0.2.0 或更高版本，以及支持更新卡片状态的 Mobile 宿主。
+
 在页面中调用 `setRecentStatus`，可以在自己的快照下方显示一行纯文本。
 预装、已安装和本地 `.agt` 都可使用。纯网页无需 OpenTool 或额外权限。
 
@@ -251,6 +253,12 @@ defineTool(async ({ method, params, snapshot }) => {
 不接受重定向与系统代理，收发各限 1 MiB，超时 12 秒。
 
 ## Bridge 1.0 与对话授权
+
+`@litevar/vitul-mp` 的[页面适配器](../packages/mp/src/agentos/index.ts)通过
+`agentos-mobile-sdk-ts` 的 `sdk.opentool.call()` 调用 WebView 桥接接口。
+对 Vitul 小程序，`bridge.request` 仅接受非流式 `POST /opentool/call`。
+[QuickJS 适配器](../packages/mp/src/agentos/runtime.ts)通过独立入口
+`agentos-mobile-sdk-ts/quickjs` 访问存储、文件和网络。Mobile 在每次调用时检查小程序的权限。
 
 页面使用 `import { callOpenTool } from '@litevar/vitul-mp'`，例如
 `await callOpenTool('save_note', { text: 'hello' })`。

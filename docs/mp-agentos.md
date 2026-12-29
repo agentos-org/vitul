@@ -217,6 +217,9 @@ viewport size, language, theme and the capsule rectangle.
 
 ## Recently opened card status
 
+This feature requires `@litevar/vitul-mp` 0.2.0 or later and a Mobile host
+that supports card updates.
+
 Call `setRecentStatus` in a page to display one line of plain text below
 its snapshot. Preinstalled, installed and local `.agt` apps can use it.
 Web-only pages need no OpenTool entry or additional permissions.
@@ -293,6 +296,13 @@ Redirects and proxies are disabled. Request and response bodies are each
 limited to 1 MiB and the request times out after 12 seconds.
 
 ## Bridge 1.0 and Harness
+
+The [page adapter](../packages/mp/src/agentos/index.ts) in `@litevar/vitul-mp`
+calls `sdk.opentool.call()` from `agentos-mobile-sdk-ts`. The WebView bridge
+accepts only non-streaming `POST /opentool/call` requests from Vitul mini programs.
+The [QuickJS adapter](../packages/mp/src/agentos/runtime.ts) uses the separate
+`agentos-mobile-sdk-ts/quickjs` entry for storage, files and network access.
+Mobile checks the app's permissions on each call.
 
 Import `callOpenTool` from `@litevar/vitul-mp` and call
 `await callOpenTool('save_note', {text:'hello'})` in the page.

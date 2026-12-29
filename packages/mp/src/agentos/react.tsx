@@ -1,4 +1,6 @@
 import { useEffect, useState, type HTMLAttributes } from 'react'
+import { getLayout as layout } from './index'
+
 type Props = HTMLAttributes<HTMLElement>
 function part(tag: 'div' | 'header' | 'main' | 'footer', name: string) {
   const Element = tag
@@ -24,26 +26,6 @@ export function MiniAppHeader({
   )
 }
 
-function layout() {
-  const root = document.documentElement
-  const css = getComputedStyle(root)
-  const read = (key: string) =>
-    parseFloat(css.getPropertyValue('--agentos-' + key)) || 0
-  return {
-    locale: root.lang || navigator.language,
-    theme:
-      root.dataset.theme
-      || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'),
-    width: innerWidth,
-    height: innerHeight,
-    capsule: {
-      x: read('capsule-x'),
-      y: read('capsule-y'),
-      width: read('capsule-width'),
-      height: read('capsule-height')
-    }
-  }
-}
 export function useMiniAppLayout() {
   const [state, set] = useState(layout)
   useEffect(() => {
