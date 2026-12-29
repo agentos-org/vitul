@@ -107,6 +107,16 @@ impl AgentOsPackageConfig {
         bail!("unsupported AgentOS permission `{permission}`");
       }
     }
+    let permissions = &self.agentos.permissions;
+    if permissions
+      .iter()
+      .any(|permission| permission == "native.audio.exclusive")
+      && !permissions
+        .iter()
+        .any(|permission| permission == "native.audio")
+    {
+      bail!("native.audio.exclusive requires native.audio");
+    }
     let execution_mode = self.agentos.execution_mode();
     let has_network_config = self.agentos.network.is_some();
     let has_network_permission = self.agentos.permissions.iter().any(|permission| {
@@ -242,16 +252,6 @@ impl AgentOsPackageConfig {
     if execution_mode == schema::ExecutionMode::Native {
       if self.app.app_type != AppType::Process {
         bail!("agentos.execution.mode native requires a process App");
-      }
-      if let Some(permission) = self.agentos.permissions.iter().find(|permission| {
-        matches!(
-          permission.as_str(),
-          "native.audio" | "native.audio.exclusive"
-        )
-      }) {
-        bail!(
-          "agentos.permissions includes `{permission}`, which is not available to desktop-user native Apps"
-        );
       }
       if let Some(deployment) = &self.agentos.deployment {
         const CONTAINER_ONLY_ACTIONS: &[&str] = &[

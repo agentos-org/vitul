@@ -208,6 +208,32 @@ fn enable_native_system_deployment(config: &mut Value, methods: &[&str]) {
 }
 
 #[test]
+fn native_process_package_preserves_broker_audio_permissions() {
+  let (root, mut config) = project();
+  native_profile(&mut config);
+  config["agentos"]["data"]["persistent"] = json!(true);
+  config["agentos"]["permissions"] = json!(["native.audio.exclusive"]);
+  write_config(root.path(), &config);
+  let invalid = invoke(root.path(), &["agentos", "validate"]);
+  assert!(!invalid.status.success());
+  assert!(
+    String::from_utf8_lossy(&invalid.stderr)
+      .contains("native.audio.exclusive requires native.audio")
+  );
+
+  let permissions = json!(["native.audio", "native.audio.exclusive"]);
+  config["agentos"]["permissions"] = permissions.clone();
+  write_config(root.path(), &config);
+  assert_cli_success(
+    invoke(root.path(), &["build", "--target", "agentos/arm64"]),
+    "native desktop-user audio should package successfully",
+  );
+  let manifest = package_manifest(root.path(), "arm64");
+  assert_eq!(manifest["execution"]["mode"], "native");
+  assert_eq!(manifest["permissions"], permissions);
+}
+
+#[test]
 fn system_deployment_reauthorization_methods_are_optional_as_a_pair_and_preserved() {
   const REQUIRED_METHODS: &[&str] = &[
     "capabilities.get",
