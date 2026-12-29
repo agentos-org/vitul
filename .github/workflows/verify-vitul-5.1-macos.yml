@@ -1,0 +1,45 @@
+name: Verify Vitul 5.1.0 on Apple Silicon
+
+on:
+  push:
+    branches: [release/v5.1.0-macos-verify]
+    paths: [.github/workflows/verify-vitul-5.1-macos.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-15
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '10.13'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: e775258e58fb33bcc3fec9965ab4cc5527214f11
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          architecture: arm64
+      - uses: pnpm/action-setup@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - name: Build the release binding and test with Node.js 22
+        run: |
+          test "$(uname -m)" = arm64
+          pnpm --filter @litevar/vitul-cli install --frozen-lockfile --ignore-scripts
+          pnpm --dir packages/cli build --target=aarch64-apple-darwin
+          pnpm --dir packages/cli test
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          architecture: arm64
+      - name: Test the same binary with Node.js 24
+        run: pnpm --dir packages/cli test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bindings-aarch64-apple-darwin
+          path: packages/cli/cli.darwin-arm64.node
+          if-no-files-found: error
