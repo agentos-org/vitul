@@ -55,7 +55,7 @@ fn explicit_template_has_no_desktop_backend() {
   assert!(root.join("src/notes.ts").is_file());
   assert!(!root.join("src/wechat").exists());
   let npm: Value = serde_json::from_slice(&fs::read(root.join("package.json")).unwrap()).unwrap();
-  assert_eq!(npm["dependencies"]["@litevar/vitul-mp"], "^0.2.0");
+  assert_eq!(npm["dependencies"]["@litevar/vitul-mp"], "^0.3.0");
   assert_eq!(
     npm["dependencies"]
       .as_object()
@@ -111,10 +111,8 @@ fn unsupported_names_never_start_desktop_or_generate_a_project() {
   assert!(!root.join("old").exists());
   assert!(!root.join("src-vitul").exists());
 
-  let mut config: Value = serde_json::from_slice(include_bytes!(
-    "../../../examples/mp/vitul.conf.json"
-  ))
-  .unwrap();
+  let mut config: Value =
+    serde_json::from_slice(include_bytes!("../../../examples/mp/vitul.conf.json")).unwrap();
   let old = config.as_object_mut().unwrap().remove("mpAgentos").unwrap();
   config["agentosMobile"] = old;
   fs::write(root.join("vitul.conf.json"), config.to_string()).unwrap();
@@ -143,6 +141,8 @@ fn rejects_invalid_input_before_launching_node_or_touching_last_package() {
     json!({"frontend":{"entry":"../index.html"}}),
     json!({"frontend":{"entry":"/index.html"}}),
     json!({"frontend":{"entry":"index.html"},"permissions":["network"]}),
+    json!({"frontend":{"entry":"index.html"},"permissions":["modelkit"]}),
+    json!({"frontend":{"entry":"index.html"},"permissions":["modelkit","network","modelkit"],"network":{"allowedDomains":["api.example.org"]}}),
     json!({"frontend":{"entry":"index.html"},"permissions":["network"],"network":{"allowedDomains":["*.net"]}}),
     json!({"frontend":{"entry":"index.html"},"permissions":["network"],"network":{"allowedDomains":["127.0.0.1"]}}),
     json!({"frontend":{"entry":"index.html"},"permissions":["native.spawn"]}),

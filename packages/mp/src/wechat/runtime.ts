@@ -5,6 +5,7 @@ import {
   type ToolRequest,
   type ToolHandler,
   type Host,
+  type FileSelection,
   type HttpOptions
 } from '../shared/api'
 
@@ -126,39 +127,128 @@ export const fs: Host['fs'] = {
   }
 }
 
+const maxBytes = 512 * 1024
+const extension = /\.(txt|md|csv|json)$/i
+function cancelled(error: unknown) {
+  return error instanceof Error && /cancel/i.test(error.message)
+}
+export async function pickFiles(count = 9): Promise<FileSelection[]> {
+  requirePermission('file.user-selected')
+  if (!Number.isInteger(count) || count < 1 || count > 100)
+    throw Error('invalid_count')
+  try {
+    const { tempFiles = [] } = await invoke(wx.chooseMessageFile.bind(wx), {
+      count,
+      type: 'file',
+      extension: ['txt', 'md', 'csv', 'json']
+    })
+    if (
+      tempFiles.length > count
+      || tempFiles.some(
+        (f) =>
+          !f.path
+          || !Number.isSafeInteger(f.size)
+          || f.size < 0
+          || f.size > maxBytes
+          || !extension.test(f.name)
+      )
+    )
+      throw Error('invalid_file')
+    return tempFiles.map(({ path, name }) => {
+      const handle = 'selected-' + ++seq
+      selections.set(handle, path)
+      return { handle, name }
+    })
+  } catch (error) {
+    if (cancelled(error)) return []
+    throw error
+  }
+}
+
+export function canSaveFile() {
+  if (!wx.saveFileToDisk || wx.canIUse?.('saveFileToDisk') === false)
+    return false
+  const platform =
+    wx.getDeviceInfo?.().platform ?? wx.getSystemInfoSync?.().platform
+  return (
+    platform === 'windows'
+    || platform === 'mac'
+    || platform === 'devtools'
+    || platform === 'browser'
+  )
+}
+
+// The logic layer may not have TextEncoder. Count bytes without allocating
+// a second copy of a potentially large string.
+function checkText(text: string) {
+  if (typeof text !== 'string') throw Error('invalid_text')
+  let size = 0
+  for (const char of text) {
+    const code = char.codePointAt(0)!
+    size += code < 128 ? 1 : code < 2048 ? 2 : code < 65536 ? 3 : 4
+    if (size > maxBytes) throw Error('invalid_file')
+  }
+  return text
+}
+
+// Exports are transient, separate from fs.app and from selected read-only
+// files. Never silently share a file when the system save dialog is absent.
+async function exportText(name: string, text: string, share: boolean) {
+  requirePermission('file.user-selected')
+  const fn = share ? wx.shareFileMessage : canSaveFile() && wx.saveFileToDisk
+  if (!fn) throw new OpenToolError('unsupported', 'File export unavailable')
+  if (
+    typeof name !== 'string'
+    || name.length > 128
+    || name.trim() !== name
+    || /^[.]/.test(name)
+    || /[\\/:*?"<>|\x00-\x1f]/.test(name)
+    || !extension.test(name)
+  )
+    throw Error('invalid_filename')
+  checkText(text)
+  const manager = wx.getFileSystemManager()
+  const dirPath =
+    wx.env.USER_DATA_PATH + '/vitul-export-' + Date.now() + '-' + ++seq
+  const filePath = dirPath + '/' + name
+  await invoke(manager.mkdir.bind(manager), { dirPath })
+  try {
+    await invoke(manager.writeFile.bind(manager), {
+      filePath,
+      data: text,
+      encoding: 'utf8'
+    })
+    await invoke(
+      fn.bind(wx),
+      share ? { filePath, fileName: name } : { filePath }
+    )
+    return { name }
+  } catch (error) {
+    if (cancelled(error)) return null
+    throw error
+  } finally {
+    await invoke(manager.unlink.bind(manager), { filePath }).catch(() => {})
+    if (manager.rmdir)
+      await invoke(manager.rmdir.bind(manager), { dirPath }).catch(() => {})
+  }
+}
+
+export function shareFile(name: string, text: string) {
+  return exportText(name, text, true)
+}
+
 export const file: Host['file'] = {
   async pick() {
-    requirePermission('file.user-selected')
-    try {
-      const { tempFiles } = await invoke(wx.chooseMessageFile.bind(wx), {
-        count: 1,
-        type: 'file',
-        extension: ['txt', 'md', 'csv', 'json']
-      })
-      const file = tempFiles?.[0]
-      if (!file) return null
-      if (file.size > 512 * 1024 || !/\.(txt|md|csv|json)$/i.test(file.name))
-        throw Error('invalid_file')
-      const handle = 'selected-' + ++seq
-      selections.set(handle, file.path)
-      return { handle, name: file.name }
-    } catch (e) {
-      if (e instanceof Error && /cancel/i.test(e.message)) return null
-      throw e
-    }
+    return (await pickFiles(1))[0] ?? null
   },
   async readText(handle: string) {
     requirePermission('file.user-selected')
     const file = selections.get(handle)
     if (!file) throw Error('invalid_handle')
-    return read(file)
+    return checkText(await read(file))
   },
-  async save(_name: string, _text: string): Promise<{ name: string } | null> {
-    requirePermission('file.user-selected')
-    throw new OpenToolError(
-      'unsupported',
-      'file.save is unavailable on mp-wechat'
-    )
+  save(name, text) {
+    return exportText(name, text, false)
   },
   async writeText(_handle: string, _text: string): Promise<void> {
     requirePermission('file.user-selected')
@@ -170,6 +260,12 @@ export const file: Host['file'] = {
 }
 
 export const http: Host['http'] = {
+  async stream() {
+    throw new OpenToolError(
+      'unsupported',
+      'Streaming HTTP requires AgentOS QuickJS chat'
+    )
+  },
   async request(url: string, options: HttpOptions = {}) {
     requirePermission('network')
     const method = options.method ?? 'GET'
@@ -205,7 +301,23 @@ export function setRecentStatus(_text: string | null): boolean {
   return false
 }
 
+function unsupportedModelKit(): never {
+  throw new OpenToolError('unsupported', 'ModelKit requires AgentOS Mobile')
+}
+
+const unsupportedModelCall = async () => unsupportedModelKit()
+
+export const modelkit: Host['modelkit'] = {
+  registerAppModel: unsupportedModelCall,
+  listAppModels: unsupportedModelCall,
+  updateAppModel: unsupportedModelCall,
+  toggleAppModel: unsupportedModelCall,
+  unregisterAppModel: unsupportedModelCall,
+  onChatCompletion: unsupportedModelKit
+}
+
 export const host: Host = {
+  modelkit,
   storage,
   fs,
   file,

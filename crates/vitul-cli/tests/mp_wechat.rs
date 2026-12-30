@@ -35,6 +35,10 @@ fn wechat_template_uses_the_shared_tool_and_only_the_wechat_ui() {
   for file in [
     "pnpm-workspace.yaml",
     "src/wechat/index.tsx",
+    "src/wechat/files.tsx",
+    "src/wechat/copies.ts",
+    "src/wechat/editor.tsx",
+    "src/wechat/editor.css",
     "src/opentool.ts",
     "src/wechat/style.css",
     "src/notes.ts",
@@ -56,11 +60,14 @@ fn wechat_template_uses_the_shared_tool_and_only_the_wechat_ui() {
     |name: &str| -> Value { serde_json::from_slice(&fs::read(root.join(name)).unwrap()).unwrap() };
   let cfg = read("vitul.conf.json");
   assert_eq!(cfg["identifier"], "org.example.notes");
-  assert_eq!(cfg["mpWechat"]["permissions"], json!(["storage"]));
+  assert_eq!(
+    cfg["mpWechat"]["permissions"],
+    json!(["storage", "file.user-selected", "fs.app"])
+  );
   assert!(cfg["mpWechat"].get("appId").is_none());
   assert!(cfg.get("mpAgentos").is_none());
   let package = read("package.json");
-  assert_eq!(package["dependencies"]["@litevar/vitul-mp"], "^0.2.0");
+  assert_eq!(package["dependencies"]["@litevar/vitul-mp"], "^0.3.0");
   assert_eq!(
     package["dependencies"]
       .as_object()
@@ -139,5 +146,39 @@ fn validates_paths_appid_permissions_and_domains_before_writing_output() {
       "{text}"
     );
     assert_eq!(fs::read(&previous).unwrap(), b"keep");
+  }
+}
+
+#[test]
+fn rejects_invalid_page_graph_before_invoking_the_sdk() {
+  let root = tempfile::tempdir().unwrap();
+  let dir = root.path();
+  fs::write(dir.join("page.tsx"), "export default ()=>null").unwrap();
+  let page = json!({"path":"pages/home","entry":"page.tsx"});
+  let package = json!({"root":"editor","pages":[page]});
+  for bad in [
+    json!({"pages":[]}),
+    json!({"entry":"page.tsx","pages":[page]}),
+    json!({"pages":[page,page]}),
+    json!({"pages":[page,{"path":"PAGES/home","entry":"page.tsx"}]}),
+    json!({"pages":[{"path":"../other","entry":"page.tsx"}]}),
+    json!({"pages":[{"path":"app","entry":"page.tsx"}]}),
+    json!({"pages":[{"path":"home","entry":"missing.tsx"}]}),
+    json!({"pages":[page],"subPackages":[{"root":"pages","pages":[page]}]}),
+    json!({"pages":[page],"subPackages":[{"root":"../invalid","pages":[page]}]}),
+    json!({"pages":[page],"subPackages":[package,{"root":"editor/nested","pages":[page]}]}),
+    json!({"pages":[page],"subPackages":[{"root":"pack","pages":[]}]}),
+    json!({"pages":[page],"tabBar":{"list":[{"pagePath":"pages/home","text":"Home"}]}}),
+    json!({"pages":[page],"tabBar":{"list":[{"pagePath":"pages/home","text":"A"},{"pagePath":"pages/home","text":"B"}]}}),
+    json!({"pages":[page],"subPackages":[package],"tabBar":{"list":[{"pagePath":"pages/home","text":"Home"},{"pagePath":"editor/pages/home","text":"Bad"}]}}),
+  ] {
+    let cfg = json!({"schemaVersion":2,"productName":"Test","mpWechat":{"frontend":bad}});
+    fs::write(dir.join("vitul.conf.json"), cfg.to_string()).unwrap();
+    let out = run(dir, &["build", "-t", "mp-wechat"]);
+    let msg = String::from_utf8_lossy(&out.stderr);
+    assert!(
+      !out.status.success() && !msg.contains("installed.") && !dir.join("dist-mp-wechat").exists(),
+      "{bad} {msg}"
+    );
   }
 }

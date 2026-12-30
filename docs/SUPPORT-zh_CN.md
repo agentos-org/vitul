@@ -10,8 +10,8 @@ Vitul 当前处于 1.0 之前的预览阶段。本文说明当前源码实现的
 | Windows 桌面  | WebView2 和 Vitul 宿主 API                       | 本地后端通过 HTTP/JSON-RPC 通信                                       | `.msi`；默认还生成 NSIS `.exe`              | 继承的工作流会检查部分桌面代码；签名和分发由应用开发者负责。                                                                                   |
 | Android       | Android 系统 WebView 和 Vitul 宿主 API           | OpenTool 路由链接进 App 进程，通过原生 IPC 调用；流式响应使用原生通道 | `.apk` 或 `.aab`                            | 现有移动端工作流会检查部分运行时代码；应用自身的 OpenTool 行为仍需在设备或模拟器上验证。                                                      |
 | iOS           | WKWebView 和 Vitul 宿主 API                      | OpenTool 路由链接进 App 进程，通过原生 IPC 调用；流式响应使用原生通道 | `.ipa`                                      | 现有移动端工作流会检查部分运行时代码；应用自身的 OpenTool 行为仍需在设备或模拟器上验证。                                                      |
-| [微信小程序（`mp-wechat`）](mp-wechat-zh_CN.md)，实验性 | Taro React 与微信 JS API | 本地 TypeScript OpenTool | `dist-mp-wechat/` 工程 | 浏览器模拟、产物入口与事件、存储和权限测试。真机验证与发布需微信环境。 |
-| [AgentOS 小程序（`mp-agentos`）](mp-agentos-zh_CN.md)，实验性 | AgentOS Mobile 的系统 WebView 和权限检查 | AgentOS Web Bridge 到 QuickJS-NG | 双端通用 `.agt` | 浏览器布局、打包、宿主开发版配对和本地包测试。正式分发待接入。 |
+| [微信小程序（`mp-wechat`）](mp-wechat-zh_CN.md)，实验性 | Taro React 与微信 JS API | 本地 TypeScript OpenTool | `dist-mp-wechat/` 工程 | 浏览器模拟、多页导航、分包、文件和权限测试。真机验证与发布需微信环境。 |
+| [AgentOS 小程序（`mp-agentos`）](mp-agentos-zh_CN.md)，实验性 | AgentOS Mobile 的系统 WebView 和权限检查 | AgentOS Web Bridge 到 QuickJS-NG | 双端通用 `.agt` | 浏览器布局、打包与配对测试。已在 Android 和 iOS 模拟器验证应用模型注册、回调和授权撤销。正式分发待接入。 |
 | AgentOS ARM64 | AgentOS Shell 内嵌的 Chromium WebView 和宿主 IPC | App 进程通过 Shell 分配的 loopback 端口提供 HTTP/JSON-RPC             | 使用 v1 manifest 的 `.agt`                  | Vitul CI 使用 Vitul CLI 把 OpenTool 示例构建为 ARM64 `.agt`，并检查 manifest 和包内容。窗口、权限和安装行为还需要在 AgentOS Shell 中冒烟验证。 |
 | AgentOS x64   | 相同的 AgentOS 运行时约定                        | 相同的 AgentOS 运行时约定                                             | 使用 v1 manifest 的 `.agt`                  | CLI 夹具测试覆盖 x64 包清单；完整应用包冒烟工作流在 ARM64 上运行。                                                                                         |
 

@@ -44,8 +44,8 @@ Vitul 将应用的业务后端与操作系统宿主分开。业务调用使用 O
 
 `crates/vitul-cli/src/mp_agentos` 校验 `vitul.conf.json` 中的 `mpAgentos`，
 生成的 `app.json` 使用 `"platform": "mp-agentos"`。`packages/mp/src/agentos` 适配器通过
-`agentos-mobile-sdk-ts` 处理 WebView 调用和页面布局，通过 `agentos-mobile-sdk-ts/quickjs`
-注册工具、调用宿主 API。`packages/mp/tooling/agentos` 提供 Vite 预览和工具编译。
+npm 包 `agentos-mobile-sdk-ts` 处理 WebView 调用、页面布局和应用模型管理，
+通过 `agentos-mobile-sdk-ts/quickjs` 注册工具、处理对话回调和流式 HTTP 请求。`packages/mp/tooling/agentos` 提供 Vite 预览和工具编译。
 AgentOS Mobile 负责 QuickJS-NG 调用、权限检查和原生 I/O。
 同一项目可为桌面和 AgentOS Linux 继续保留 Rust 后端。
 

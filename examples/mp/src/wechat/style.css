@@ -92,3 +92,54 @@
   background: #fffef9;
   color: #193831;
 }
+.note-link {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 0;
+}
+.file-intro {
+  padding: 18px;
+  background: #fff;
+  border-radius: 18px;
+  border: 1px solid #d4e4db;
+}
+.file-primary {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 16px 0 10px;
+  background: #146452;
+  border: 0;
+  color: white;
+  border-radius: 14px;
+  font:
+    600 15px/44px system-ui,
+    sans-serif;
+}
+.file-primary::after {
+  border: none;
+}
+.file-primary[disabled] {
+  background: #dde8e2;
+  color: #56776c;
+}
+.file-meta {
+  font-size: 12px;
+  color: #536f65;
+}
+.file-list {
+  margin-top: 24px;
+}
+.file-link {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #d1dcd6;
+  padding: 4px 0;
+  gap: 12px;
+}
+.file-link .note {
+  display: block;
+}
+.file-scroll {
+  max-height: 40vh;
+}

@@ -5,7 +5,7 @@ use std::{
   path::{Path, PathBuf},
 };
 
-pub(super) const JS_CLI_REQUIREMENT: &str = "^5.1.0";
+pub(super) const JS_CLI_REQUIREMENT: &str = "^5.2.0";
 const BACKEND_CARGO: &str = include_str!("../templates/backend.Cargo.toml");
 const BACKEND_LIB: &str = include_str!("../templates/backend-lib.rs");
 const BACKEND_MAIN: &str = include_str!("../templates/backend-main.rs");
@@ -649,7 +649,7 @@ mod tests {
     let package: serde_json::Value =
       serde_json::from_slice(&fs::read(project.path().join("package.json")).unwrap()).unwrap();
     assert!(package["devDependencies"].get("@tauri-apps/cli").is_none());
-    assert_eq!(package["devDependencies"]["@litevar/vitul-cli"], "^5.1.0");
+    assert_eq!(package["devDependencies"]["@litevar/vitul-cli"], "^5.2.0");
     assert_eq!(package["scripts"]["vitul"], "vitul");
     assert_eq!(package["scripts"]["check"], "tsc -b --pretty false");
     assert!(package["scripts"].get("tauri").is_none());

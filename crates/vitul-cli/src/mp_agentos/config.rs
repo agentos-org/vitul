@@ -88,7 +88,11 @@ impl Project {
       ensure!(!zh.trim().is_empty(), "nameZh must not be blank");
       manifest["name_zh"] = json!(zh);
     }
-    check_permissions(&cfg.permissions, cfg.network.as_ref())?;
+    check_permissions(&cfg.permissions, cfg.network.as_ref(), TARGET)?;
+    ensure!(
+      !cfg.permissions.iter().any(|p| p == "modelkit") || cfg.opentool.is_some(),
+      "modelkit requires mpAgentos.opentool.entry with a QuickJS chat handler"
+    );
     if let Some(net) = &cfg.network {
       manifest["network"] = json!(net);
     }

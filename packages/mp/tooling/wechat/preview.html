@@ -85,6 +85,42 @@
         position: relative;
         padding-top: 15px;
       }
+      #title {
+        max-width: calc(100% - 165px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #back {
+        position: absolute;
+        left: 10px;
+        font-size: 26px;
+        line-height: 1;
+        background: transparent;
+        border: 0;
+      }
+      #tabs {
+        height: var(--tab-height, 0px);
+        display: flex;
+        gap: 0;
+        border-top: 1px solid #0001;
+      }
+      #tabs button {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        background: none;
+        border: none;
+        border-radius: 0;
+        padding: 0 4px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #tabs [aria-current] {
+        font-weight: 700;
+        box-shadow: inset 0 2px currentColor;
+      }
       .capsule {
         position: absolute;
         right: 10px;
@@ -107,7 +143,7 @@
       iframe {
         display: block;
         width: 100%;
-        height: calc(100% - 68px);
+        height: calc(100% - 68px - var(--tab-height, 0px));
         border: none;
       }
       footer {
@@ -163,10 +199,12 @@
     <main>
       <div class="device">
         <div class="bar">
-          <b id="title"></b>
+          <button id="back" aria-label="返回" hidden>‹</button
+          ><b id="title"></b>
           <div class="capsule">··· <i></i></div>
         </div>
         <iframe title="WeChat mini program"></iframe>
+        <nav id="tabs" aria-label="TabBar"></nav>
       </div>
       <footer>
         <span class="dot"></span
@@ -190,6 +228,36 @@
         frame.src = '/screen/' + lang
       }
       $('title').textContent = __VITUL_TITLE__
+      const send = (kind, path) =>
+        frame.contentWindow.postMessage({ kind, path }, location.origin)
+      $('back').onclick = () => send('vitul-back')
+      addEventListener('message', (event) => {
+        if (
+          event.origin !== location.origin
+          || event.source !== frame.contentWindow
+          || event.data?.kind !== 'vitul-page'
+        )
+          return
+        const { title, back, tabs, path } = event.data
+        $('title').textContent = title
+        $('back').hidden = !back
+        const nav = $('tabs')
+        nav.replaceChildren()
+        screenBox.style.setProperty('--tab-height', tabs ? '50px' : '0px')
+        if (!tabs) return
+        nav.style.backgroundColor = tabs.backgroundColor || '#fff'
+        for (const item of tabs.list) {
+          const button = document.createElement('button')
+          button.textContent = item.text
+          const active = path === item.pagePath
+          if (active) button.setAttribute('aria-current', 'page')
+          button.style.color = active
+            ? tabs.selectedColor || '#15604b'
+            : tabs.color || '#606b66'
+          button.onclick = () => send('vitul-tab', item.pagePath)
+          nav.append(button)
+        }
+      })
       $('device').onchange = size
       $('rotate').onclick = () => {
         wide = !wide

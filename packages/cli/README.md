@@ -5,6 +5,8 @@
 The Vitul CLI exposes `vitul` as its user-facing command. It runs Vitul app
 lifecycle commands and uses desktop tools derived from Tauri where needed.
 
+[CLI 5.2](../../docs/releases/v5.2.0.md) pairs with `@litevar/vitul-mp@^0.3.0` for AgentOS app models and multi-page WeChat projects.
+
 ## Development ports
 
 New projects use `1520` for the frontend and `1521` for device hot reload

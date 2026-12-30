@@ -1,0 +1,51 @@
+.editor {
+  padding-bottom: 32px;
+}
+.editor-text {
+  display: block;
+  margin: 14px 0 6px;
+  width: 100%;
+  box-sizing: border-box;
+  height: 30vh;
+  min-height: 125px;
+  padding: 14px;
+  border: 1px solid #b8cdc2;
+  border-radius: 14px;
+  background: #fff;
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+  color: #193831;
+}
+.editor-name,
+.editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.editor-format {
+  padding: 10px 14px;
+  display: block;
+  color: #146452;
+  background: #fff;
+  border-radius: 12px;
+}
+.editor-action {
+  flex: 1;
+  margin: 0;
+  padding: 0 8px;
+  line-height: 44px;
+  font-size: 15px;
+  color: #146452;
+  background: #e4efe6;
+  border: 0;
+  border-radius: 14px;
+}
+.editor-action::after {
+  border: none;
+}
+.editor-status {
+  padding-top: 14px;
+  word-break: break-all;
+  color: #146452;
+}

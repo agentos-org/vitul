@@ -127,10 +127,11 @@ async function validateWeb(dir) {
   await Promise.all(tasks)
 }
 
-export async function toolBundle(entry) {
+export async function toolBundle(entry, manifest) {
   const { outputFiles } = await bundle({
     entryPoints: [entry],
     platform: 'neutral',
+    define: { __VITUL_QUICKJS__: 'true' },
     mainFields: ['module', 'main'],
     bundle: true,
     format: 'iife',
@@ -165,7 +166,11 @@ export async function toolBundle(entry) {
   })
   if (outputFiles.length !== 1) throw Error('Expected a single OpenTool IIFE')
   const js = outputFiles[0].text
-  await execute(js)
+  const chat = manifest?.permissions.includes('modelkit') ?? false
+  await execute(js, undefined, undefined, {
+    chat,
+    tool: !chat || !!manifest.opentool.schema
+  })
   return js
 }
 
@@ -180,6 +185,7 @@ export async function run(options) {
   const vite = {
     root,
     configFile: false,
+    define: { __VITUL_QUICKJS__: 'false' },
     envDir: false,
     envPrefix: [],
     publicDir: false,
@@ -249,7 +255,7 @@ export async function run(options) {
   await build(vite)
   await validateWeb(vite.build.outDir)
   if (config.opentool) {
-    const js = await toolBundle(config.opentool.entry)
+    const js = await toolBundle(config.opentool.entry, options.manifest)
     await mkdir(resolve(out, 'opentool'))
     await writeFile(resolve(out, 'opentool/opentool.js'), js)
   }

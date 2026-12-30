@@ -60,8 +60,9 @@ state across both platforms while keeping rendering and storage independent.
 
 `crates/vitul-cli/src/mp_agentos` validates `mpAgentos` in `vitul.conf.json`
 and writes `"platform": "mp-agentos"` to `app.json`. The adapter in
-`packages/mp/src/agentos` uses `agentos-mobile-sdk-ts` for WebView calls and
-layout, and `agentos-mobile-sdk-ts/quickjs` for tool registration and host APIs.
+`packages/mp/src/agentos` uses the npm package `agentos-mobile-sdk-ts` for
+WebView calls, page layout and app model management. Its `/quickjs` entry
+handles tool registration, chat callbacks and streaming HTTP requests.
 `packages/mp/tooling/agentos` provides Vite preview and JS bundling.
 AgentOS Mobile runs QuickJS-NG, checks permissions and
 handles native I/O. The same project can keep its Rust backend for desktop

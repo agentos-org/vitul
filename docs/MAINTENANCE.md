@@ -23,9 +23,9 @@ The project maintainer is [@LiteVar](https://github.com/LiteVar).
   plugin compatibility. Each Vitul release must publish a version map for the
   CLI, API, runtime, and generated templates.
 - The Rust CLI (`vitul-cli`) is currently version `0.2.0`; the JavaScript CLI
-  binding is released independently as `@litevar/vitul-cli` and is at `5.1.0`
+  binding is released independently as `@litevar/vitul-cli` and is at `5.2.0`
   in this source snapshot. The npm command reports the binding version.
-  See [CLI 5.1 changes](releases/v5.1.0.md) and [Migrating from CLI 4](releases/v5.0.0.md).
+  See [CLI 5.2 changes](releases/v5.2.0.md) and [Migrating from CLI 4](releases/v5.0.0.md).
 
 ### Version map for this source snapshot
 
@@ -34,12 +34,12 @@ The project maintainer is [@LiteVar](https://github.com/LiteVar).
 | Vitul Rust CLI (`vitul-cli`)                                                | `0.2.0`        | Vitul's current preview CLI version.                                       |
 | Core desktop runtime source (`tauri`, `tauri-runtime`, `tauri-runtime-wry`) | `2.12.0`       | Tauri-derived source baseline; not a compatibility commitment.             |
 | JavaScript host API (`@tauri-apps/api`)                                     | `2.12.0`       | Inherited package identity; not a promise that Tauri apps or plugins work. |
-| JavaScript CLI binding (`@litevar/vitul-cli`)                               | `5.1.0`        | Native CLI package and its 11 platform bindings.                            |
+| JavaScript CLI binding (`@litevar/vitul-cli`)                               | `5.2.0`        | Native CLI package and its 11 platform bindings.                            |
 | Global npm command (`@litevar/vitul`)                                       | `0.8.0`        | Wrapper package for the `vitul` executable.                                |
 | npm project creator (`create-vitul-app`)                                    | `0.8.0`        | Wrapper package for `npm create vitul-app`.                                |
-| Mini program SDK (`@litevar/vitul-mp`)                                       | `0.2.0`        | Shared APIs, preview and build tools for `mp-agentos` and `mp-wechat`.     |
+| Mini program SDK (`@litevar/vitul-mp`)                                       | `0.3.0`        | Shared APIs, preview and build tools for `mp-agentos` and `mp-wechat`.     |
 | AgentOS TypeScript SDK (`agentos-sdk-ts`)                                   | `^6.1.0`       | Gateway client included in the default app template.                       |
-| AgentOS Mobile TypeScript SDK (`agentos-mobile-sdk-ts`)                     | `^0.1.0`       | WebView and QuickJS client used by the `mp-agentos` adapter.               |
+| AgentOS Mobile TypeScript SDK (`agentos-mobile-sdk-ts`)                     | `^0.2.0`       | WebView and QuickJS client used by the `mp-agentos` adapter.               |
 | OpenTool Rust SDK (`opentool-rust`)                                         | `0.2.0`        | Generated backends use OpenTool 2.0.0 documents and JSON-RPC 2.0.          |
 | Generated app and backend defaults                                          | `0.1.0`        | Starter app versions, independent of the Vitul CLI version.                |
 | AgentOS app manifest                                                        | `1`            | Manifest schema version, independent of the Vitul release version.         |
@@ -65,7 +65,7 @@ Vitul release must update this map when any listed version changes.
 ## Releases
 
 - JavaScript CLI releases use `v<CLI version>` tags, matching
-  `packages/cli/package.json` (the next release is `v5.1.0`). The Rust preview
+  `packages/cli/package.json` (the next release is `v5.2.0`). The Rust preview
   CLI and npm command wrappers retain their independent versions from the map
   above. A CLI release tag does not change the runtime's preview support policy.
 - Every release includes a changelog, supported-platform statement, tested

@@ -54,7 +54,7 @@ pnpm vitul dev --target mp-agentos
 pnpm vitul build --target mp-agentos
 ```
 
-Before the matching npm release, set `VITUL_ROOT` to the absolute path of the
+To test a source checkout, set `VITUL_ROOT` to the absolute path of the
 built checkout. Use `node "$VITUL_ROOT/packages/cli/vitul.js" create ...`
 for the first command. Inside the new directory run this extra step before
 `pnpm install`. Keep the local links out of published projects.
@@ -81,14 +81,14 @@ src/
 
 Add `@litevar/vitul-mp` and the `mpAgentos` block below to the
 existing project. Keep the Rust OpenTool implementation in `backend/` and
-the existing desktop and Linux targets. Reuse `index.html` or `src/main.tsx`
+the existing desktop and AgentOS process app targets. Reuse `index.html` or `src/main.tsx`
 if portable. Otherwise add `src/mp-agentos/` and share components, parameter
 types and method names. Only `mp-agentos` substitutes its bridge for relative
 imports resolving to the conventional `src/opentool.ts`. Keep window APIs,
 Tauri IPC and streaming operations in the other entry points. This target
 uses an isolated Vite setup. Import assets explicitly. Project Vite plugins,
 aliases, environment files and public directory copying are disabled.
-`agentos.targets` continues to select Linux architectures. `vitul android`
+`agentos.targets` selects the architecture for AgentOS process apps (ARM64/x64). `vitul android`
 and `vitul ios` still build standalone apps.
 
 ## Root configuration
@@ -280,6 +280,7 @@ defineTool(async ({ method, params, snapshot }) => {
 | `file.user-selected` | `host.file.pick/readText/writeText` | Foreground picker for txt, md, csv and json up to 512 KiB. Opaque handle, confirmation and revision check on write |
 | `file.user-selected` | `host.file.save(name, text)` | Save a new UTF-8 txt, md, csv or json file up to 512 KiB. Returns `{ name }` or `null` on cancellation. |
 | `network` | `host.http.request(url, {method, body})` | Requires nonempty `network.allowedDomains`. Returns `{status, body}` |
+| `modelkit` | `host.modelkit.registerAppModel({ request })` | Register metadata in the foreground. Handle chat requests with `modelkit.onChatCompletion` in QuickJS. |
 
 Call `const saved = await host.file.save('Note.md', text)` in a foreground tool.
 The user chooses the folder and can change the suggested filename in My Files.
@@ -295,13 +296,91 @@ to a checked public address and verifies TLS with the original hostname.
 Redirects and proxies are disabled. Request and response bodies are each
 limited to 1 MiB and the request times out after 12 seconds.
 
+## Register a chat model
+
+Use `@litevar/vitul-cli` 5.2.0 and `@litevar/vitul-mp` 0.3.0 or later with a Mobile host that supports app models. CLI 5.1 rejects the `modelkit` permission.
+
+Declare `modelkit` and set `opentool.entry` to a QuickJS module in `mpAgentos`.
+No tool schema or Open tools grant is required. This example expects your own backend
+to return a plain text stream. Replace the example domain. Omit the network permission
+and domain configuration for local processing.
+
+```json
+{
+  "permissions": ["modelkit", "network"],
+  "opentool": { "entry": "src/chat.ts" },
+  "network": { "allowedDomains": ["chat.example.org"] }
+}
+```
+
+Call `registerChat()` on page load each time the app opens. Foreground tools can
+also use `host.modelkit`. Send only model metadata. Keep provider API keys on your
+backend and out of packages, logs and bridge requests. Registration and update
+reject `apiKey`, `baseUrl` and `headers`.
+
+Register a `chat` model with a non-empty `modelEndpoints` array. A partial update
+that omits it keeps the existing paths. Mobile removes duplicates in declaration
+order and uses `/v1/chat/completions` if present, otherwise the first path.
+
+| Path in `modelEndpoints` | Request fields | Text delta |
+| --- | --- | --- |
+| `/v1/chat/completions` | `messages`, `max_tokens` | `choices[0].delta.content` |
+| `/v1/responses` | `input`, `instructions`, `max_output_tokens` | `response.output_text.delta` |
+| `/v1/messages` | `messages`, `system`, `max_tokens` | `content_block_delta` |
+
+```ts
+import { modelkit, ModelTask } from '@litevar/vitul-mp'
+
+export async function registerChat() {
+  return modelkit.registerAppModel({
+    request: {
+      name: 'demo-chat',
+      alias: 'Demo Chat',
+      task: ModelTask.chat,
+      modelEndpoints: ['/v1/responses'],
+      capabilities: { stream: true },
+      contextWindowSize: 32768,
+      maxOutputTokens: 4096
+    }
+  })
+}
+```
+
+Install a handler at module scope in `src/chat.ts`. Each request runs in a fresh
+QuickJS instance. Route by `request.model` and use your own backend protocol.
+The third argument is the selected path. Mobile encodes the request in the
+corresponding format, so your app can forward the body unchanged.
+
+```ts
+import { host, modelkit } from '@litevar/vitul-mp'
+
+modelkit.onChatCompletion(async (request, stream, endpoint) => {
+  const response = await host.http.stream('https://chat.example.org' + endpoint, {
+    method: 'POST',
+    body: JSON.stringify(request)
+  })
+  if (response.status !== 200) throw Error('chat_failed')
+  for await (const text of response.body) await stream.write(text)
+  await stream.end()
+})
+```
+
+- Write plain text deltas or JSON events for the selected endpoint. The example assumes a plain text backend. For SSE, parse events across network chunk boundaries and pass their JSON objects to `stream.write`. A handler can also return a string or a complete response object in the selected format.
+- Models support text chat, optional image input and reasoning. Tool calling is disabled. Chat requests are limited to 1 MiB and 180 seconds. The HTTPS allowlist applies. In a handler, `host.http.stream` allows up to 8 MiB per response and a 60-second read timeout.
+- On first registration Mobile explains that the app receives conversation history. **Always allow** applies to that account, publisher and installed app. Changing the domain list requires fresh approval. **Allow once** and unsigned previews last until the app closes. Live QR previews end with their page.
+- Registration returns `{ success, id, updated }`. The same name keeps its ID within a session. Each app may register up to 32 chat models. Manage them with `listAppModels()`, `updateAppModel({ modelId: id, request: { alias: 'New name' } })`, `toggleAppModel({ modelId: id })` and `unregisterAppModel({ modelId: id })`.
+- Minimize the app and select its model in **App models** in Harness. Closing stops requests and removes the models. Uninstalling clears the grant. Manage access from **Settings → Third-party models → App models** or the app menu. After denial or revocation, registration returns `permission_denied` until the user re-enables access. Browser preview simulates registration. WeChat has no ModelKit.
+
 ## Bridge 1.0 and Harness
 
 The [page adapter](../packages/mp/src/agentos/index.ts) in `@litevar/vitul-mp`
-calls `sdk.opentool.call()` from `agentos-mobile-sdk-ts`. The WebView bridge
-accepts only non-streaming `POST /opentool/call` requests from Vitul mini programs.
+uses `sdk.opentool.call()` and `sdk.modelkit` from the npm dependency
+`agentos-mobile-sdk-ts@^0.2.0`. The WebView bridge
+uses non-streaming `POST /opentool/call` for tools and `/modelkit/app-models`
+and its per-model routes for ModelKit.
 The [QuickJS adapter](../packages/mp/src/agentos/runtime.ts) uses the separate
-`agentos-mobile-sdk-ts/quickjs` entry for storage, files and network access.
+`agentos-mobile-sdk-ts/quickjs` entry for chat callbacks, streaming HTTP,
+storage and file access.
 Mobile checks the app's permissions on each call.
 
 Import `callOpenTool` from `@litevar/vitul-mp` and call
@@ -352,6 +431,6 @@ capsule, app switching, bundled QuickJS and the original
 proposed v1 manifest, generic channel, capsule geometry, async APIs, permission
 checks, chat grants and QR preview together. Older hosts need the update.
 Cory and Toney keep their bundled implementations. Public distribution still
-needs coordinated npm releases, publisher verification, signed packages,
+needs publisher verification, signed packages,
 a production isolation model, installation, updates and data migration.
 Agent Store and bundled app migration are separate work.

@@ -15,14 +15,24 @@ type Operation = (
 export type Wechat = {
   env: { USER_DATA_PATH: string }
   getAppBaseInfo?: () => { language: string }
-  getSystemInfoSync?: () => { language: string }
+  getSystemInfoSync?: () => { language: string; platform?: string }
   getStorage: Operation
   setStorage: Operation
   removeStorage: Operation
   request: Operation
   chooseMessageFile: Operation
+  navigateTo: Operation
+  navigateBack: Operation
+  redirectTo: Operation
+  switchTab: Operation
+  reLaunch: Operation
+  shareFileMessage?: Operation
+  saveFileToDisk?: Operation
+  getDeviceInfo?: () => { platform: string }
+  canIUse?: (name: string) => boolean
   getFileSystemManager: () => {
     mkdir: Operation
+    rmdir?: Operation
     readFile: Operation
     writeFile: Operation
     unlink: Operation

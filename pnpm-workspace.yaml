@@ -73,4 +73,4 @@ minimumReleaseAgeExclude:
   - '@crabnebula/test-runner-backend-linux-x64-gnu@0.3.0'
   - '@crabnebula/test-runner-backend-win32-x64-msvc@0.3.0'
   - '@crabnebula/test-runner-backend@0.3.0'
-  - agentos-mobile-sdk-ts@0.1.0
+  - agentos-mobile-sdk-ts@0.2.0

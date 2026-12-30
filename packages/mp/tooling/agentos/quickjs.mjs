@@ -1,8 +1,14 @@
 import { getQuickJS } from 'quickjs-emscripten'
+import { mockModelKit } from './modelkit.mjs'
 
 // Fresh context per request, like the native runner. The browser preview keeps
 // only explicitly persisted mock data between requests.
-export async function execute(source, request, host) {
+export async function execute(
+  source,
+  request,
+  host,
+  { chat = false, tool = !chat } = {}
+) {
   const vm = (await getQuickJS()).newContext()
   const deadline = Date.now() + 2000
   vm.runtime.setMemoryLimit(48 * 1024 * 1024)
@@ -16,9 +22,24 @@ export async function execute(source, request, host) {
       const fn = vm.newFunction('__vitulHost', (name, args) => {
         let reply
         try {
-          if (++count > 64) throw new Error('too_many_requests')
+          const method = vm.getString(name)
+          if (
+            chat
+            && (method === 'modelkit.request' || method.startsWith('file.'))
+          )
+            throw new Error('foreground_required')
+          if (
+            !chat
+            && ['modelkit.chunk', 'http.stream', 'http.read'].includes(method)
+          )
+            throw new Error('unsupported')
+          if (
+            !(chat && ['modelkit.chunk', 'http.read'].includes(method))
+            && ++count > 64
+          )
+            throw new Error('too_many_requests')
           reply = {
-            value: host(vm.getString(name), JSON.parse(vm.getString(args)))
+            value: host(method, JSON.parse(vm.getString(args)))
           }
         } catch (error) {
           reply = { error: error.message }
@@ -32,19 +53,24 @@ export async function execute(source, request, host) {
       ).dispose()
     }
     evaluate(source).dispose()
-    evaluate(
-      "if(typeof globalThis.callTool!=='function') throw Error('Missing globalThis.callTool')"
-    ).dispose()
+    if (chat)
+      evaluate(
+        "if(typeof globalThis.callChatCompletion!=='function') throw Error('Missing modelkit.onChatCompletion in QuickJS entry')"
+      ).dispose()
+    if (tool)
+      evaluate(
+        "if(typeof globalThis.callTool!=='function') throw Error('Missing globalThis.callTool')"
+      ).dispose()
     if (!request) return
     promise = evaluate(
-      `globalThis.callTool(JSON.parse(${JSON.stringify(JSON.stringify(request))}))`
+      `globalThis.${chat ? 'callChatCompletion' : 'callTool'}(JSON.parse(${JSON.stringify(JSON.stringify(request))}))`
     )
     while (vm.runtime.hasPendingJob()) {
       if (Date.now() > deadline) throw new Error('tool_timeout')
       vm.unwrapResult(vm.runtime.executePendingJobs(64))
     }
     const state = vm.getPromiseState(promise)
-    if (state.notAPromise) throw new Error('callTool must return a Promise')
+    if (state.notAPromise) throw new Error('Handler must return a Promise')
     const result = vm.unwrapResult(state)
     try {
       const value = vm.dump(result)
@@ -62,7 +88,10 @@ export async function execute(source, request, host) {
 
 export function mockHost(manifest) {
   const store = new Map()
+  const models = mockModelKit(manifest)
+  let streaming = false
   return (method, args, setRecentStatus) => {
+    if (method === 'modelkit.request') return models(args)
     if (method === 'recent.setStatus') {
       const text = args?.text
       if (
@@ -84,6 +113,11 @@ export function mockHost(manifest) {
     if (!manifest.permissions.includes(permission))
       throw new Error('permission_denied')
     if (api === 'http') {
+      if (method === 'http.read') {
+        if (!streaming) return null
+        streaming = false
+        return '{"mock":true}'
+      }
       const url = new URL(args.url)
       if (
         url.protocol !== 'https:'
@@ -94,10 +128,14 @@ export function mockHost(manifest) {
       )
         throw new Error('domain_denied')
       if (
-        method !== 'http.request'
+        !['http.request', 'http.stream'].includes(method)
         || !['GET', 'POST'].includes(args.method ?? 'GET')
       )
         throw new Error('invalid_method')
+      if (method === 'http.stream') {
+        streaming = true
+        return { status: 200 }
+      }
       return { status: 200, body: '{"mock":true}' }
     }
     if (method === 'file.pick') return { name: 'Sample.txt', handle: 'sample' }

@@ -1,7 +1,6 @@
 import helper from '@tarojs/helper'
 import weapp from '@tarojs/plugin-platform-weapp'
 
-const page = 'pages/index/index'
 const json = (value) => JSON.stringify(value, null, 2) + '\n'
 
 // Keep the Taro runtime, component IDs, WXML and WXS helpers on the same
@@ -20,7 +19,22 @@ function templates() {
       'text',
       'static-text',
       'input',
-      'button'
+      'button',
+      'image',
+      'static-image',
+      'scroll-view',
+      'textarea',
+      'switch',
+      'checkbox',
+      'checkbox-group',
+      'radio',
+      'radio-group',
+      'picker',
+      'slider',
+      'progress',
+      'swiper',
+      'swiper-item',
+      'navigator'
     ]),
     exclude: new Set(),
     thirdPartyComponents: new Map(),
@@ -28,22 +42,22 @@ function templates() {
     includeAll: false
   })
   return {
-    'base.wxml': base,
-    'utils.wxs': template.buildXScript(),
-    'comp.wxml': template.buildBaseComponentTemplate('.wxml'),
-    'comp.json': json({
-      component: true,
-      styleIsolation: 'apply-shared',
-      usingComponents: { comp: './comp' }
-    }),
-    'comp.js': "require('./runtime.js').component()\n",
-    [page + '.wxml']: template.buildPageTemplate('../../base.wxml', {
+    page: template.buildPageTemplate('__VITUL_BASE__', {
       content: {},
-      path: page
+      path: 'pages/index/index'
     }),
-    [page + '.json']: json({ usingComponents: { comp: '../../comp' } }),
-    [page + '.js']: "require('../../runtime.js').page()\n"
+    files: {
+      'base.wxml': base,
+      'utils.wxs': template.buildXScript(),
+      'comp.wxml': template.buildBaseComponentTemplate('.wxml'),
+      'comp.json': json({
+        component: true,
+        styleIsolation: 'apply-shared',
+        usingComponents: { comp: './comp' }
+      }),
+      'comp.js': "require('./runtime.js').component()\n"
+    }
   }
 }
 
-export default { page, files: templates() }
+export default templates()

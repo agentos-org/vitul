@@ -6,6 +6,7 @@ export { defineTool } from 'agentos-mobile-sdk-ts/quickjs'
 function createHost(): Host {
   const sdk = new AgentOSMobileToolSDK()
   return {
+    modelkit: sdk.modelkit,
     storage: sdk.storage,
     fs: sdk.fs,
     file: sdk.file,

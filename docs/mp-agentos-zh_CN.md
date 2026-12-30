@@ -49,7 +49,7 @@ pnpm vitul dev --target mp-agentos
 pnpm vitul build --target mp-agentos
 ```
 
-在 npm 配套版本发布前，把 `VITUL_ROOT` 设为以上已构建的 Vitul 仓库绝对路径，
+如需测试源码版本，把 `VITUL_ROOT` 设为以上已构建的 Vitul 仓库绝对路径，
 可用 `node "$VITUL_ROOT/packages/cli/vitul.js" create ...` 替代全局命令。
 在新项目的 `pnpm install` 之前执行下面这一步。本机链接只用于开发。
 
@@ -72,13 +72,13 @@ src/
 ```
 
 已有项目可按需添加 `@litevar/vitul-mp`、入口和根配置的 `mpAgentos` 段。
-保留 `backend/` 中的 Rust OpenTool 以及原有桌面和 Linux 构建命令。
+保留 `backend/` 中的 Rust OpenTool 以及原有的桌面和 AgentOS 进程应用构建命令。
 可复用 `src/main.tsx` 或 `index.html`，也可以在 `src/mp-agentos/` 新建入口，
 共享组件、参数类型和方法名。仅 `mp-agentos` 构建会将解析到 `src/opentool.ts` 的相对导入
 替换为小程序 Bridge。将调用窗口、Tauri IPC 或流式接口的逻辑留在其他平台入口。
 该目标使用独立 Vite 配置，不读取项目 Vite 配置、环境文件或复制 `public/`，
 资源通过相对路径导入。按需移植插件、别名与样式。
-`agentos.targets` 仍只用于 Linux。`vitul android`、`vitul ios` 仍构建独立应用。
+`agentos.targets` 用于选择 AgentOS 进程应用的架构（ARM64/x64）。`vitul android`、`vitul ios` 仍构建独立应用。
 
 ## 根配置
 
@@ -240,6 +240,7 @@ defineTool(async ({ method, params, snapshot }) => {
 | `file.user-selected` | `host.file.pick/readText/writeText` | 前台选择 txt、md、csv、json，使用临时句柄，写入前再次确认并校验版本，最多 512 KiB |
 | `file.user-selected` | `host.file.save(name, text)` | 新建 UTF-8 文本文件，支持 txt、md、csv、json，最多 512 KiB。成功返回 `{ name }`，取消返回 `null`。 |
 | `network` | `host.http.request(url, {method, body})` | 同时声明非空 `network.allowedDomains`，返回 `{status, body}` |
+| `modelkit` | `host.modelkit.registerAppModel({ request })` | 在前台注册模型元数据，在 QuickJS 入口通过 `modelkit.onChatCompletion` 处理请求 |
 
 在前台工具中调用 `const saved = await host.file.save('笔记.md', text)`。
 用户在「我的文件」选择目录，可修改建议文件名。成功后只返回最终文件名，不授予路径或读取句柄。
@@ -252,13 +253,82 @@ defineTool(async ({ method, params, snapshot }) => {
 宿主检查解析地址，连接已校验的公网 IP 并以原域名校验 TLS。
 不接受重定向与系统代理，收发各限 1 MiB，超时 12 秒。
 
+## 注册对话模型
+
+请使用 `@litevar/vitul-cli` 5.2.0、`@litevar/vitul-mp` 0.3.0 或更高版本，以及支持应用模型的 Mobile 宿主。CLI 5.1 会拒绝 `modelkit` 权限。
+
+在 `mpAgentos` 声明 `modelkit`，用 `opentool.entry` 指定 QuickJS 入口。无需工具清单或「开放工具」授权。
+下例的小程序后端返回纯文本流。将域名替换为自己的后端域名。本地处理可省略 `network` 权限及配置。
+
+```json
+{
+  "permissions": ["modelkit", "network"],
+  "opentool": { "entry": "src/chat.ts" },
+  "network": { "allowedDomains": ["chat.example.org"] }
+}
+```
+
+在页面加载后调用 `registerChat()`，每次打开应用都重新注册。前台工具也能通过 `host.modelkit` 注册。
+仅提交对话模型元数据。将模型 API Key 留在自己的后端，切勿打包进小程序、写入日志或通过桥接发送。
+注册和更新接口会拒绝 `apiKey`、`baseUrl`、`headers` 等连接参数。
+
+`task` 为 `chat`。注册时必须传入非空的 `modelEndpoints` 路径数组，局部更新时省略此字段会保留原值。
+支持以下三种路径。多个路径会按声明顺序去重，优先使用 `/v1/chat/completions`，其余情况使用第一项。
+
+| `modelEndpoints` 中的路径 | 请求体主要字段 | 流式文本 |
+| --- | --- | --- |
+| `/v1/chat/completions` | `messages`、`max_tokens` | `choices[0].delta.content` |
+| `/v1/responses` | `input`、`instructions`、`max_output_tokens` | `response.output_text.delta` |
+| `/v1/messages` | `messages`、`system`、`max_tokens` | `content_block_delta` |
+
+```ts
+import { modelkit, ModelTask } from '@litevar/vitul-mp'
+
+export async function registerChat() {
+  return modelkit.registerAppModel({
+    request: {
+      name: 'demo-chat',
+      alias: 'Demo Chat',
+      task: ModelTask.chat,
+      modelEndpoints: ['/v1/responses'],
+      capabilities: { stream: true },
+      contextWindowSize: 32768,
+      maxOutputTokens: 4096
+    }
+  })
+}
+```
+
+在 `src/chat.ts` 顶层定义回调。每次推理使用新的 QuickJS 实例。根据 `request.model` 区分模型，
+第三个参数 `endpoint` 是实际采用的路径。Mobile 按该协议生成请求体，应用可直接转发给自己的后端。
+
+```ts
+import { host, modelkit } from '@litevar/vitul-mp'
+
+modelkit.onChatCompletion(async (request, stream, endpoint) => {
+  const response = await host.http.stream('https://chat.example.org' + endpoint, {
+    method: 'POST',
+    body: JSON.stringify(request)
+  })
+  if (response.status !== 200) throw Error('chat_failed')
+  for await (const text of response.body) await stream.write(text)
+  await stream.end()
+})
+```
+
+- `stream.write` 接收增量文本或所选协议的 JSON 事件。示例后端返回纯文本。使用 SSE 时，请在应用中拼接分块、解析事件并传入对应 JSON 对象。非流式回调可返回文本或该协议的完整响应对象。
+- 模型只支持文本对话、可选的图片输入和思考，不支持工具调用。请求 JSON 上限为 1 MiB。对话回调总时限为 180 秒，`host.http.stream` 的响应上限为 8 MiB，两次读取间的等待上限为 60 秒。联网仍须遵守 HTTPS 域名白名单。
+- 首次注册时，Mobile 弹窗说明聊天上下文将交由该应用处理。选择「始终允许」后，同一账号、签名方和已安装应用共用一次授权。域名列表变化时需重新确认。选择「仅本次允许」或使用未签名预览时，授权随应用关闭失效。扫码预览仅在页面打开期间有效。
+- 注册返回 `{ success, id, updated }`，同一会话内重注册同名模型保留 ID。每个应用最多注册 32 个模型。使用 `listAppModels()`、`updateAppModel({ modelId: id, request: { alias: '新名称' } })`、`toggleAppModel({ modelId: id })` 和 `unregisterAppModel({ modelId: id })` 管理自身模型。
+- 收起应用后，在 Harness 的「应用模型」中手动选择。关闭应用会停止请求并移除模型，卸载会清除授权。「设置 → 第三方模型 → 应用模型」和小程序菜单均可撤销。拒绝或撤销后，再次注册返回 `permission_denied`，用户可手动重新开启。浏览器预览模拟注册，微信端不支持此功能。
+
 ## Bridge 1.0 与对话授权
 
 `@litevar/vitul-mp` 的[页面适配器](../packages/mp/src/agentos/index.ts)通过
-`agentos-mobile-sdk-ts` 的 `sdk.opentool.call()` 调用 WebView 桥接接口。
-对 Vitul 小程序，`bridge.request` 仅接受非流式 `POST /opentool/call`。
+npm 依赖 `agentos-mobile-sdk-ts@^0.2.0` 的 `sdk.opentool.call()` 和 `sdk.modelkit` 调用 WebView 桥接接口。
+OpenTool 使用非流式 `POST /opentool/call`。ModelKit 使用 `/modelkit/app-models` 及其单模型管理路由。
 [QuickJS 适配器](../packages/mp/src/agentos/runtime.ts)通过独立入口
-`agentos-mobile-sdk-ts/quickjs` 访问存储、文件和网络。Mobile 在每次调用时检查小程序的权限。
+`agentos-mobile-sdk-ts/quickjs` 处理对话回调、流式 HTTP 请求、存储和文件操作。Mobile 在每次调用时检查小程序的权限。
 
 页面使用 `import { callOpenTool } from '@litevar/vitul-mp'`，例如
 `await callOpenTool('save_note', { text: 'hello' })`。
@@ -300,6 +370,5 @@ defineTool(async ({ method, params, snapshot }) => {
 原有 Flutter 已提供全屏 WebView、安全区、胶囊、应用切换、内置应用 QuickJS 和
 `agentos.web.bridge` 请求信封。本次在两仓同步实现了提议的 Manifest v1、通用通道、
 动态胶囊、异步宿主 API、权限检查、对话授权和扫码调试。旧宿主需要同步升级。
-现有 Cory 和 Toney 继续使用各自的内置实现。公开分发前还需要发布配套 npm 包，
-确定签名和开发者身份、安装与升级策略、数据迁移和生产隔离。Agent Store、正式安装器
+现有 Cory 和 Toney 继续使用各自的内置实现。公开分发前仍需确定签名和开发者身份、安装与升级策略、数据迁移和生产隔离。Agent Store、正式安装器
 和预装应用迁移不在本次范围内。

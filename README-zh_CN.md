@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-[GitHub 仓库](https://github.com/agentos-org/vitul) · [平台支持范围](docs/SUPPORT-zh_CN.md) · [维护与发布规则](docs/MAINTENANCE-zh_CN.md) · [CLI 5.1 更新](docs/releases/v5.1.0-zh_CN.md) · [从 CLI 4 升级](docs/releases/v5.0.0-zh_CN.md)
+[GitHub 仓库](https://github.com/agentos-org/vitul) · [平台支持范围](docs/SUPPORT-zh_CN.md) · [维护与发布规则](docs/MAINTENANCE-zh_CN.md) · [CLI 5.2 更新](docs/releases/v5.2.0-zh_CN.md) · [从 CLI 4 升级](docs/releases/v5.0.0-zh_CN.md)
 
 Vitul 是一套以 OpenTool 为核心的应用开发工具链。macOS、Windows、Android 和 iOS 应用使用系统 WebView；AgentOS 应用使用基于 Chromium 的嵌入式 WebView。
 

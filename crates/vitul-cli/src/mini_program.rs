@@ -191,14 +191,18 @@ pub(crate) fn valid_labels(value: &str) -> bool {
     })
 }
 
-pub fn check_permissions(permissions: &[String], network: Option<&Network>) -> Result<()> {
+pub fn check_permissions(
+  permissions: &[String],
+  network: Option<&Network>,
+  target: &str,
+) -> Result<()> {
   let mut seen = HashSet::new();
   for p in permissions {
     ensure!(
-      matches!(
+      (matches!(
         p.as_str(),
         "storage" | "fs.app" | "file.user-selected" | "network"
-      ) && seen.insert(p),
+      ) || (p == "modelkit" && target == mp_agentos::TARGET)) && seen.insert(p),
       "unknown or duplicate mini program permission: {p}"
     );
   }
@@ -278,7 +282,12 @@ pub fn create(root: &Path, name: &str, product: &str, id: &str, target: &str) ->
   } else {
     fs::create_dir_all(root.join("src/wechat"))?;
     copy!("src/wechat/index.tsx");
+    copy!("src/wechat/assets.d.ts");
     copy!("src/wechat/style.css");
+    copy!("src/wechat/files.tsx");
+    copy!("src/wechat/copies.ts");
+    copy!("src/wechat/editor.tsx");
+    copy!("src/wechat/editor.css");
     package["dependencies"]["react"] = json!("18.3.1");
     package["dependencies"]
       .as_object_mut()
@@ -292,7 +301,7 @@ pub fn create(root: &Path, name: &str, product: &str, id: &str, target: &str) ->
     mp_agentos::CONFIG_KEY
   };
   config.as_object_mut().unwrap().remove(other_key);
-  package["dependencies"][SDK] = json!("^0.2.0");
+  package["dependencies"][SDK] = json!("^0.3.0");
   package["scripts"]
     .as_object_mut()
     .unwrap()
@@ -307,10 +316,15 @@ pub fn create(root: &Path, name: &str, product: &str, id: &str, target: &str) ->
     root.join(".gitignore"),
     format!("node_modules/\ndist-{target}/\n"),
   )?;
+  let walkthrough = if target == mp_wechat::TARGET {
+    "\nTap a note or import text on the Files (文件) tab to open the editor subpackage. Save a copy, then return to Files. Browser preview keeps files in memory and simulates sharing with a download. Import `dist-mp-wechat/` in WeChat DevTools for device testing.\n\n点击笔记或在「文件」页导入文本，进入编辑器分包。保存副本后返回「文件」查看。浏览器使用内存存储，模拟转发时仅下载副本。请在微信开发者工具导入 `dist-mp-wechat/` 验证真机行为。\n"
+  } else {
+    ""
+  };
   fs::write(
     root.join("README.md"),
     format!(
-      "# {product}\n\nVitul mini program for `{target}` using `{SDK}`.\n\nUse Node.js 22.12+ and pnpm. Run `pnpm install`, `pnpm check`, then `pnpm dev` for preview or `pnpm build` for `dist-{target}/`.\n\n[Development guide](https://github.com/agentos-org/vitul/blob/main/docs/{target}.md) · [中文文档](https://github.com/agentos-org/vitul/blob/main/docs/{target}-zh_CN.md)\n"
+      "# {product}\n\nVitul mini program for `{target}` using `{SDK}`.\n\nUse Node.js 22.12+ and pnpm. Run `pnpm install`, `pnpm check`, then `pnpm dev` for preview or `pnpm build` for `dist-{target}/`.\n\n[Development guide](https://github.com/agentos-org/vitul/blob/main/docs/{target}.md) · [中文文档](https://github.com/agentos-org/vitul/blob/main/docs/{target}-zh_CN.md)\n{walkthrough}"
     ),
   )?;
   println!(

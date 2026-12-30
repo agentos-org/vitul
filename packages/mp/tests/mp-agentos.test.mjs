@@ -172,6 +172,166 @@ test('npm CLI stages only release files, exposes only declared functions and pre
   assert.deepEqual(await readFile(archive), bytes)
 })
 
+test('chat model registration ships in the WebView and the foreground QuickJS tool', async (t) => {
+  const dir = await fixture(t)
+  const config = JSON.parse(await readFile(join(dir, 'vitul.conf.json')))
+  config.mpAgentos.permissions = ['modelkit', 'network']
+  config.mpAgentos.network = { allowedDomains: ['api.example.org'] }
+  delete config.mpAgentos.opentool.schema
+  await writeFile(join(dir, 'vitul.conf.json'), JSON.stringify(config))
+  await writeFile(
+    join(dir, 'src/main.tsx'),
+    `
+    import { modelkit } from '@litevar/vitul-mp'
+    window.registerChat = request => modelkit.registerAppModel({ request })
+  `
+  )
+  await writeFile(
+    join(dir, 'src/opentool.ts'),
+    `
+    import { defineTool, host, modelkit } from '@litevar/vitul-mp'
+    defineTool(async ({params}) => host.modelkit.registerAppModel({ request: params }))
+    modelkit.onChatCompletion(async (request, stream, endpoint) => {
+      const response = await host.http.stream('https://api.example.org' + endpoint,
+        { method: 'POST', body: JSON.stringify(request) })
+      if (response.status !== 200) throw Error('failed')
+      for await (const chunk of response.body) await stream.write(chunk)
+      await stream.write({choices:[{delta:{content:request.model},finish_reason:'stop'}]})
+      await stream.end()
+    })
+  `
+  )
+  const result = build(dir, '-t', 'mp-agentos')
+  assert.equal(result.status, 0, result.stdout + result.stderr)
+  const manifest = JSON.parse(tar(dir, '-xOzf', './app.json'))
+  assert.deepEqual(manifest.permissions, config.mpAgentos.permissions)
+  const file = tar(dir, '-tzf')
+    .trim()
+    .split('\n')
+    .find((p) => p.endsWith('.js') && p.includes('/web/'))
+  const web = tar(dir, '-xOzf', file)
+  assert.match(web, /modelkit\/app-models/)
+  assert.doesNotMatch(web, /__vitulHost/)
+  const js = tar(dir, '-xOzf', './' + manifest.opentool.entry)
+  assert.doesNotMatch(js, /agentos\.web\.bridge/)
+  const host = mockHost(manifest)
+  const params = {
+    name: 'demo',
+    task: 'chat',
+    modelEndpoints: ['/v1/chat/completions', '/v1/responses']
+  }
+  const run = (host, request = params) =>
+    execute(js, { method: 'register', params: request, snapshot: {} }, host)
+  const first = await run(host)
+  assert.equal(first.success, true)
+  assert.equal(first.updated, false)
+  assert.deepEqual(await run(host), { ...first, updated: true })
+  assert.deepEqual(await run(mockHost({ permissions: [] })), {
+    error: 'permission_denied'
+  })
+  assert.deepEqual(await run(host, { ...params, task: 'decision' }), {
+    error: 'unsupported_task'
+  })
+  const chunks = []
+  const chat = {
+    model: 'demo',
+    messages: [{ role: 'user', content: 'hello' }],
+    stream: true
+  }
+  const answer = await execute(
+    js,
+    { ...chat, modelEndpoint: '/v1/chat/completions' },
+    (method, args) => {
+      if (method === 'modelkit.chunk') return chunks.push(args)
+      if (method === 'http.stream') {
+        assert.equal(args.url, 'https://api.example.org/v1/chat/completions')
+        assert.deepEqual(JSON.parse(args.body), chat)
+      }
+      return host(method, args)
+    },
+    { chat: true }
+  )
+  assert.deepEqual(answer, { success: true })
+  assert.deepEqual(
+    chunks.map((c) => c.choices[0].delta.content),
+    ['{"mock":true}', 'demo']
+  )
+  config.mpAgentos.permissions = ['modelkit']
+  delete config.mpAgentos.network
+  await writeFile(join(dir, 'vitul.conf.json'), JSON.stringify(config))
+  await writeFile(
+    join(dir, 'src/opentool.ts'),
+    `
+    import { modelkit } from '@litevar/vitul-mp'
+    modelkit.onChatCompletion(async (request, stream, endpoint) => {
+      if ('modelEndpoint' in request) throw Error('metadata in payload')
+      if (endpoint === '/v1/responses') {
+        await stream.write(request.input[0].content)
+        await stream.write({type:'response.completed',response:{status:'completed'}})
+      } else if (endpoint === '/v1/messages') {
+        await stream.write(request.messages[0].content)
+        await stream.write({type:'message_stop'})
+      } else return request.model
+    })
+  `
+  )
+  const only = build(dir, '-t', 'mp-agentos')
+  assert.equal(only.status, 0, only.stdout + only.stderr)
+  const chatOnly = tar(dir, '-xOzf', './' + manifest.opentool.entry)
+  assert.deepEqual(
+    await execute(
+      chatOnly,
+      { ...chat, modelEndpoint: '/v1/chat/completions' },
+      (method, args) => {
+        assert.equal(method, 'modelkit.chunk')
+        assert.equal(args.choices[0].delta.content, chat.model)
+      },
+      { chat: true }
+    ),
+    { success: true }
+  )
+  for (const modelEndpoint of ['/v1/responses', '/v1/messages']) {
+    const frames = []
+    const responses = modelEndpoint === '/v1/responses'
+    const body = {
+      model: 'demo',
+      stream: true,
+      modelEndpoint,
+      [responses ? 'input' : 'messages']: chat.messages
+    }
+    await execute(
+      chatOnly,
+      body,
+      (method, args) => {
+        assert.equal(method, 'modelkit.chunk')
+        frames.push(args)
+      },
+      { chat: true }
+    )
+    assert.deepEqual(
+      frames,
+      responses
+        ? [
+            { type: 'response.output_text.delta', delta: 'hello' },
+            { type: 'response.completed', response: { status: 'completed' } }
+          ]
+        : [
+            {
+              type: 'content_block_delta',
+              delta: { type: 'text_delta', text: 'hello' }
+            },
+            { type: 'message_stop' }
+          ]
+    )
+  }
+  await assert.rejects(execute(chatOnly, { method: 'callChatCompletion' }))
+  await writeFile(
+    join(dir, 'src/opentool.ts'),
+    'globalThis.callTool=async()=>({})'
+  )
+  assert.notEqual(build(dir, '-t', 'mp-agentos').status, 0)
+})
+
 test('pure HTML without a Rust manifest or tool module', async (t) => {
   const dir = await fixture(t)
   const config = JSON.parse(await readFile(join(dir, 'vitul.conf.json')))
@@ -318,11 +478,17 @@ test('AgentOS bridge validates both response IDs and never falls back to HTTP', 
     bundle: true,
     write: false
   })
-  const { callOpenTool, streamCallOpenTool, setRecentStatus, OpenToolError } =
-    await import(
-      'data:text/javascript;base64,'
-        + Buffer.from(outputFiles[0].contents).toString('base64')
-    )
+  const {
+    callOpenTool,
+    streamCallOpenTool,
+    setRecentStatus,
+    OpenToolError,
+    ModelTask,
+    modelkit
+  } = await import(
+    'data:text/javascript;base64,'
+      + Buffer.from(outputFiles[0].contents).toString('base64')
+  )
   const original = globalThis.fetch
   t.after(() => {
     delete globalThis.window
@@ -330,6 +496,15 @@ test('AgentOS bridge validates both response IDs and never falls back to HTTP', 
   })
   globalThis.fetch = () => assert.fail('Attempted HTTP fallback')
   globalThis.window = {}
+  assert.equal(ModelTask.chat, 'chat')
+  assert.throws(() => modelkit.onChatCompletion(async () => 'ok'), {
+    code: 'unsupported'
+  })
+  await assert.rejects(
+    modelkit.listAppModels(),
+    (error) =>
+      error instanceof OpenToolError && error.code === 'bridge_unavailable'
+  )
   assert.equal(setRecentStatus('draft'), false)
   await assert.rejects(
     callOpenTool('ping'),
@@ -373,6 +548,114 @@ test('AgentOS bridge validates both response IDs and never falls back to HTTP', 
   })
   await assert.rejects(callOpenTool('ping'), { code: 'permission_denied' })
   assert.throws(streamCallOpenTool, { code: 'unsupported' })
+  window.agentos.bridge.request = async () => ({ id: 'wrong' })
+  await assert.rejects(modelkit.listAppModels(), { code: 'invalid_response' })
+  const models = mockHost({
+    permissions: ['modelkit', 'network'],
+    network: { allowedDomains: ['api.example.org'] },
+    bundleId: 'com.example.chat',
+    name: 'Chat'
+  })
+  let sent = 0
+  window.agentos.bridge.request = async (message) => {
+    sent++
+    assert.equal(message.protocol, 'agentos.web.bridge')
+    assert.equal(message.protocolVersion, '1.0')
+    return {
+      id: message.id,
+      ok: true,
+      status: 200,
+      body: models('modelkit.request', message)
+    }
+  }
+  for (const field of [
+    'apiKey',
+    'baseUrl',
+    'headers',
+    'endpointProtocol',
+    'protocol',
+    'appName',
+    'appBundleId'
+  ]) {
+    await assert.rejects(
+      modelkit.registerAppModel({
+        request: {
+          name: 'demo',
+          modelEndpoints: ['/v1/chat/completions'],
+          [field]: 'private'
+        }
+      }),
+      { code: 'invalid_arguments' }
+    )
+    await assert.rejects(
+      modelkit.updateAppModel({
+        modelId: 'demo',
+        request: { [field]: 'private' }
+      }),
+      { code: 'invalid_arguments' }
+    )
+  }
+  for (const modelEndpoints of [
+    undefined,
+    [],
+    '/v1/responses',
+    ['/v1/response'],
+    ['/v1/responses', '/v1/realtime'],
+    ['https://api.example.org/v1/messages']
+  ]) {
+    await assert.rejects(
+      modelkit.registerAppModel({ request: { name: 'demo', modelEndpoints } })
+    )
+  }
+  await assert.rejects(
+    modelkit.registerAppModel({ request: { name: 'demo' } }),
+    { code: 'invalid_arguments' }
+  )
+  assert.equal(sent, 0)
+  const { id: modelId } = await modelkit.registerAppModel({
+    request: {
+      name: 'demo',
+      modelEndpoints: [
+        ' /v1/responses ',
+        '/v1/chat/completions',
+        '/v1/responses'
+      ]
+    }
+  })
+  assert.deepEqual((await modelkit.listAppModels())[0].modelEndpoints, [
+    '/v1/responses',
+    '/v1/chat/completions'
+  ])
+  await modelkit.updateAppModel({
+    modelId,
+    request: { modelEndpoints: ['/v1/messages'] }
+  })
+  await assert.rejects(
+    modelkit.updateAppModel({ modelId, request: { modelEndpoints: [] } })
+  )
+  await modelkit.updateAppModel({ modelId, request: { alias: 'My model' } })
+  await modelkit.toggleAppModel({ modelId })
+  const [m] = await modelkit.listAppModels()
+  assert.equal(m.id, modelId)
+  assert.equal(m.alias, 'My model')
+  assert.deepEqual(m.modelEndpoints, ['/v1/messages'])
+  assert.equal(m.isDisabled, true)
+  assert.ok(!('hasApiKey' in m))
+  assert.ok(!('baseUrl' in m))
+  assert.ok(!('apiKey' in m))
+  await modelkit.unregisterAppModel({ modelId })
+  assert.deepEqual(await modelkit.listAppModels(), [])
+  window.agentos.bridge.request = async ({ id }) => ({
+    id,
+    ok: false,
+    status: 403,
+    error: { code: 'permission_denied' }
+  })
+  await assert.rejects(
+    modelkit.listAppModels(),
+    (error) =>
+      error instanceof OpenToolError && error.code === 'permission_denied'
+  )
 })
 
 test('UI rejects external CSS resources and imported files outside the project', async (t) => {

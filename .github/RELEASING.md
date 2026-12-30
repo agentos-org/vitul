@@ -34,8 +34,8 @@ defaults to publishing both packages; use its `package` input to publish just on
 When a CLI release updates the mini program templates' SDK requirement, dispatch
 `.github/workflows/publish-vitul-mp.yml` at the release tag first. It tests the
 SDK, installs its tarball in both templates, builds both projects and publishes
-the tested tarball using the repository's `NPM_TOKEN`. For CLI 5.1, verify that
-`@litevar/vitul-mp@0.2.0` is available on npm before publishing the CLI.
+the tested tarball using the repository's `NPM_TOKEN`. For CLI 5.2, verify that
+`@litevar/vitul-mp@0.3.0` is available on npm before publishing the CLI.
 
 The inherited Covector and Rust CLI publishing workflows still target upstream
 identities. Do not use them to publish Vitul packages. A release is ready only

@@ -10,7 +10,9 @@ export async function preview(vite, options, getHtml) {
   const host = mockHost(manifest)
   let source
   const tool = () =>
-    !config.opentool ? null : (source ??= toolBundle(config.opentool.entry))
+    !config.opentool
+      ? null
+      : (source ??= toolBundle(config.opentool.entry, manifest))
   const queue = { tail: Promise.resolve() }
   const port = Number(options.port ?? 1522)
   if (!Number.isInteger(port) || port < 1 || port > 65535)
@@ -73,6 +75,7 @@ export async function preview(vite, options, getHtml) {
                 data += chunk
                 if (data.length > 1048576) return res.writeHead(413).end()
               }
+              const message = JSON.parse(data)
               const {
                 id,
                 protocol,
@@ -80,7 +83,32 @@ export async function preview(vite, options, getHtml) {
                 method,
                 path: route,
                 body
-              } = JSON.parse(data)
+              } = message
+              if (
+                typeof id === 'string'
+                && protocol === 'agentos.web.bridge'
+                && protocolVersion === '1.0'
+                && typeof route === 'string'
+                && (route === '/modelkit/app-models'
+                  || route.startsWith('/modelkit/app-models/'))
+              ) {
+                try {
+                  const result = host('modelkit.request', message)
+                  return res.end(
+                    JSON.stringify({ id, ok: true, status: 200, body: result })
+                  )
+                } catch (e) {
+                  const code = e.message
+                  return res.end(
+                    JSON.stringify({
+                      id,
+                      ok: false,
+                      status: 400,
+                      error: { code, message: code }
+                    })
+                  )
+                }
+              }
               if (
                 !config.opentool
                 || typeof id !== 'string'

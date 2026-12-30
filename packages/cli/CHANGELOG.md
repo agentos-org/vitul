@@ -1,5 +1,16 @@
 # Changelog
 
+## [5.2.0]
+
+### Features
+
+- Both mini program templates now use `@litevar/vitul-mp@^0.3.0`.
+- AgentOS mini programs can declare `modelkit` with a QuickJS entry to register
+  chat models. Apps handle Chat Completions, Responses and Messages callbacks.
+- WeChat projects support multiple pages, tab bars, subpackages, navigation
+  and file selection. Single-page configurations continue to work.
+  See the [upgrade notes](../../docs/releases/v5.2.0.md).
+
 ## [5.1.0]
 
 ### Features

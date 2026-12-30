@@ -24,9 +24,19 @@ pnpm --filter vitul-notes run build:all
 | [WeChat](../../docs/mp-wechat.md) | `pnpm dev:wechat` on 1523 | `pnpm build:wechat` | `dist-mp-wechat/project.config.json` and `miniprogram/` |
 
 Use the URLs printed by each CLI. Add and remove notes, change languages
-and rotate the phone. WeChat browser simulation uses in-memory APIs.
+and rotate the phone. WeChat preview keeps app data in memory.
 Saving source changes regenerates the project and reloads the page.
 Import `dist-mp-wechat/` in WeChat DevTools for platform verification.
+
+### Try the WeChat editor
+
+1. Add a note, start another draft, then tap the first note. The [editor](src/wechat/editor.tsx)
+   loads from a subpackage and reads the note through the shared tool. Go back and check the draft.
+2. On the **文件** tab, choose up to eight text files (TXT, MD, CSV or JSON, up to 512 KiB each).
+   Open one, edit it and save a private copy. Reopen the original to confirm it stayed unchanged.
+3. Download on a supported desktop client, or choose **Share to chat**. Browser simulation prompts
+   before downloading a copy and never sends a message. Reloading clears preview data.
+   Verify persistence, permissions and actual sharing in WeChat.
 
 `pnpm dev` and `pnpm build` retain their AgentOS behavior. Use Scan in a
 signed-in AgentOS Mobile development build on the same private network.
@@ -53,3 +63,12 @@ the page is closed. The status never includes the note text.
   状态栏只显示数量，不显示笔记内容。
 - [微信指南](../../docs/mp-wechat-zh_CN.md) 介绍无账号开发。浏览器使用内存模拟，
   源码更新后会重新生成工程并刷新页面。微信开发者工具可导入整个 `dist-mp-wechat/`。
+
+
+### 试用微信编辑器
+
+1. 添加笔记，再输入一段草稿。点击已添加的笔记，按需加载[编辑器分包](src/wechat/editor.tsx)，返回后确认草稿保留。
+2. 在[文件页](src/wechat/files.tsx)选择最多八个 TXT、MD、CSV 或 JSON 文本文件，每个最多 512 KiB。
+   编辑并保存副本，分别打开副本和原件，确认原件没有变化。
+3. 浏览器可下载副本，模拟转发时确认后只下载，刷新后清空应用内数据。
+   在微信端验证重启后的副本、系统权限和实际转发，在支持的电脑上验证磁盘保存。

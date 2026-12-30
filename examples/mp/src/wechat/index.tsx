@@ -1,5 +1,11 @@
 import { getLanguage } from '@litevar/vitul-mp'
-import { View, Text, Input, Button } from '@litevar/vitul-mp/wechat/react'
+import {
+  View,
+  Text,
+  Input,
+  Button,
+  Navigator
+} from '@litevar/vitul-mp/wechat/react'
 import { useNotes } from '../useNotes'
 import './style.css'
 
@@ -23,7 +29,12 @@ export default function Notebook() {
         )}
         {notes.map((note, i) => (
           <View className="row" key={i}>
-            <Text className="note">{note}</Text>
+            <Navigator
+              className="note-link"
+              url={'/editor/text/index?note=' + i}
+            >
+              <Text className="note">{note}</Text>
+            </Navigator>
             <Button
               disabled={pending}
               className="remove"

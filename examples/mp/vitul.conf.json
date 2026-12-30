@@ -12,8 +12,34 @@
     "permissions": ["storage"]
   },
   "mpWechat": {
-    "frontend": { "entry": "src/wechat/index.tsx" },
+    "frontend": {
+      "pages": [
+        { "path": "pages/index/index", "entry": "src/wechat/index.tsx" },
+        { "path": "pages/files/index", "entry": "src/wechat/files.tsx" }
+      ],
+      "tabBar": {
+        "color": "#52655e",
+        "selectedColor": "#146452",
+        "backgroundColor": "#fffef9",
+        "list": [
+          { "pagePath": "pages/index/index", "text": "笔记" },
+          { "pagePath": "pages/files/index", "text": "文件" }
+        ]
+      },
+      "subPackages": [
+        {
+          "root": "editor",
+          "pages": [
+            {
+              "path": "text/index",
+              "entry": "src/wechat/editor.tsx",
+              "title": "Vitul Editor"
+            }
+          ]
+        }
+      ]
+    },
     "opentool": { "entry": "src/opentool.ts" },
-    "permissions": ["storage"]
+    "permissions": ["storage", "file.user-selected", "fs.app"]
   }
 }

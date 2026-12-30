@@ -58,6 +58,7 @@ async function until(ready) {
 // a DOM, dynamic code generation or a real WeChat login.
 async function openPage(dir, store) {
   let app, page, component
+  const stack = []
   const context = createContext(
     {
       setTimeout,
@@ -74,7 +75,7 @@ async function openPage(dir, store) {
         component = value
       },
       getApp: () => app,
-      getCurrentPages: () => [page],
+      getCurrentPages: () => stack,
       wx: {
         getAppBaseInfo: () => ({ language: 'zh-CN' }),
         getStorage({ key, success, fail }) {
@@ -90,12 +91,7 @@ async function openPage(dir, store) {
     { codeGeneration: { strings: false, wasm: false } }
   )
   const modules = new Map()
-  for (const name of [
-    'runtime.js',
-    'app.js',
-    'comp.js',
-    'pages/index/index.js'
-  ]) {
+  async function loadModule(name) {
     const source = await text(join(dir, name))
     const module = { exports: {} }
     const load = (id) => {
@@ -110,38 +106,65 @@ async function openPage(dir, store) {
     if (name === 'app.js')
       app.onLaunch({ path: 'pages/index/index', query: {} })
   }
+  for (const name of [
+    'runtime.js',
+    'app.js',
+    'comp.js',
+    'pages/index/index.js'
+  ])
+    await loadModule(name)
   assert(component.methods.eh)
-  const data = {}
-  page.route = 'pages/index/index'
-  page.setData = (patch, done) => {
-    for (const [key, value] of Object.entries(patch)) {
-      const parts = key.split(/[.\[\]]/).filter(Boolean)
-      const property = parts.pop()
-      let target = data
-      for (const part of parts) target = target[part] ??= {}
-      target[property] = structuredClone(value)
+  function mount(page, route, params) {
+    const data = {}
+    page.route = route
+    stack.push(page)
+    page.setData = (patch, done) => {
+      for (const [key, value] of Object.entries(patch)) {
+        const parts = key.split(/[.\[\]]/).filter(Boolean)
+        const property = parts.pop()
+        let target = data
+        for (const part of parts) target = target[part] ??= {}
+        target[property] = structuredClone(value)
+      }
+      done?.()
     }
-    done?.()
+    page.onLoad(params)
+    page.onShow()
+    const find = (cls, node = data.root) =>
+      node?.cl === cls
+        ? node
+        : node?.cn?.map((child) => find(cls, child)).find(Boolean)
+    function event(cls, type, detail = {}) {
+      const { sid } = find(cls)
+      const target = { id: sid, dataset: { sid } }
+      page.eh({
+        type,
+        detail,
+        target,
+        currentTarget: target,
+        timeStamp: Date.now()
+      })
+    }
+    return {
+      find,
+      event,
+      close: () => {
+        page.onHide()
+        page.onUnload()
+        stack.pop()
+        stack.at(-1)?.onShow()
+      }
+    }
   }
-  page.onLoad({})
-  page.onShow()
-  const find = (cls, node = data.root) =>
-    node?.cl === cls
-      ? node
-      : node?.cn?.map((child) => find(cls, child)).find(Boolean)
-  function event(cls, type, detail = {}) {
-    const { sid } = find(cls)
-    const target = { id: sid, dataset: { sid } }
-    page.eh({
-      type,
-      detail,
-      target,
-      currentTarget: target,
-      timeStamp: Date.now()
-    })
+  const home = mount(page, 'pages/index/index', {})
+  await until(() => home.find('draft') && home.find('draft').p8 === false)
+  home.editor = async (params) => {
+    stack.at(-1).onHide()
+    await loadModule('editor/__vitul.js')
+    await loadModule('editor/text/index.js')
+    return mount(page, 'editor/text/index', params)
   }
-  await until(() => find('draft') && find('draft').p8 === false)
-  return { find, event, close: () => page.onUnload() }
+  return home
 }
 
 test('one Notes project builds isolated AgentOS and WeChat artifacts and runs its real Taro page', async (t) => {
@@ -165,11 +188,53 @@ test('one Notes project builds isolated AgentOS and WeChat artifacts and runs it
   assert.equal(meta.setting.urlCheck, true)
   const app = join(output, meta.miniprogramRoot)
   assert.deepEqual((await json(join(app, 'app.json'))).pages, [
-    'pages/index/index'
+    'pages/index/index',
+    'pages/files/index'
   ])
   assert.match(await text(join(app, 'pages/index/index.wxml')), /base\.wxml/)
   assert.match(await text(join(app, 'base.wxml')), /bindinput="eh"/)
   assert.match(await text(join(app, 'app.wxss')), /\.notebook/)
+  const manifest = await json(join(app, 'app.json'))
+  assert.deepEqual(
+    manifest.tabBar.list.map((tab) => tab.pagePath),
+    manifest.pages
+  )
+  assert.deepEqual(manifest.subPackages, [
+    { root: 'editor', pages: ['text/index'] }
+  ])
+  assert.equal(
+    (await json(join(app, 'editor/text/index.json'))).usingComponents.comp,
+    '../../comp'
+  )
+  assert.match(
+    await text(join(app, 'editor/text/index.wxml')),
+    /\.\.\/\.\.\/base\.wxml/
+  )
+  assert.match(
+    await text(join(app, 'editor/text/index.wxss')),
+    /\.\.\/__vitul\.wxss/
+  )
+  assert.match(await text(join(app, 'editor/__vitul.wxss')), /\.editor-text/)
+  assert.doesNotMatch(await text(join(app, 'app.wxss')), /\.editor-text/)
+  assert.match(await text(join(app, 'editor/__vitul.js')), /VITUL \/ EDITOR/)
+  const base = await text(join(app, 'base.wxml'))
+  for (const name of [
+    'image',
+    'textarea',
+    'switch',
+    'scroll-view',
+    'checkbox',
+    'checkbox-group',
+    'radio',
+    'radio-group',
+    'picker',
+    'slider',
+    'progress',
+    'swiper',
+    'swiper-item',
+    'navigator'
+  ])
+    assert.ok(base.includes('<' + name + ' '), name)
   const names = await readdir(output, { recursive: true })
   assert(
     !names.some((n) => /node_modules|\.tsx?$|\.html|\.agt$|\.env|\.map/.test(n))
@@ -177,7 +242,7 @@ test('one Notes project builds isolated AgentOS and WeChat artifacts and runs it
   const script = await text(join(app, 'runtime.js'))
   assert.doesNotMatch(
     script,
-    /should-never-ship|__vitulHost|agentos\.web\.bridge|preview\.html|VitulChannel|@vite\/client|EventSource\('/
+    /VITUL \/ EDITOR|should-never-ship|__vitulHost|agentos\.web\.bridge|preview\.html|VitulChannel|@vite\/client|EventSource\('/
   )
   const store = new Map()
   const first = await openPage(app, store)
@@ -186,6 +251,13 @@ test('one Notes project builds isolated AgentOS and WeChat artifacts and runs it
   first.event('add', 'tap')
   await until(() => first.find('note'))
   assert.deepEqual(store.get('vitul:notes'), ['it works'])
+  assert.equal(first.find('note-link').p10, '/editor/text/index?note=0')
+  const editor = await first.editor({ note: '0' })
+  await until(() => editor.find('editor-text')?.p20 === 'it works')
+  editor.event('editor-text', 'input', { value: 'edited copy' })
+  await until(() => editor.find('editor-text')?.p20 === 'edited copy')
+  editor.close()
+  assert.equal(first.find('note').cn[0].v, 'it works')
   first.close()
   const second = await openPage(app, store)
   assert.equal(second.find('note').cn[0].v, 'it works')
@@ -388,4 +460,304 @@ test('the packed SDK builds both targets without the Taro compiler plugins', asy
   page.event('add', 'tap')
   await until(() => page.find('note'))
   assert.deepEqual(store.get('vitul:notes'), ['packed'])
+  const editor = await page.editor({ note: '0' })
+  await until(() => editor.find('editor-text')?.p20 === 'packed')
+  editor.close()
 })
+async function simulator(t, dir, config) {
+  const { chromium } = await import('@playwright/test')
+  const dev = await preview(dir, { config, productName: 'Vitul Notes' })
+  t.after(() => dev.close())
+  const browser = await chromium.launch({
+    channel: process.env.PW_CHANNEL || undefined
+  })
+  t.after(() => browser.close())
+  const page = await browser.newPage({
+    viewport: { width: 1024, height: 1060 }
+  })
+  page.setDefaultTimeout(5000)
+  const errors = [],
+    requests = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('request', (req) => requests.push(new URL(req.url()).pathname))
+  await page.goto(dev.url)
+  return { page, frame: page.frameLocator('iframe'), errors, requests }
+}
+
+test('preview lazy-loads the editor, preserves tabs and saves edited copies without replacing imported text', async (t) => {
+  const dir = await fixture(t)
+  const { mpWechat } = await json(join(dir, 'vitul.conf.json'))
+  const { page, frame, errors, requests } = await simulator(t, dir, mpWechat)
+  const input = frame.locator('.draft:visible')
+  await input.fill('quick note')
+  await input.press('Enter')
+  await frame.getByText('quick note').waitFor()
+  await input.fill('not submitted')
+  assert.ok(!requests.some((path) => path.startsWith('/packages/')))
+  await frame.getByText('quick note').click()
+  const editor = frame.locator('textarea')
+  await editor.waitFor()
+  await until(async () => (await editor.inputValue()) === 'quick note')
+  assert.equal(await page.locator('#title').textContent(), 'Vitul Editor')
+  assert.equal(await page.locator('#tabs button').count(), 0)
+  assert.ok(requests.includes('/packages/editor/__vitul.js'))
+  assert.ok(requests.includes('/packages/editor/__vitul.css'))
+  await page.locator('#back').click()
+  await editor.waitFor({ state: 'detached' })
+  assert.equal(await input.inputValue(), 'not submitted')
+  await page.getByRole('button', { name: '文件', exact: true }).click()
+  const chooser = page.waitForEvent('filechooser')
+  await frame.getByText('选择文件').click()
+  const dialog = await chooser
+  assert.ok(dialog.isMultiple())
+  await dialog.setFiles(
+    ['hello.md', '记录 + & 1.txt'].map((name, i) => ({
+      name,
+      mimeType: 'text/plain',
+      buffer: Buffer.from('original ' + i)
+    }))
+  )
+  await frame.getByText('hello.md').waitFor()
+  const imported = frame.getByText('记录 + & 1.txt', { exact: true })
+  await imported.click()
+  await editor.waitFor()
+  await until(async () => (await editor.inputValue()) === 'original 1')
+  assert.equal(await input.inputValue(), '记录 + & 1')
+  await input.fill('saved')
+  await editor.fill('新内容')
+  await frame.locator('select').selectOption('1')
+  await frame.getByText('保存副本').click()
+  await frame.getByText('已保存到「文件」').waitFor()
+  const download = page.waitForEvent('download')
+  await frame.getByText('下载文件').click()
+  const file = await download
+  assert.equal(file.suggestedFilename(), 'saved.md')
+  assert.equal(await text(await file.path()), '新内容')
+  const cancel = page.waitForEvent('dialog')
+  await Promise.all([
+    frame.getByText('转发到聊天').click(),
+    cancel.then((d) => d.dismiss())
+  ])
+  await page.locator('#back').click()
+  await frame.getByText('saved.md').click()
+  await until(async () => (await editor.inputValue()) === '新内容')
+  await page.locator('#back').click()
+  await imported.click()
+  await until(async () => (await editor.inputValue()) === 'original 1')
+  await page.locator('#back').click()
+  await page.getByRole('button', { name: '笔记', exact: true }).click()
+  assert.equal(await input.inputValue(), 'not submitted')
+  assert.equal(
+    requests.filter((path) => path === '/packages/editor/__vitul.js').length,
+    1
+  )
+  assert.deepEqual(errors, [])
+})
+
+test('simulator mirrors page lifecycle, params, redirect, multi-back, reLaunch and tab constraints', async (t) => {
+  const dir = await fixture(t)
+  const paths = ['home', 'files', 'next', 'last']
+  await writeFile(
+    join(dir, 'entry.tsx'),
+    `
+    import { usePageReady,usePageLoad,usePageShow,usePageHide,usePageUnload,useRoute,View,Text,Button } from '@litevar/vitul-mp/wechat/react'
+    import {navigateTo,navigateBack,redirectTo,reLaunch,switchTab} from '@litevar/vitul-mp/wechat'
+    import { useState } from 'react'
+    const log=[]
+    export default function Screen(){
+      const {path,params}=useRoute()
+      const [msg,set]=useState('')
+      usePageLoad(()=>{log.push('load'+path)})
+      usePageShow(()=>{log.push('show'+path);set(log.join(','))})
+      usePageReady(()=>{log.push('ready'+path)})
+      usePageHide(()=>{log.push('hide'+path)})
+      usePageUnload(()=>{log.push('unload'+path)})
+      const run = p=>p.catch(e=>set(e.message))
+      return <View><Text className="location">{path+' '+(params.id||'')}</Text>
+        <Text className="log">{msg}</Text>
+        <Button onClick={()=>run(navigateTo({url:'/next?id=abc%20d'}))}>push</Button>
+        <Button onClick={()=>run(redirectTo('/last'))}>redirect</Button>
+        <Button onClick={()=>run(navigateBack({delta:2}))}>back</Button>
+        <Button onClick={()=>run(reLaunch('/home'))}>reset</Button>
+        <Button onClick={()=>run(switchTab('/files'))}>switch</Button>
+        <Button onClick={()=>run(navigateTo('/files'))}>invalid</Button>
+        <Button onClick={()=>run(switchTab('/files?a=b'))}>query</Button>
+        <Button onClick={()=>run(navigateTo('/missing'))}>missing</Button>
+      </View>
+    }
+  `
+  )
+  const { frame, errors } = await simulator(t, dir, {
+    frontend: {
+      pages: paths.map((path) => ({ path, entry: 'entry.tsx' })),
+      tabBar: {
+        list: paths
+          .slice(0, 2)
+          .map((pagePath) => ({ pagePath, text: pagePath }))
+      }
+    }
+  })
+  const click = (label) =>
+    frame.getByRole('button', { name: label, exact: true }).click()
+  const log = () => frame.locator('.log:visible').textContent()
+  const expectLog = async (end) =>
+    until(async () => (await log()).endsWith(end))
+  await click('invalid')
+  await expectLog('invalid_tab_route')
+  await click('missing')
+  await expectLog('page_not_found')
+  await click('query')
+  await expectLog('invalid_tab_route')
+  await click('push')
+  await expectLog('hide/home,load/next,show/next')
+  assert.equal(
+    await frame.locator('.location:visible').textContent(),
+    '/next abc d'
+  )
+  await click('redirect')
+  await expectLog('ready/next,hide/next,unload/next,load/last,show/last')
+  await click('push')
+  await expectLog('hide/last,load/next,show/next')
+  await click('back')
+  await expectLog('show/home')
+  assert.equal(await frame.locator('.location').count(), 1)
+  await click('switch')
+  await expectLog('hide/home,load/files,show/files')
+  await click('reset')
+  await expectLog('load/home,show/home')
+  assert.equal(await frame.locator('.location').count(), 1)
+  assert.deepEqual(errors, [])
+})
+test('legacy entry supports the new controls, local image assets and WeChat event detail in the browser', async (t) => {
+  const dir = await fixture(t)
+  await writeFile(
+    join(dir, 'controls.tsx'),
+    `
+    import {useState} from 'react'
+    import {ScrollView, View, Text, Image,Switch, Checkbox,CheckboxGroup,
+      Radio, RadioGroup, Slider, Progress, Swiper, SwiperItem} from '@litevar/vitul-mp/wechat/react'
+    import icon from './icon.png'
+    import './controls.css'
+    export default function Controls(){
+      const [value,set]=useState(0)
+      const [check,select]=useState([])
+      const [radio,choose]=useState('')
+      const [checked,toggle]=useState(false)
+      const [item,slide]=useState(0)
+      const [edge,reach]=useState(false)
+      return <View>
+        <Image className="asset" src={icon} mode="aspectFit"/>
+        <Switch checked={checked} onChange={e=>toggle(e.detail.value)}/>
+        <CheckboxGroup onChange={e=>select(e.detail.value)}>
+          <Checkbox value="a" checked={check.includes("a")}>A</Checkbox>
+          <Checkbox value="b" checked={check.includes("b")}>B</Checkbox>
+        </CheckboxGroup>
+        <RadioGroup onChange={e=>choose(e.detail.value)}>
+          <Radio value="red" checked={radio==='red'}>Red</Radio>
+          <Radio value="blue" checked={radio==='blue'}>Blue</Radio>
+        </RadioGroup>
+        <Slider value={value} onChange={e=>set(e.detail.value)} step={5}/>
+        <Progress percent={value} showInfo/>
+        <Swiper indicatorDots current={item} onChange={e=>slide(e.detail.current)}>
+          <SwiperItem>first</SwiperItem><SwiperItem>second</SwiperItem>
+        </Swiper>
+        <ScrollView className="short" scrollY onScrollToLower={()=>reach(true)}><View className="tall"/></ScrollView>
+        <Text className="result">{[checked,check.join(''),radio,value,item,edge].join('/')}</Text>
+      </View>
+    }
+  `
+  )
+  await writeFile(
+    join(dir, 'controls.css'),
+    '.short{height:80px}.tall{height:300px}.asset{width:32px;height:32px}'
+  )
+  const { frame, errors } = await simulator(t, dir, {
+    frontend: { entry: 'controls.tsx' }
+  })
+  assert.deepEqual(
+    (await json(join(dir, 'dist-mp-wechat/miniprogram/app.json'))).pages,
+    ['pages/index/index']
+  )
+  await frame.getByRole('switch').check()
+  await frame.getByLabel('A', { exact: true }).check()
+  await frame.getByLabel('B', { exact: true }).check()
+  await frame.getByLabel('Blue').check()
+  await frame.getByRole('slider').press('ArrowRight')
+  await frame.getByRole('button', { name: '2' }).click()
+  await frame.getByText('second').waitFor()
+  await frame.locator('.short').evaluate((el) => {
+    el.scrollTop = el.scrollHeight
+  })
+  await until(
+    async () =>
+      (await frame.locator('.result').textContent()) === 'true/ab/blue/5/1/true'
+  )
+  assert.equal(
+    await frame.getByRole('progressbar').getAttribute('aria-valuenow'),
+    '5'
+  )
+  assert.ok(await frame.locator('.asset').evaluate((el) => el.naturalWidth > 0))
+  assert.deepEqual(errors, [])
+})
+
+test('rebuilding a dynamic page graph removes only untouched generated assets and preserves the last working package on failure', async (t) => {
+  const dir = await fixture(t)
+  const out = join(dir, 'dist-mp-wechat')
+  const file = join(dir, 'vitul.conf.json')
+  const config = await json(file)
+  const { frontend } = config.mpWechat
+  frontend.subPackages.push({
+    root: 'nested/help',
+    pages: [{ path: 'overview', entry: 'help.tsx' }]
+  })
+  await writeFile(
+    join(dir, 'help.tsx'),
+    "import {Text} from '@litevar/vitul-mp/wechat/react'; export default ()=> <Text>only-in-help</Text>"
+  )
+  await writeFile(file, JSON.stringify(config))
+  ok(build(dir, '-t', 'mp-wechat'))
+  const app = join(out, 'miniprogram')
+  const runtime = join(app, 'runtime.js')
+  const chunk = join(app, 'nested/help/__vitul.js')
+  const before = await text(chunk)
+  assert.match(before, /only-in-help/)
+  assert.match(before, /\.\.\/\.\.\/runtime\.js/)
+  assert.doesNotMatch(await text(runtime), /only-in-help/)
+  assert.match(
+    await text(join(app, 'nested/help/overview.js')),
+    /\.\/__vitul\.js/
+  )
+  await writeFile(join(dir, 'help.tsx'), 'broken !!!')
+  assert.notEqual(build(dir, '-t', 'mp-wechat').status, 0)
+  assert.equal(await text(chunk), before)
+  const privateFile = join(out, 'project.private.config.json')
+  await writeFile(privateFile, 'local')
+  const manual = join(app, 'editor/text/index.json')
+  await writeFile(manual, 'custom')
+  config.mpWechat.frontend = { entry: 'src/wechat/index.tsx' }
+  await writeFile(file, JSON.stringify(config))
+  ok(build(dir, '-t', 'mp-wechat'))
+  await assert.rejects(text(chunk), { code: 'ENOENT' })
+  await assert.rejects(text(join(app, 'editor/__vitul.js')), { code: 'ENOENT' })
+  await assert.rejects(text(join(app, 'pages/files/index.js')), {
+    code: 'ENOENT'
+  })
+  assert.equal(await text(manual), 'custom')
+  assert.equal(await text(privateFile), 'local')
+})
+
+test(
+  'nested generated directories cannot be symlinks',
+  { skip: process.platform === 'win32' },
+  async (t) => {
+    const dir = await fixture(t)
+    const out = join(dir, 'dist-mp-wechat/miniprogram')
+    await mkdir(out, { recursive: true })
+    await symlink(dir, join(out, 'editor'), 'dir')
+    assert.match(
+      build(dir, '-t', 'mp-wechat').stderr,
+      /Unsafe mp-wechat output/
+    )
+    assert.ok(!(await readdir(dir)).includes('__vitul.js'))
+  }
+)

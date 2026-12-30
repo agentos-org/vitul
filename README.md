@@ -2,7 +2,7 @@
 
 [简体中文](README-zh_CN.md)
 
-[GitHub repository](https://github.com/agentos-org/vitul) · [Supported platforms](docs/SUPPORT.md) · [Maintenance and releases](docs/MAINTENANCE.md) · [CLI 5.1 changes](docs/releases/v5.1.0.md) · [Upgrade from CLI 4](docs/releases/v5.0.0.md)
+[GitHub repository](https://github.com/agentos-org/vitul) · [Supported platforms](docs/SUPPORT.md) · [Maintenance and releases](docs/MAINTENANCE.md) · [CLI 5.2 changes](docs/releases/v5.2.0.md) · [Upgrade from CLI 4](docs/releases/v5.0.0.md)
 
 Vitul is an OpenTool-first app development toolchain. Apps on macOS, Windows,
 Android, and iOS use their system WebView; AgentOS apps use an embedded WebView

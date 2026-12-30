@@ -46,7 +46,7 @@ export async function preview(root, options) {
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
     )
     if (req.method !== 'GET' || req.headers.host !== '127.0.0.1:' + port)
       return res.writeHead(403).end()
@@ -54,6 +54,12 @@ export async function preview(root, options) {
       res.setHeader('Content-Type', type + '; charset=utf-8')
       res.end(body)
     }
+    const asset = bundle.assets.get(req.url)
+    if (asset !== undefined)
+      return send(
+        req.url.endsWith('.css') ? 'text/css' : 'text/javascript',
+        asset
+      )
     switch (req.url) {
       case '/':
         return send('text/html', html)
@@ -61,12 +67,8 @@ export async function preview(root, options) {
       case '/screen/zh-CN':
         return send(
           'text/html',
-          `<!doctype html><html lang="${req.url.slice(8)}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-family:system-ui}button{cursor:pointer}button:disabled{cursor:default}</style><link rel="stylesheet" href="/screen.css"><body><div id="app"></div><script src="/screen.js"></script></body></html>`
+          `<!doctype html><html lang="${req.url.slice(8)}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-family:system-ui}button{cursor:pointer}button:disabled{cursor:default}</style><link rel="stylesheet" href="/screen.css"><body><div id="app"></div><script type="module" src="/screen.js"></script></body></html>`
         )
-      case '/screen.js':
-        return send('text/javascript', bundle.js)
-      case '/screen.css':
-        return send('text/css', bundle.css)
       case '/events':
         res.writeHead(200, {
           'Content-Type': 'text/event-stream',
@@ -89,7 +91,12 @@ export async function preview(root, options) {
     active = Promise.resolve(),
     closed = false
   function schedule(_, name) {
-    if (closed || !name || !/[.](?:[cm]?[jt]sx?|css|json)$/.test(name)) return
+    if (
+      closed
+      || !name
+      || !/[.](?:[cm]?[jt]sx?|css|json|png|jpe?g|gif|webp)$/.test(name)
+    )
+      return
     if (name === 'vitul.conf.json') {
       send({ error: 'Configuration changed. Restart vitul dev.' })
       return
