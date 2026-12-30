@@ -47,11 +47,19 @@ Vitul 将应用的业务后端与操作系统宿主分开。业务调用使用 O
 npm 包 `agentos-mobile-sdk-ts` 处理 WebView 调用、页面布局和应用模型管理，
 通过 `agentos-mobile-sdk-ts/quickjs` 注册工具、处理对话回调和流式 HTTP 请求。`packages/mp/tooling/agentos` 提供 Vite 预览和工具编译。
 AgentOS Mobile 负责 QuickJS-NG 调用、权限检查和原生 I/O。
-同一项目可为桌面和 AgentOS Linux 继续保留 Rust 后端。
+同一项目可继续为 macOS、Windows 和 AgentOS ARM64/x64 进程应用保留 Rust 后端。
 
 ### Android 和 iOS
 
 移动目标使用平台 WebView 和 Tauri IPC。原生 App 将 OpenTool 后端库链接进自身进程，并在进程内调用现有 OpenTool 路由。普通调用通过 `invoke` 传递相同的 JSON-RPC 请求和响应；`streamCall` 通过 Tauri Channel 转发 OpenTool 事件。移动端不会启动 HTTP 监听服务。
+
+### 鸿蒙原生应用（实验性支持）
+
+[`vitul harmonyos`](docs/harmonyos-zh_CN.md) 在 `src-vitul/gen/harmonyos/` 生成独立的
+ArkTS 工程。ArkWeb 从包内加载前端，将消息端口交给本地页面。`src/harmonyos.ts` 关联
+请求与返回事件，ArkTS 处理系统操作。业务请求通过 Node-API 调用 Rust 静态库，与
+Android 和 iOS 共用 [OpenTool 进程内路由](crates/vitul-cli/templates/mobile.rs)。
+`streamCall` 逐帧返回，移动端不启动 HTTP 服务。打包、签名和设备部署使用鸿蒙工具链。
 
 ### AgentOS
 

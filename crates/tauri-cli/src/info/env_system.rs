@@ -233,15 +233,35 @@ fn de_and_session() -> String {
   String::new()
 }
 
+/// Format the architecture for display while preserving target IDs for tools.
+pub fn architecture_label(arch: &str) -> &str {
+  match arch.to_ascii_lowercase().as_str() {
+    "aarch64" | "arm64" => "ARM64",
+    "x86_64" | "x86-64" | "amd64" | "x64" => "x64",
+    _ => arch,
+  }
+}
+
+#[test]
+fn host_architecture_labels_use_display_case() {
+  for arch in ["aarch64", "arm64", "Arm64", "ARM64"] {
+    assert_eq!(architecture_label(arch), "ARM64");
+  }
+  for arch in ["x86_64", "x86-64", "AMD64", "x64", "X64"] {
+    assert_eq!(architecture_label(arch), "x64");
+  }
+  assert_eq!(architecture_label("riscv64"), "riscv64");
+}
+
 pub fn items() -> Vec<SectionItem> {
   vec![
     SectionItem::new().action(|| {
       let os_info = os_info::get();
       format!(
-        "OS: {} {} {} ({:?}){}",
+        "OS: {} {} {} ({}){}",
         os_info.os_type(),
         os_info.version(),
-        os_info.architecture().unwrap_or("Unknown Architecture"),
+        os_info.architecture().map(architecture_label).unwrap_or("Unknown Architecture"),
         os_info.bitness(),
         de_and_session(),
       ).into()

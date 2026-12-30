@@ -253,6 +253,7 @@ jobs:
           run: |
             set -e
             node vitul.js --help
+            node vitul.js harmonyos --help
             ls -la
 
   publish:

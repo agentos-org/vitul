@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build a standalone Dockge .agt package for a Linux AgentOS target.
+# Build a standalone Dockge .agt package for AgentOS ARM64/x64.
 #
 # Usage:
 #   DOCKGE_PLATFORM=linux/arm64 ./examples/agentos/process/dockge/build.sh
@@ -31,6 +31,7 @@ case "$DOCKGE_PLATFORM" in
     exit 1
     ;;
 esac
+ARCH_LABEL="${APP_ARCH/arm64/ARM64}"
 
 DOCKGE_NPM_CACHE_DIR="${DOCKGE_NPM_CACHE_DIR:-$SCRIPT_DIR/.cache/npm-$APP_ARCH}"
 DOCKGE_OUTPUT="${DOCKGE_OUTPUT:-$SCRIPT_DIR/dist/dockge-$APP_ARCH.agt}"
@@ -77,7 +78,7 @@ mkdir -p "$WORK_SOURCE" "$PACKAGE_DIR"
 echo "==> Copy unmodified Dockge 1.5.0 source to temporary build directory"
 tar -cf - -C "$SOURCE_DIR" . | tar -xf - -C "$WORK_SOURCE"
 
-echo "==> Install production dependencies and build frontend ($DOCKGE_PLATFORM)"
+echo "==> Install production dependencies and build frontend for AgentOS $ARCH_LABEL"
 if [[ "$DOCKGE_BUILD_MODE" == "container" ]]; then
   DOCKER_ARGS=(docker run --rm --platform "$DOCKGE_PLATFORM")
   if [[ -n "${DOCKGE_DOCKER_PROXY:-}" ]]; then

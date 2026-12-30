@@ -2,11 +2,11 @@
 
 [简体中文](README-zh_CN.md)
 
-[GitHub repository](https://github.com/agentos-org/vitul) · [Supported platforms](docs/SUPPORT.md) · [Maintenance and releases](docs/MAINTENANCE.md) · [CLI 5.2 changes](docs/releases/v5.2.0.md) · [Upgrade from CLI 4](docs/releases/v5.0.0.md)
+[GitHub repository](https://github.com/agentos-org/vitul) · [Supported platforms](docs/SUPPORT.md) · [Maintenance and releases](docs/MAINTENANCE.md) · [CLI 5.3 changes](docs/releases/v5.3.0.md) · [Upgrade from CLI 4](docs/releases/v5.0.0.md)
 
 Vitul is an OpenTool-first app development toolchain. Apps on macOS, Windows,
 Android, and iOS use their system WebView; AgentOS apps use an embedded WebView
-based on Chromium.
+based on Chromium. **Experimental HarmonyOS support** uses ArkWeb.
 
 ## Start with the user requirement
 
@@ -36,13 +36,24 @@ replace root config with another version's example or a packaged manifest.
 | ----------------- | ------------------------------- | ----------------- | ------------------------------------------------------------------- |
 | macOS and Windows | System WebView                  | Host-specific IPC | OpenTool over HTTP/JSON-RPC                                         |
 | Android and iOS   | System WebView                  | Tauri IPC         | OpenTool JSON-RPC over Tauri IPC; `streamCall` uses a Tauri Channel |
-| WeChat mini programs | Taro React and WeChat components | WeChat JS APIs | Optional local TypeScript OpenTool |
-| AgentOS mini programs | Flutter system WebView | AgentOS Web Bridge | Optional TypeScript OpenTool on QuickJS-NG |
+| [HarmonyOS (experimental)](docs/harmonyos.md) | ArkWeb | ArkTS message port | In-process Rust OpenTool via Node-API, including streams |
+| [WeChat mini programs (experimental)](docs/mp-wechat.md) | Taro React and WeChat components | WeChat JS APIs | Optional local TypeScript OpenTool |
+| [AgentOS mini programs (experimental)](docs/mp-agentos.md) | Flutter system WebView | AgentOS Web Bridge | Optional TypeScript OpenTool on QuickJS-NG |
 | AgentOS           | Embedded Chromium-based WebView | Host IPC bridge   | OpenTool over HTTP/JSON-RPC                                         |
+
+Vitul targets macOS and Windows for desktop apps. General-purpose Linux desktop
+apps are outside the supported scope.
 
 Business operations belong in the OpenTool backend. Window controls, dialogs,
 clipboard, notifications, and other operating-system actions go through the
 host API bridge.
+
+## HarmonyOS mobile apps (experimental)
+
+Use `@litevar/vitul-cli` 5.3.0 or later. Run `pnpm vitul harmonyos init` to generate the DevEco
+project. Configure signing, then use `pnpm vitul harmonyos dev` to deploy to an ARM64 device.
+`pnpm vitul harmonyos build` produces a HAP. Add `--app` for an App Pack. See the
+[HarmonyOS guide](docs/harmonyos.md) for installation, migration and verification scope.
 
 ## One SDK for both mini program targets
 
@@ -53,7 +64,7 @@ Point `mpAgentos.opentool.entry` and `mpWechat.opentool.entry` at the same
 file. Give each target its own page, permissions and allowed domains.
 [Vitul Notes](examples/mp/) selects the adapter with `--target`.
 
-## WeChat mini programs
+## WeChat mini programs (experimental)
 
 Use `vitul create field-notes --template mp-wechat` or add `mpWechat`
 and `@litevar/vitul-mp` to a v2 app. Run `pnpm vitul dev --target mp-wechat`
@@ -69,7 +80,7 @@ pnpm --filter vitul-notes run dev:all
 pnpm --filter vitul-notes run build:all
 ```
 
-## AgentOS mini programs
+## AgentOS mini programs (experimental)
 
 Use `vitul create field-notes --template mp-agentos` for a mini app.
 The default template keeps the Rust backend. An existing schema v2 app can
@@ -101,7 +112,7 @@ project, and existing Tauri apps are not automatically imported:
 | CLI                 | `tauri`, `cargo tauri`                                              | `vitul`, `cargo vitul`                                                                                               |
 | Project config path | `src-tauri/tauri.conf.json`                                         | `vitul.conf.json` at the project root                                                                                |
 | Frontend calls      | IPC commands commonly handle host and app operations                | Host IPC handles operating-system actions; OpenTool JSON-RPC handles business operations                             |
-| Build targets       | Linux, macOS, and Windows desktop apps; Android and iOS mobile apps | macOS/Windows desktop apps, Android/iOS mobile apps, and AgentOS `.agt` apps (manifest architectures: ARM64 and x64) |
+| Build targets       | Linux, macOS, and Windows desktop apps; Android and iOS mobile apps | macOS/Windows desktop apps, Android/iOS mobile apps, experimental HarmonyOS apps, and AgentOS ARM64/x64 `.agt` apps |
 | API and plugins     | Tauri APIs and its plugin ecosystem                                 | Vitul's supported APIs and plugins; shared source does not promise Tauri feature or plugin compatibility             |
 
 Your Rust, WebView, window, permission, packaging, and CLI habits carry over.
@@ -186,9 +197,10 @@ Choose the row for the platform where the app will run:
 
 | Target                | Commands                                                                                                               | Runtime and build output                                                                                                                                                      | Requirements                                                                                                                         |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| AgentOS (ARM64 / x64) | `pnpm vitul build --target agentos`                                                                                    | AgentOS embedded Chromium-based WebView; installable v1 `.agt` manifests support ARM64 and x64. AgentOS maps an assigned loopback host port to the configured container port. | Docker builds the Rust backend for each declared Linux architecture.                                                                 |
+| AgentOS ARM64/x64     | `pnpm vitul build --target agentos`                                                                                    | AgentOS embeds a Chromium-based WebView. The `.agt` package uses manifest v1. AgentOS maps an assigned loopback host port to the configured container port. | Docker builds the Rust backend for each declared AgentOS architecture.                                                                 |
 | Android               | Dev: `pnpm vitul android dev`<br>APK: `pnpm vitul android build --apk`<br>Play Store: `pnpm vitul android build --aab` | System Android WebView; produces an `.apk` or `.aab`. The OpenTool backend runs in the app process and uses Tauri IPC.                                                        | Android Studio, Android SDK/NDK, and the Android Rust target.                                                                        |
 | iOS                   | Dev: `pnpm vitul ios dev`<br>Build: `pnpm vitul ios build`                                                             | System WKWebView; produces an `.ipa`. The OpenTool backend runs in the app process and uses Tauri IPC.                                                                        | macOS, Xcode, and the iOS Rust target.                                                                                               |
+| [HarmonyOS (experimental)](docs/harmonyos.md) | `pnpm vitul harmonyos init`, `dev`, `build` | ArkWeb and in-process OpenTool. Outputs a `.hap` or `.app`. | HarmonyOS 5+ ARM64, DevEco tools and the Rust OHOS target. Device installation requires signing. |
 | Windows               | Dev: `pnpm vitul dev`<br>Build: `pnpm vitul build`                                                                     | System WebView2; `.msi` and NSIS `.exe` installers by default.                                                                                                                | Build on Windows with Rust MSVC, Node.js/pnpm, Visual Studio C++ Build Tools (“Desktop development with C++”), and WebView2 Runtime. |
 | macOS                 | Dev: `pnpm vitul dev`<br>Build: `pnpm vitul build`                                                                     | System WebView; `.app` bundle and `.dmg` disk image by default.                                                                                                               | Build on macOS with Rust, Node.js/pnpm, and Xcode Command Line Tools (`xcode-select --install`).                                     |
 
@@ -200,8 +212,8 @@ file for an existing project that was not created with `vitul create`.
 
 For an AgentOS process app, configure `agentos.build`, `agentos.run`, and the
 app metadata in `vitul.conf.json`, then run `vitul agentos validate` and
-`vitul build --target agentos`. Process packages support Linux ARM64 and x64;
-remote-web apps use `agentos.type: "remote-web"` and an HTTPS `agentos.web.url`,
+`vitul build --target agentos`. Process apps target AgentOS ARM64/x64.
+Remote-web apps use `agentos.type: "remote-web"` and an HTTPS `agentos.web.url`,
 and produce an architecture-independent URL package.
 
 Process apps run in a container by default. Vitul native execution requires the

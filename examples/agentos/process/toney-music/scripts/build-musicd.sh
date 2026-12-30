@@ -34,7 +34,7 @@ if [ "${HOST_OS}" = "Linux" ] && [ "${HOST_ARCH}" = "${EXPECTED_ARCH}" ]; then
   cargo build --manifest-path "${APP_DIR}/backend/Cargo.toml" --release --locked
 else
   if ! command -v docker >/dev/null 2>&1; then
-    echo "Building AgentOS ${TARGET_ARCH} musicd on this host requires Docker." >&2
+    echo "Building musicd for AgentOS ${TARGET_ARCH/arm64/ARM64} on this host requires Docker." >&2
     exit 1
   fi
   DOCKER_PROXY_ARGS=()

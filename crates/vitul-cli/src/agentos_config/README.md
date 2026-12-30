@@ -37,7 +37,7 @@ projection or an example's `app.json` into it. Fields below are under root
 
 | Group | Related constraints |
 | --- | --- |
-| `targets`, `buildImage` | Declare ARM64/x64 targets; artifacts and runtime dependencies must match. A build image does not make arbitrary binaries cross-architecture |
+| `targets`, `buildImage` | Use `agentos/arm64` for AgentOS ARM64 and `agentos/x64` for AgentOS x64. Match artifacts and runtime dependencies to the target. A build image does not convert binaries between architectures. |
 | `build.steps` | Generate artifacts in the project; include command, arguments, working directory, environment. A declared step does not prove every file was generated |
 | `build.artifacts` | `from` is project-relative; `to` is package-relative; `targets` can select architecture-specific artifacts |
 | `run.command`, `args` | Use package layout. Path commands must be covered by artifacts; scripts/resources named in arguments must be packaged too. Supply required interpreters/libraries in the target environment |

@@ -1,10 +1,11 @@
 # AgentOS DeepSeek Harness
 
-本示例将 DeepSeek Harness（`dsh`）封装成 Linux AgentOS process 应用。它使用上游 Web profile，并通过上游 Python runtime 构建流程生成 Linux 单文件可执行程序。`.agt` 只包含可执行文件和所需运行时资源，不会再复制一份上游源码。
+本示例将 DeepSeek Harness（`dsh`）封装成 AgentOS 进程应用。它使用上游 Web profile，并通过上游 Python runtime 构建流程生成 Linux 单文件可执行程序。`.agt` 只包含可执行文件和所需运行时资源，不会再复制一份上游源码。
 
 AgentOS 容器镜像中的 Node.js 版本低于 DSH 要求，因此包内包含对应的 Node 24 可执行程序、Python runtime、Office 依赖和 ripgrep。包内包含 AgentOS 使用的 PNG 应用图标。小型本地代理保留上游浏览器会话认证：它从 DSH 启动输出中私下读取登录 token，在代理内部完成首次访问的 303 cookie 交换，并在进程内保存签名会话 Cookie。由于 WebShell 不会把浏览器 Cookie 转发给应用，代理会将该 Cookie 附加到后续 API 和 WebSocket 请求中。若 AgentOS 提供 `AGENTOS_APP_PUBLIC_URL`，代理会让工作区页面启用 Host 持久化模型设置；构建时也会把插件声明的 SVG 图标打入可执行文件。启动 token 不会写入 AgentOS 日志。
 
-请在 Vitul 仓库根目录一次构建一个 Linux 架构：
+请在 Vitul 仓库根目录运行命令。第一条命令构建 AgentOS ARM64 包，第二条构建 AgentOS x64 包。
+平台参数用于选择 Docker 构建环境。
 
 ```sh
 DSH_PLATFORM=linux/arm64 ./examples/agentos/process/deepseek-harness/build.sh

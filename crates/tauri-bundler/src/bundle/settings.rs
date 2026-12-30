@@ -790,11 +790,11 @@ impl BundleBinary {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Arch {
-  /// For the x86_64 / x64 / AMD64 instruction sets (64 bits).
+  /// The x64 architecture (`x86_64` or `amd64` in target identifiers).
   X86_64,
   /// For the x86 / i686 / i686 / 8086 instruction sets (32 bits).
   X86,
-  /// For the AArch64 / ARM64 instruction sets (64 bits).
+  /// The ARM64 architecture (`aarch64` or `arm64` in target identifiers).
   AArch64,
   /// For the AArch32 / ARM32 instruction sets with hard-float (32 bits).
   Armhf,
@@ -1031,7 +1031,7 @@ impl Settings {
     self.bundle_settings.icon.as_ref()
   }
 
-  /// Returns the architecture for the binary being bundled (e.g. "arm", "x86" or "x86_64").
+  /// Returns the architecture of the bundled binary, such as x86, x64 or ARM64.
   pub fn binary_arch(&self) -> Arch {
     if self.target.starts_with("x86_64") {
       Arch::X86_64

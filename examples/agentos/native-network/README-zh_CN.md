@@ -26,6 +26,6 @@ TUN profile 声明 `configuration.source: "runtime-snapshot"`，并将 `maxBytes
 1–8 个唯一的数字 IPv4/IPv6 DNS 地址。
 
 将示例复制到 Vitul 项目并命名为 `vitul.conf.json`，按 `build.artifacts` 中的路径准备
-ARM64 和 x64 executable，然后运行 `vitul agentos validate`、`vitul agentos inspect`
+ARM64/x64 两种架构各自的可执行文件，然后运行 `vitul agentos validate`、`vitul agentos inspect`
 和 `vitul build --target agentos`。Vitul 校验包声明，并根据各目标最终 staging 中的
 executable 计算摘要。这些检查不能证明某个上游隧道内核能否与 AgentOS sidecar 配合运行。

@@ -49,9 +49,9 @@ Requirements:
 - Rust stable and Cargo
 - CMake and a C++ compiler for the libwavpack binding
 - Docker when building for an architecture different from the build host
-- A Linux ARM64 FFmpeg executable for the packaged fallback decoder
+- An FFmpeg executable for the AgentOS ARM64 Linux container, used as a fallback decoder
 
-Set `FFMPEG_BIN` to the Linux ARM64 executable and build:
+Set `FFMPEG_BIN` to the path of that executable and build the package.
 
 ```sh
 export FFMPEG_BIN=/path/to/linux-arm64/ffmpeg

@@ -9,7 +9,7 @@ Vitul 当前处于 1.0 之前的预览阶段。指定的公开项目主页、问
 - 1.0 之后，Vitul 对外项目版本遵循语义化版本：次版本增加兼容功能，修订版本修复问题，主版本允许不兼容变更。维护最新的稳定次版本；较旧主版本不再常规修复。
 - 安全修复面向最新受支持版本处理，不承诺披露或修复的固定时限。
 - 运行时和 API 依赖包的版本号可能跟随 Vitul 的 Tauri 派生源码基线。这表示源码来源，不承诺 Tauri App、API 或插件兼容。每个 Vitul 发布版本都必须列出 CLI、API、运行时和项目模板的版本对应关系。
-- 当前 Rust CLI（`vitul-cli`）版本为 `0.2.0`。JavaScript CLI 绑定通过 `@litevar/vitul-cli` 独立发布，当前源码版本为 `5.2.0`。npm 命令显示绑定版本。参阅 [CLI 5.2 更新](releases/v5.2.0-zh_CN.md)和[从 CLI 4 升级](releases/v5.0.0-zh_CN.md)。
+- 当前 Rust CLI（`vitul-cli`）版本为 `0.2.0`。JavaScript CLI 绑定通过 `@litevar/vitul-cli` 独立发布，当前源码版本为 `5.3.0`。npm 命令显示绑定版本。参阅 [CLI 5.3 更新](releases/v5.3.0-zh_CN.md)和[从 CLI 4 升级](releases/v5.0.0-zh_CN.md)。
 
 ### 当前源码的版本对应关系
 
@@ -18,7 +18,7 @@ Vitul 当前处于 1.0 之前的预览阶段。指定的公开项目主页、问
 | Vitul Rust CLI（`vitul-cli`）                                   | `0.2.0`  | 当前 Vitul 预览版 CLI 版本。                      |
 | 桌面运行时源码（`tauri`、`tauri-runtime`、`tauri-runtime-wry`） | `2.12.0` | Tauri 派生源码基线，不代表兼容承诺。              |
 | JavaScript 宿主 API（`@tauri-apps/api`）                        | `2.12.0` | 继承的包身份，不承诺 Tauri App 或插件可运行。     |
-| JavaScript CLI 绑定（`@litevar/vitul-cli`）                     | `5.2.0`  | 原生 CLI 包及其 11 个平台绑定。                   |
+| JavaScript CLI 绑定（`@litevar/vitul-cli`）                     | `5.3.0`  | 原生 CLI 包及其 11 个平台绑定。                   |
 | 全局 npm 命令（`@litevar/vitul`）                               | `0.8.0`  | `vitul` 命令的包装包。                            |
 | npm 项目创建器（`create-vitul-app`）                            | `0.8.0`  | `npm create vitul-app` 使用的包装包。             |
 | 小程序 SDK（`@litevar/vitul-mp`）                               | `0.3.0`  | `mp-agentos` 和 `mp-wechat` 共用的 API、预览与构建工具。 |
@@ -39,7 +39,7 @@ Vitul 当前处于 1.0 之前的预览阶段。指定的公开项目主页、问
 
 ## 发布
 
-- JavaScript CLI 发布使用 `v<CLI 版本>` tag，与 `packages/cli/package.json` 一致（下个版本为 `v5.2.0`）。Rust 预览 CLI 和 npm 命令包装包保持上表中的独立版本号；CLI tag 不改变运行时的预览支持承诺。
+- JavaScript CLI 发布使用 `v<CLI 版本>` tag，与 `packages/cli/package.json` 一致。Rust 预览 CLI 和 npm 命令包装包保持上表中的独立版本号；CLI tag 不改变运行时的预览支持承诺。
 - 每次发布都包含变更记录、支持平台说明、已测试的工具链信息，以及可下载产物的校验和。GitHub Releases 是公开发布记录。
 - `@litevar/vitul-cli` 的 npm 原生绑定通过 GitHub Actions 发布，需先创建对应版本的 GitHub Release。`@litevar/vitul`（命令名 `vitul`）和 `create-vitul-app` 包由另一条手动发布工作流处理。
 - 不要使用继承自 Tauri 的 Rust CLI 或 Covector 工作流发布 Vitul 包；它们仍然面向上游身份，不属于 Vitul 发布流程。
@@ -50,6 +50,10 @@ Vitul 当前处于 1.0 之前的预览阶段。指定的公开项目主页、问
 仓库管理员需要为默认分支配置保护规则、启用 GitHub 私密漏洞报告，并在负责人 GitHub 个人资料或仓库 About 区域公布行为准则问题的私密联系途径。这些属于 GitHub 仓库设置，无法由源码文件启用。`CODEOWNERS` 已指定 `@LiteVar`；启用基于 CODEOWNERS 的审查规则前，请确认该账号具有所需的仓库权限。
 
 ## 文档维护与功能完整性
+
+中英文文档和界面统一使用 ARM64、x64。合并展示时写作 AgentOS ARM64/x64。
+命令和配置保留小写目标值 `agentos/arm64`、`agentos/x64`，包清单的
+`architecture` 值分别为 `arm64`、`x64`。文件名和工具链标识沿用实际拼写。
 
 功能文档按固定责任维护，避免同一事实散落成多份不一致说明：根 README 提供按需求查阅的入口，
 SUPPORT 维护平台和能力边界，ARCHITECTURE 维护责任与调用路径，配置说明维护字段、默认值和组合约束，

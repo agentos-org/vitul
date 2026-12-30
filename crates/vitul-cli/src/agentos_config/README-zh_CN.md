@@ -36,7 +36,7 @@ Vitul 将桌面、移动和 AgentOS 项目设置统一保存在根目录的
 
 | 配置组 | 关联规则 |
 | --- | --- |
-| `targets`、`buildImage` | 声明 `agentos/arm64` 或 `agentos/x64`，产物与运行时依赖需匹配所选目标；镜像不会自动使任意二进制跨架构 |
+| `targets`、`buildImage` | AgentOS ARM64/x64 的目标值分别为 `agentos/arm64` 和 `agentos/x64`。产物和运行时依赖需匹配目标架构，构建镜像不会自动转换二进制文件 |
 | `build.steps` | 在项目中生成产物；每步的命令、参数、工作目录和环境应完整。步骤存在不代表它一定生成了所有文件 |
 | `build.artifacts` | `from` 是项目相对路径，`to` 是包内相对路径；可按 `targets` 选择架构产物 |
 | `run.command`、`args` | 使用包内布局；包含路径的 command 必须由 artifacts 覆盖，参数指向的脚本和资源也必须实际打包；目标运行环境须有解释器和动态库 |

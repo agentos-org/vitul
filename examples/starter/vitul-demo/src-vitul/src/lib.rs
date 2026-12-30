@@ -51,7 +51,8 @@ async fn open_tool_server(
 async fn opentool_ipc(
   operation: String,
   request: Option<serde_json::Value>,
-  on_event: Option<tauri::ipc::Channel<serde_json::Value>>,
+  webview: tauri::Webview,
+  on_event: Option<tauri::ipc::JavaScriptChannelId>,
   state: tauri::State<'_, OpenToolIpcState>,
 ) -> Result<serde_json::Value, String> {
   use axum::{
@@ -94,7 +95,7 @@ async fn opentool_ipc(
     .router()
     .oneshot(request)
     .await
-    .map_err(|never: std::convert::Infallible| match never {})?;
+    .unwrap_or_else(|never| match never {});
 
   if !response.status().is_success() {
     return Err(format!(
@@ -104,7 +105,9 @@ async fn opentool_ipc(
   }
 
   if is_stream {
-    let channel = on_event.expect("stream channel validated above");
+    let channel = on_event
+      .expect("stream channel validated above")
+      .channel_on(webview);
     forward_open_tool_sse(response.into_body(), channel).await?;
     return Ok(serde_json::Value::Null);
   }

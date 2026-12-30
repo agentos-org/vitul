@@ -35,6 +35,9 @@ and configuration diagnosis before selecting APIs or copying an example.
 - `src/App.tsx` is the main application screen.
 - `src/components/ui/` contains small reusable interface components.
 - `src/opentool.ts` calls this app's Rust business backend.
+- `src/harmonyos.ts` connects the experimental HarmonyOS mobile host. Use
+  `pnpm vitul harmonyos init` to generate its DevEco project. Verify signing,
+  permissions and device behavior separately.
 - `src/lib/agentos.ts` creates a client for AgentOS Gateway APIs on demand.
 - `src/host.ts` defines operating-system and host operations; use it for windows,
   dialogs, clipboard, notifications, and sidecars.

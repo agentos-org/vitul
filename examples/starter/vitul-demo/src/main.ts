@@ -206,6 +206,9 @@ for (const button of [
 ]) {
   button.disabled = !windowActionsSupported
   if (button.disabled) button.title = copy[locale].browserWindowNote
+  if (host.platform === 'harmonyos' && (button === maximizeButton || button === fullscreenButton)) {
+    button.disabled = true
+  }
 }
 
 function readPreference<T extends string>(
@@ -323,6 +326,8 @@ function getHostLabel(
   switch (platform) {
     case 'agentos':
       return text.agentOSHost
+    case 'harmonyos':
+      return 'HarmonyOS'
     case 'native':
       return text.nativeHost
     case 'browser':

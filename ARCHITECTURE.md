@@ -65,8 +65,8 @@ WebView calls, page layout and app model management. Its `/quickjs` entry
 handles tool registration, chat callbacks and streaming HTTP requests.
 `packages/mp/tooling/agentos` provides Vite preview and JS bundling.
 AgentOS Mobile runs QuickJS-NG, checks permissions and
-handles native I/O. The same project can keep its Rust backend for desktop
-and AgentOS Linux.
+handles native I/O. The same project can keep its Rust backend for macOS,
+Windows and AgentOS ARM64/x64 process apps.
 
 ### Android and iOS
 
@@ -75,6 +75,16 @@ the OpenTool backend library into its own process and dispatches the existing
 OpenTool router in-process. Unary calls carry the same JSON-RPC request and
 response messages over `invoke`; `streamCall` forwards OpenTool events through
 a Tauri Channel. No HTTP listener is started on mobile.
+
+### HarmonyOS mobile (experimental)
+
+[`vitul harmonyos`](docs/harmonyos.md) generates a standalone ArkTS project in
+`src-vitul/gen/harmonyos/`. ArkWeb loads packaged resources and transfers a private
+message port to the local page. `src/harmonyos.ts` correlates calls and stream events.
+ArkTS handles host operations and calls Rust via Node-API for business operations.
+Android, iOS and HarmonyOS share the [in-process OpenTool router](crates/vitul-cli/templates/mobile.rs).
+The router forwards `streamCall` frames without opening an HTTP listener. Packaging,
+signing and device deployment use the HarmonyOS tools.
 
 ### AgentOS
 

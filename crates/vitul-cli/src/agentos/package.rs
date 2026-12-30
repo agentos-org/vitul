@@ -7,6 +7,7 @@ use std::{
   path::{Component, Path, PathBuf},
   process::Command,
 };
+use vitul_desktop_cli::architecture_label;
 
 pub fn build(project_root: &Path, requested_target: &str) -> Result<()> {
   let project_root = project_root.canonicalize().with_context(|| {
@@ -44,10 +45,12 @@ pub fn build(project_root: &Path, requested_target: &str) -> Result<()> {
     } else {
       target.strip_prefix("agentos/").unwrap_or(target)
     };
-    println!(
-      "Building {} for AgentOS architecture {architecture}",
-      config.app.name
-    );
+    let label = if architecture == "any" {
+      "(any architecture)"
+    } else {
+      architecture_label(architecture)
+    };
+    println!("Building {} for AgentOS {label}", config.app.name);
     if config.app.app_type == PackageAppType::Process {
       run_build_steps(&project_root, &config, target)?;
       build_project_backend(&project_root, architecture)?;
@@ -419,7 +422,8 @@ fn collect_sidecars(
     let source = project_root.join(source);
     if !source.is_file() {
       bail!(
-        "AgentOS {architecture} sidecar is missing: {} (bundle.externalBin entries require the target suffix `-{rust_target}`)",
+        "AgentOS {} sidecar is missing: {} (bundle.externalBin entries require the target suffix `-{rust_target}`)",
+        architecture_label(architecture),
         source.display()
       );
     }
@@ -678,7 +682,7 @@ fn set_executable(path: &Path) -> Result<()> {
 
 #[cfg(not(unix))]
 fn set_executable(_path: &Path) -> Result<()> {
-  bail!("AgentOS ARM64 packaging requires a Unix host to create an executable launcher")
+  bail!("AgentOS packaging requires a Unix host to create an executable launcher")
 }
 
 pub(crate) fn archive_name(name: &str) -> String {

@@ -98,7 +98,7 @@ fn vc_runtime_arch(arch: Arch) -> crate::Result<&'static str> {
     Arch::X86 => Ok("x86"),
     Arch::AArch64 => Ok("arm64"),
     _ => Err(crate::Error::GenericError(
-      "bundling the Visual C++ runtime is only supported for Windows x86, x64 and arm64 targets"
+      "bundling the Visual C++ runtime is only supported for Windows x86, x64 and ARM64 targets"
         .into(),
     )),
   }

@@ -437,6 +437,40 @@ fn custom_provider_coexists_with_generated_network_provider() {
 }
 
 #[test]
+fn architecture_labels_do_not_change_target_ids_or_build_order() {
+  let (root, mut config) = project();
+  config["agentos"]["targets"] = json!(["agentos/x64", "agentos/arm64"]);
+  write_config(root.path(), &config);
+
+  for command in ["inspect", "validate"] {
+    let result = invoke(root.path(), &["agentos", command]);
+    assert!(String::from_utf8_lossy(&result.stdout).contains("AgentOS ARM64/x64"));
+    assert_cli_success(result, command);
+  }
+
+  let result = invoke(root.path(), &["build", "--target", "agentos"]);
+  let stdout = String::from_utf8_lossy(&result.stdout);
+  let x64 = stdout
+    .find("Building Generic Service for AgentOS x64")
+    .unwrap();
+  let arm64 = stdout
+    .find("Building Generic Service for AgentOS ARM64")
+    .unwrap();
+  assert!(x64 < arm64);
+  assert_cli_success(result, "packaging both architectures");
+  // Reading these files also verifies the lowercase archive suffixes.
+  for id in ["arm64", "x64"] {
+    assert_eq!(package_manifest(root.path(), id)["architecture"], id);
+  }
+
+  config["agentos"]["targets"] = json!(["agentos/arm64"]);
+  write_config(root.path(), &config);
+  let result = invoke(root.path(), &["build", "--target", "agentos/x64"]);
+  assert!(!result.status.success());
+  assert!(String::from_utf8_lossy(&result.stderr).contains("available targets: agentos/arm64"));
+}
+
+#[test]
 fn official_build_embeds_the_complete_profile_in_arm64_and_x64_packages() {
   let (root, mut config) = project();
   config["agentos"]["data"]["persistent"] = json!(true);
@@ -522,7 +556,7 @@ fn profile_defaults_are_written_and_legacy_native_config_is_rejected() {
       .path()
       .join("dist/generic-service-1.0.0-agentos-arm64.agt")
       .exists(),
-    "rejected legacy config must not leave an arm64 package"
+    "rejected legacy config must not leave an ARM64 package"
   );
 }
 
@@ -964,7 +998,7 @@ fn generic_native_network_example_passes_validate_and_build_for_both_targets() {
   );
   assert_cli_success(
     invoke(root.path(), &["build", "--target", "agentos"]),
-    "the checked-in generic network example should build for ARM64 and x64",
+    "the checked-in generic network example should build for ARM64/x64",
   );
   for architecture in ["arm64", "x64"] {
     let archive = root.path().join(format!(

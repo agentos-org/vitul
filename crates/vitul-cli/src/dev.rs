@@ -21,7 +21,9 @@ pub fn run(args: Vec<OsString>) -> Result<()> {
   if super::option_value(&args, "--target", "-t")
     .is_some_and(|target| target.starts_with("agentos"))
   {
-    bail!("AgentOS dev mode is planned after the AgentOS ARM64 build path");
+    bail!(
+      "AgentOS dev mode is unavailable. Use `vitul build --target agentos` to package the app."
+    );
   }
 
   let root = env::current_dir().context("failed to read current directory")?;

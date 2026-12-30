@@ -89,9 +89,9 @@ AgentOS/WebShell 启动参数，并监听原生 `agentos:host` 上下文变更�
 - `pnpm vitul android dev` 和 `pnpm vitul ios dev`：通过兼容移动 CLI 在设备或模拟器上运行应用。
 - `pnpm vitul android build --apk`：构建 Android APK；使用 `--aab` 构建 Android App Bundle。`pnpm vitul ios build` 构建 iOS IPA。
 - 桌面构建生成平台原生安装产物：默认情况下，macOS 生成 `.app` 应用包和 `.dmg` 磁盘映像；Windows 生成 `.msi` 安装包和 NSIS `.exe` 安装程序。可以在根目录 `vitul.conf.json` 的 `bundle.targets` 中选择桌面打包格式。
-- `vitul build --target agentos/arm64`：构建 Web 资源，并在 Docker 中构建 ARM64 Linux 后端，最后把 AgentOS `.agt` 包写入 `dist/`。
-- `vitul build --target agentos/x64`：构建 x64 Linux 后端和 `.agt` 包。
-- 可安装的 AgentOS `.agt` 包使用 manifest v1，支持 ARM64 和 x64。OpenTool 使用独立的 `rpc.version: 2` 绑定版本。
+- `vitul build --target agentos/arm64`：构建 Web 资源，并在 Docker 中为 AgentOS ARM64 构建后端，最后把 AgentOS `.agt` 包写入 `dist/`。
+- `vitul build --target agentos/x64`：为 AgentOS x64 构建后端和 `.agt` 包。
+- 可安装的 AgentOS `.agt` 包使用 manifest v1，支持 ARM64/x64。OpenTool 使用独立的 `rpc.version: 2` 绑定版本。
 
 预置模板通过官方 Vite 插件使用 Tailwind CSS 4。生成的 iOS 应用以 iOS 26.0
 为最低系统版本，为模板提供现代 WebView 基线。
@@ -105,6 +105,15 @@ AgentOS 的 `bundleId` 来自根配置的 `identifier`。可以在同一文件�
 `icon.png` 或 `icon.svg` 放入 AgentOS 安装包。
 `vitul icon app-icon.png` 也会生成 macOS ICNS。已带 macOS 构图的图片使用
 `--macos-mode passthrough` 保持原样。
+
+## 鸿蒙原生应用（实验性支持）
+
+HarmonyOS 5+ 的 ARM64 手机和平板使用 ArkWeb。运行 `pnpm vitul harmonyos init`
+生成 `src-vitul/gen/harmonyos/`。执行 `rustup target add aarch64-unknown-linux-ohos`，
+配置 DevEco 命令行工具和签名。运行 `pnpm vitul harmonyos dev` 构建并启动一次。
+`pnpm vitul harmonyos build` 生成 HAP，`--app` 生成 App Pack。
+`src/harmonyos.ts` 通过消息端口连接原生宿主，业务调用仍使用 `src/opentool.ts`。
+部分桌面操作不可用。打包、权限和真机行为需单独验证。参阅[鸿蒙开发指南](https://github.com/agentos-org/vitul/blob/main/docs/harmonyos-zh_CN.md)。
 
 ## 应用 API
 

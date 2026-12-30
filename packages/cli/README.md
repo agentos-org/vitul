@@ -14,14 +14,21 @@ when `VITUL_DEV_HOST` is set. AgentOS preview starts at `1522` and WeChat
 preview at `1523`. Both try the next free port. Use `vitul dev --target mp-agentos --port 1522`
 to require that exact preview port.
 
-## WeChat mini programs
+## HarmonyOS mobile apps (experimental)
+
+[CLI 5.3](../../docs/releases/v5.3.0.md) introduces the HarmonyOS commands.
+In a regular project, use `vitul harmonyos init` to generate a DevEco project,
+`vitul harmonyos dev` to deploy to an authorized device and `vitul harmonyos build`
+to build a HAP. See [source setup and verification scope](../../docs/harmonyos.md).
+
+## WeChat mini programs (experimental)
 
 Use `vitul create notes --template mp-wechat` and `--target mp-wechat`
 with `dev` or `build`. The `@litevar/vitul-mp` SDK supports local
 preview and WeChat project generation without an account. See the
 [WeChat guide](../../docs/mp-wechat.md).
 
-## AgentOS mini programs
+## AgentOS mini programs (experimental)
 
 Use `vitul create notes --template mp-agentos`, then select the explicit
 `mp-agentos` target with `dev` or `build`. This requires Node.js 22.12+

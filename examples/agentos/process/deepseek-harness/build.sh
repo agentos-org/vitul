@@ -12,6 +12,7 @@ case "$PLATFORM" in
   linux/amd64) APP_ARCH=x64 ;;
   *) echo "ERROR: DSH_PLATFORM must be linux/arm64 or linux/amd64" >&2; exit 1 ;;
 esac
+ARCH_LABEL="${APP_ARCH/arm64/ARM64}"
 
 fail() {
   echo "ERROR: $*" >&2
@@ -66,7 +67,7 @@ for (const value of Object.values(values)) {
 fs.writeFileSync(filename, `${Object.entries(values).map(([name, value]) => `${name}=${value}`).join('\n')}\n`, { mode: 0o600 })
 NODE
 
-echo "==> Build DeepSeek Harness $SOURCE_COMMIT for $PLATFORM in a temporary Linux workspace"
+echo "==> Build DeepSeek Harness $SOURCE_COMMIT for AgentOS $ARCH_LABEL in a temporary Linux container"
 docker run --rm --platform "$PLATFORM" \
   --mount "type=bind,source=$SOURCE_DIR,target=/upstream,readonly" \
   --mount "type=bind,source=$SCRIPT_DIR,target=/package,readonly" \

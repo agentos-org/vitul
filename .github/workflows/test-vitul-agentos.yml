@@ -98,6 +98,18 @@ jobs:
           pnpm run vitul agentos validate
           echo "VITUL_CI_PROJECT_DIR=$project_dir" >> "$GITHUB_ENV"
 
+      - name: Check experimental HarmonyOS mobile assets and Rust bridge
+        run: |
+          node --test crates/vitul-cli/tests/harmonyos.test.mjs
+          rustup target add aarch64-unknown-linux-ohos
+          cd "$VITUL_CI_PROJECT_DIR"
+          pnpm run vitul harmonyos init
+          pnpm run vitul harmonyos build --debug --no-bundle
+          entry=src-vitul/gen/harmonyos/entry/src/main
+          cmp dist/index.html "$entry/resources/rawfile/web/index.html"
+          test -s "$entry/cpp/libvitul_harmonyos.a"
+          test -s "$entry/ets/pages/Index.ets"
+
       - name: Install JavaScript workspace
         run: pnpm install --frozen-lockfile
 

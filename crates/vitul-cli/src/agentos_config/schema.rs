@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, path::PathBuf};
+use vitul_desktop_cli::architecture_label;
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -28,6 +29,20 @@ impl AgentOsPackageConfig {
 
   pub fn target_summary(&self) -> String {
     self.declared_targets().join(", ")
+  }
+
+  pub fn display_targets(&self) -> String {
+    if self.app.app_type == AppType::RemoteWeb {
+      return "AgentOS (any architecture)".into();
+    }
+    let mut labels = self
+      .targets
+      .iter()
+      .map(|target| architecture_label(target.trim_start_matches("agentos/")))
+      .collect::<Vec<_>>();
+    // Keep presentation order independent of the configured build order.
+    labels.sort_unstable();
+    format!("AgentOS {}", labels.join("/"))
   }
 }
 

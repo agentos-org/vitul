@@ -13,13 +13,15 @@ compatibility or automatically import existing Tauri projects.
 | Windows desktop | WebView2 and Vitul host APIs                                 | Local backend over HTTP/JSON-RPC                                                                     | `.msi` and, by default, NSIS `.exe`                              | Inherited workflows exercise some desktop code; app signing and distribution remain app-owner tasks.                                                                                                |
 | Android         | Android System WebView and Vitul host APIs                   | OpenTool router linked into the app process and called over native IPC; streams use a native channel | `.apk` or `.aab`                                                 | Existing mobile workflows exercise some runtime code. Validate app-specific OpenTool behavior on a device or emulator.                                                                              |
 | iOS             | WKWebView and Vitul host APIs                                | OpenTool router linked into the app process and called over native IPC; streams use a native channel | `.ipa`                                                           | Existing mobile workflows exercise some runtime code. Validate app-specific OpenTool behavior on a device or simulator.                                                                             |
+| [HarmonyOS mobile (`harmonyos`)](harmonyos.md), experimental | ArkWeb, ArkTS and a subset of host APIs | Message port and Node-API to in-process OpenTool, including streams | DevEco project, `.hap` for devices or `.app` for distribution | Configuration, generation, messaging and ARM64 native library builds. Hvigor packaging, signing, permissions and device behavior require platform verification. |
 | [WeChat mini programs (`mp-wechat`)](mp-wechat.md), experimental | Taro React and WeChat JS APIs | Local TypeScript OpenTool | `dist-mp-wechat/` project | Browser simulation, page navigation, subpackages, files and permission checks. Device verification and release require WeChat. |
 | [AgentOS mini programs (`mp-agentos`)](mp-agentos.md), experimental | AgentOS Mobile WebView and permission checks | AgentOS Web Bridge to QuickJS-NG | Shared Android/iOS `.agt` | Browser layout, packaging and pairing tests. App model registration, callbacks and revocation tested on Android and iOS simulators. Public distribution is pending. |
-| AgentOS ARM64   | AgentOS Shell's embedded Chromium-based WebView and host IPC | App process over HTTP/JSON-RPC on a Shell-assigned loopback port                                     | `.agt` using manifest v1                                         | Vitul CI builds the OpenTool example into a real ARM64 `.agt` and validates its manifest and contents. Host window, permission, and installation behavior also requires an AgentOS Shell smoke test. |
-| AgentOS x64     | Same AgentOS runtime contract                                | Same AgentOS runtime contract                                                                        | `.agt` using manifest v1                                         | CLI fixture tests cover x64 package manifests; the full application package smoke job runs on ARM64.                                                                                                             |
+| AgentOS ARM64/x64 | AgentOS Shell's embedded Chromium-based WebView and host IPC | App process over HTTP/JSON-RPC on a Shell-assigned loopback port | `.agt` using manifest v1 | CI builds the ARM64 OpenTool example and checks the package manifest and contents. CLI fixture tests cover x64 manifests. Both architectures still need window, permission and installation checks in AgentOS Shell. |
 
-Linux desktop is not currently part of Vitul's documented target matrix. The
-Tauri-derived source may have capabilities beyond the targets listed here;
+Vitul supports desktop apps on macOS and Windows. General-purpose Linux desktop
+apps are outside this scope. Docker builds AgentOS backends using `linux/arm64`
+for ARM64 and `linux/amd64` for x64.
+The Tauri-derived source may have capabilities beyond the targets listed here;
 those capabilities are not a Vitul support commitment.
 
 ## Choose capabilities by requirement
@@ -54,8 +56,9 @@ application behavior.
 Use the host API for operating-system actions such as window control, dialogs,
 clipboard, notifications, and sidecars. Put application business operations in
 an OpenTool backend. Desktop and AgentOS apps call that backend through
-HTTP/JSON-RPC. Android and iOS apps call the in-process OpenTool router through
-native IPC; this mobile transport does not start an HTTP server.
+HTTP/JSON-RPC. Android and iOS apps use native IPC. HarmonyOS (experimental)
+uses an ArkWeb message port and Node-API. All three mobile targets call OpenTool
+in the app process without starting an HTTP server.
 
 Vitul has its own supported configuration, Rust APIs, JavaScript APIs, and
 desktop tooling. Check each API and plugin against Vitul's examples and tests;
@@ -66,11 +69,17 @@ compatibility.
 
 Use the operating system's native toolchain for desktop builds. Android builds
 need Android Studio, the Android SDK/NDK, and the Rust Android target. iOS builds
-need macOS, Xcode, and the Rust iOS target. The AgentOS ARM64 and x64 packager
-uses Docker to build its Linux backend. See the root [README](../README.md) for
+need macOS, Xcode, and the Rust iOS target. Experimental HarmonyOS builds require
+the DevEco tools and the ARM64 OHOS Rust target. Device installation requires signing.
+The AgentOS ARM64/x64 packager uses Docker to build the backend. See the root [README](../README.md) for
 commands and package formats.
 
 ## What CI checks
+
+For experimental HarmonyOS support, the workflow below tests frontend messaging
+and runs `harmonyos init` and `harmonyos build --debug --no-bundle` on a fresh app.
+It checks the staged web assets and ARM64 Rust archive. HAP packaging, signing and
+installation need separate verification.
 
 The `Vitul AgentOS ARM64 package smoke` workflow builds the repository's OpenTool example
 with the Vitul CLI, then checks that the output is an ARM64 process app with a

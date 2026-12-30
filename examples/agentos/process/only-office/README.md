@@ -6,11 +6,11 @@ The package contains the Linux filesystem and runtime dependencies exported from
 
 ## Build
 
-Build for the AgentOS container architecture. On an Apple Silicon Mac targeting AgentOS ARM64:
+Match the AgentOS container architecture. This command builds an AgentOS ARM64 package on an Apple Silicon Mac.
 
     ONLYOFFICE_ARCH=arm64 ./examples/agentos/process/only-office/build.sh
 
-`ONLYOFFICE_ARCH=x64` builds Linux/AMD64. `ONLYOFFICE_PLATFORM=linux/arm64` and `ONLYOFFICE_PLATFORM=linux/amd64` are also accepted. Docker uses the local `onlyoffice/documentserver:9.4.0` image when available; otherwise the script loads the matching `.cache/documentserver-9.4.0-<arch>.tar` archive or pulls the official image.
+Set `ONLYOFFICE_ARCH=x64` to build for AgentOS x64. You can also set `ONLYOFFICE_PLATFORM` to the Docker image platform, `linux/arm64` for ARM64 or `linux/amd64` for x64. Docker uses the local `onlyoffice/documentserver:9.4.0` image when available; otherwise the script loads the matching `.cache/documentserver-9.4.0-<arch>.tar` archive or pulls the official image.
 
 The resulting package is written to `examples/agentos/process/only-office/dist/onlyoffice-docs-arm64.agt` or `onlyoffice-docs-x64.agt`. The build validates the bundle contents and checks that the final `.agt` remains below the 2 GiB upload limit with 16 MiB of headroom. Set `ONLYOFFICE_OUTPUT` to choose a different destination.
 
@@ -18,4 +18,4 @@ The resulting package is written to `examples/agentos/process/only-office/dist/o
 
 Install the `.agt` through Agent Store and open it. The app starts the complete ONLYOFFICE Docs service inside its sandbox, then opens the document workspace. Upload DOCX, XLSX, PPTX, OpenDocument, text, CSV, or PDF files to edit them. Each file is limited to 256 MiB. Documents, configuration, caches, and logs are kept under the app's persistent `DATA_DIR`.
 
-The package targets the Linux architecture selected at build time. It includes the official ONLYOFFICE Docs Community distribution and its notices; read [LICENSES.md](LICENSES.md) before redistributing it.
+The package targets the AgentOS architecture selected at build time. It includes the official ONLYOFFICE Docs Community distribution and its notices; read [LICENSES.md](LICENSES.md) before redistributing it.

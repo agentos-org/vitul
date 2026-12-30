@@ -21,7 +21,7 @@ pub fn run(args: &[OsString]) -> Result<()> {
       super::PackageAppType::RemoteWeb => "remote-web",
     }
   );
-  println!("Targets: {}", config.target_summary());
+  println!("Targets: {}", config.display_targets());
   match config.app.app_type {
     super::PackageAppType::Process => {
       println!(

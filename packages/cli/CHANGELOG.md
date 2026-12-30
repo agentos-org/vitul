@@ -1,5 +1,16 @@
 # Changelog
 
+## [5.3.0]
+
+### Features
+
+- Add experimental `vitul harmonyos init`, `dev` and `build` commands for
+  HarmonyOS 5+ ARM64 phones and tablets. The generated ArkWeb host calls the
+  in-process Rust OpenTool backend and forwards streaming events.
+- Use ARM64/x64 in platform labels and retain lowercase target IDs and filenames.
+- Fix Android and iOS template compilation for optional OpenTool stream channels.
+  See the [upgrade notes](../../docs/releases/v5.3.0.md).
+
 ## [5.2.0]
 
 ### Features
@@ -183,7 +194,7 @@
 
 ### New Features
 
-- Add generic AgentOS native process profile v1 packaging, validate its protocol constraints, and preserve the complete profile in generated ARM64 and x64 packages.
+- Add generic AgentOS native process profile v1 packaging, validate its protocol constraints, and preserve the complete profile in generated ARM64/x64 packages.
 - Require the native profile for native builds; mode-only legacy native configs are rejected.
 
 ## [3.1.0]

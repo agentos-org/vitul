@@ -12,7 +12,11 @@ Create an application with `vitul create my-app`, then use `vitul dev` and
 `vitul build --target agentos` from the project directory. New apps keep their
 desktop, mobile, and AgentOS settings in the root `vitul.conf.json`.
 
-Use `vitul create notes --template mp-wechat` for WeChat. Select
+For experimental [HarmonyOS mobile support](https://github.com/agentos-org/vitul/blob/main/docs/harmonyos.md),
+use CLI 5.3.0 or later. Run `vitul harmonyos init`, configure signing, then run `vitul harmonyos dev`
+or `vitul harmonyos build`.
+
+For experimental WeChat support, use `vitul create notes --template mp-wechat`. Select
 `--target mp-wechat` with `dev` and `build` for offline browser simulation and
 local project generation. See the [WeChat guide](https://github.com/agentos-org/vitul/blob/main/docs/mp-wechat.md).
 

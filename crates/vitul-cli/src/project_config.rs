@@ -31,6 +31,7 @@ pub fn write_runtime_config(root: &Path) -> Result<()> {
   object.remove("agentos");
   object.remove(crate::mp_agentos::CONFIG_KEY);
   object.remove(crate::mp_wechat::CONFIG_KEY);
+  object.remove(crate::harmonyos::CONFIG_KEY);
   object.remove("description");
   object.remove("nameZh");
   object.remove("descriptionZh");
@@ -478,6 +479,7 @@ mod tests {
         "backend": { "type": "opentool" },
         "mpAgentos": "ignored-invalid-settings",
         "mpWechat": "ignored-invalid-settings",
+        "harmonyos": "ignored-invalid-settings",
         "agentos": { "targets": ["agentos/arm64"] }
       }))
       .unwrap(),
@@ -499,6 +501,7 @@ mod tests {
     assert!(runtime.get("agentos").is_none());
     assert!(runtime.get("mpAgentos").is_none());
     assert!(runtime.get("mpWechat").is_none());
+    assert!(runtime.get("harmonyos").is_none());
   }
 
   #[test]

@@ -1,4 +1,5 @@
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
+import { invokeHarmonyOS, isHarmonyOS } from "./harmonyos";
 
 type JsonRpcResponse<T> = {
   jsonrpc: "2.0";
@@ -15,11 +16,11 @@ export type OpenToolStreamEvent<T> =
 type Transport = "http" | "ipc";
 
 export class OpenToolError extends Error {
-  constructor(
-    readonly code: number,
-    message: string,
-  ) {
+  readonly code: number;
+
+  constructor(code: number, message: string) {
     super(message);
+    this.code = code;
     this.name = "OpenToolError";
   }
 }
@@ -119,6 +120,7 @@ function readJsonRpcResponse<T>(value: unknown, id: string): JsonRpcResponse<T> 
 }
 
 export async function getOpenToolVersion<T = unknown>(): Promise<T> {
+  if (isHarmonyOS) return invokeHarmonyOS<T>("opentool", { operation: "version" });
   if ((await getTransport()) === "ipc") {
     return invoke<T>("opentool_ipc", { operation: "version" });
   }
@@ -126,6 +128,7 @@ export async function getOpenToolVersion<T = unknown>(): Promise<T> {
 }
 
 export async function loadOpenTool<T = unknown>(): Promise<T> {
+  if (isHarmonyOS) return invokeHarmonyOS<T>("opentool", { operation: "load" });
   if ((await getTransport()) === "ipc") {
     return invoke<T>("opentool_ipc", { operation: "load" });
   }
@@ -137,9 +140,11 @@ export async function callOpenTool<T>(
   params: Record<string, unknown>,
 ): Promise<T> {
   const request = createRequest(method, params);
-  const response =
-    (await getTransport()) === "ipc"
-      ? await invoke<unknown>("opentool_ipc", { operation: "call", request })
+  const payload = { operation: "call", request };
+  const response = isHarmonyOS
+    ? await invokeHarmonyOS("opentool", payload)
+    : (await getTransport()) === "ipc"
+      ? await invoke<unknown>("opentool_ipc", payload)
       : await requestHttp("call", request);
   return readJsonRpcResponse<T>(response, request.id).result as T;
 }
@@ -171,6 +176,9 @@ export async function streamCallOpenTool<T>(
     }
   };
 
+  if (isHarmonyOS) {
+    return invokeHarmonyOS<void>("opentool", { operation: "streamCall", request }, handleEvent);
+  }
   if ((await getTransport()) === "ipc") {
     const channel = new Channel<OpenToolIpcEvent>();
     // The invocation can finish before the final channel message arrives.

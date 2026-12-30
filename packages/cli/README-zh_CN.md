@@ -12,13 +12,20 @@ Vitul CLI 面向用户提供 `vitul` 命令。它负责运行 Vitul 应用生命
 AgentOS 和微信小程序预览分别从 `1522` 和 `1523` 开始寻找空闲端口。若要固定预览端口，使用
 `vitul dev --target mp-agentos --port 1522`。
 
-## 微信小程序
+## 鸿蒙原生应用（实验性支持）
+
+[CLI 5.3](../../docs/releases/v5.3.0-zh_CN.md) 新增鸿蒙命令。
+在普通应用项目中运行 `vitul harmonyos init` 生成 DevEco 工程。使用
+`vitul harmonyos dev` 部署到已授权的设备，使用 `vitul harmonyos build` 构建 HAP。
+参阅[源码使用和验证范围](../../docs/harmonyos-zh_CN.md)。
+
+## 微信小程序（实验性支持）
 
 使用 `vitul create notes --template mp-wechat` 创建项目，随后运行 `dev` 或 `build` 时
 指定 `--target mp-wechat`。配合 `@litevar/vitul-mp` 可以在无账号环境预览并生成
 微信工程。参阅[微信开发指南](../../docs/mp-wechat-zh_CN.md)。
 
-## AgentOS 小程序
+## AgentOS 小程序（实验性支持）
 
 使用 `vitul create notes --template mp-agentos` 创建小程序，随后对 `dev`
 和 `build` 显式指定 `--target mp-agentos`。需要 Node.js 22.12+ 和

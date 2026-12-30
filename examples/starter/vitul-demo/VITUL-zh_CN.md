@@ -41,7 +41,7 @@ Android SDK 工具链；iOS 需要 macOS 和 Xcode。
 vitul dev 会先使用操作系统分配的 loopback 端口启动 Rust OpenTool 后端，再打开
 桌面应用。Vite 开发服务器会把 /opentool 请求转发给后端。
 
-可安装的 AgentOS `.agt` 包使用 manifest v1，支持 ARM64 和 x64。OpenTool 使用独立的
+可安装的 AgentOS `.agt` 包使用 manifest v1，支持 ARM64/x64。OpenTool 使用独立的
 `rpc.version: 2` 绑定版本。项目根目录 `vitul.conf.json` 统一保存桌面、移动和 AgentOS
 设置。使用 Docker 构建声明的两个架构：
 

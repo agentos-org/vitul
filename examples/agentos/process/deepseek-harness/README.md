@@ -1,10 +1,11 @@
 # DeepSeek Harness for AgentOS
 
-This example packages DeepSeek Harness (`dsh`) as a Linux AgentOS process app. It uses the upstream Web profile and a Linux single-file executable built by the upstream repository's Python runtime build pipeline. The copied package contains the executable and its required runtime sidecars, not a second copy of the upstream source tree.
+This example packages DeepSeek Harness (`dsh`) as an AgentOS process app. It uses the upstream Web profile and a Linux single-file executable built by the upstream repository's Python runtime build pipeline. The copied package contains the executable and its required runtime sidecars, not a second copy of the upstream source tree.
 
 The AgentOS container image ships an older Node.js version than DSH supports, so the package includes the matching Node 24 executable, Python runtime, Office dependencies, and ripgrep output from that pipeline. The package includes the PNG app icon used by AgentOS. A small local proxy preserves the upstream browser-session authentication: it privately captures the launch token from DSH startup output, completes the initial 303 cookie exchange internally, and keeps the signed session cookie in process memory. Since WebShell does not forward browser cookies to process apps, the proxy attaches that cookie to subsequent API and WebSocket requests. When AgentOS supplies `AGENTOS_APP_PUBLIC_URL`, the proxy marks the authenticated workspace page so DSH's model settings use their Host-backed store, and the build includes plugin SVG metadata assets in the executable. The launch token is not printed to AgentOS logs.
 
-Build one Linux architecture from the Vitul repository root:
+From the Vitul repository root, run the first command for AgentOS ARM64 or the second for AgentOS x64.
+The platform value selects the Docker build environment.
 
 ```sh
 DSH_PLATFORM=linux/arm64 ./examples/agentos/process/deepseek-harness/build.sh

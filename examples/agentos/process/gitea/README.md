@@ -21,7 +21,8 @@ The upstream executable is not patched. Gitea binaries include the web assets
 and SQLite support. The build script verifies the official binary SHA-256 for
 each supported architecture before packaging it.
 
-Build one Linux architecture at a time:
+Run the first command for AgentOS ARM64 or the second for AgentOS x64.
+The platform value selects the Docker build environment.
 
 ~~~sh
 GITEA_PLATFORM=linux/arm64 ./examples/agentos/process/gitea/build.sh

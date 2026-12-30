@@ -115,12 +115,11 @@ Set `server.hmr.port` separately for device development.
 - Desktop builds produce native packages: by default macOS builds an `.app`
   bundle and `.dmg` image; Windows builds `.msi` and NSIS `.exe` installers.
   Set `bundle.targets` in the root `vitul.conf.json` to choose desktop formats.
-- `vitul build --target agentos/arm64` builds the web assets and ARM64 Linux
-  backend in Docker, then writes an AgentOS `.agt` archive to `dist/`.
-- `vitul build --target agentos/x64` builds the x64 Linux backend and package.
-- Installable AgentOS `.agt` packages use manifest v1 and support ARM64 and
-  x64. OpenTool uses the
-  separate `rpc.version: 2` binding.
+- `vitul build --target agentos/arm64` builds the web assets and uses Docker
+  to build the AgentOS ARM64 backend. It writes the `.agt` package to `dist/`.
+- `vitul build --target agentos/x64` builds the AgentOS x64 backend and package.
+- Installable AgentOS `.agt` packages use manifest v1 and support ARM64/x64.
+  OpenTool uses the separate `rpc.version: 2` binding.
 
 The preset uses Tailwind CSS 4 through the official Vite plugin. Generated iOS
 apps target iOS 26.0, which provides a modern WebView baseline for the starter.
@@ -140,6 +139,16 @@ Set `bundle.icon` in the root `vitul.conf.json` to a PNG or SVG asset to
 include it in the AgentOS package as `icon.png` or `icon.svg`.
 Running `vitul icon app-icon.png` also generates the macOS ICNS. Use
 `--macos-mode passthrough` for an image that already has its macOS layout.
+
+## HarmonyOS mobile (experimental)
+
+ARM64 phones and tablets running HarmonyOS 5+ use ArkWeb. Run `pnpm vitul harmonyos init`
+to generate `src-vitul/gen/harmonyos/`. Run `rustup target add aarch64-unknown-linux-ohos`,
+configure the DevEco tools and set up signing. `pnpm vitul harmonyos dev` builds and
+launches once. `pnpm vitul harmonyos build` produces a HAP. Add `--app` for an App Pack.
+`src/harmonyos.ts` connects the message port. Continue using `src/opentool.ts` for
+business calls. Some desktop operations are unavailable. Verify packaging, permissions
+and behavior on the target device. See the [HarmonyOS guide](https://github.com/agentos-org/vitul/blob/main/docs/harmonyos.md).
 
 ## Application APIs
 

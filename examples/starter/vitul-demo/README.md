@@ -49,6 +49,10 @@ For mobile development and builds, run:
     pnpm vitul ios dev
     pnpm vitul ios build
 
+[HarmonyOS mobile (experimental)](../../../docs/harmonyos.md) uses the same `greet`
+form. Run `pnpm vitul harmonyos init`, set up signing, then use `pnpm vitul harmonyos dev`
+or `pnpm vitul harmonyos build`. Maximize and fullscreen are disabled on this target.
+
 Android builds can produce `.apk` or `.aab` packages; iOS builds produce an
 `.ipa` package. Android builds require the Android SDK toolchain. iOS builds
 require macOS and Xcode.
@@ -63,7 +67,7 @@ Vitul dev starts the Rust OpenTool backend on an operating-system-assigned
 loopback port before opening the desktop app. The Vite development server
 proxies /opentool to that backend.
 
-Installable AgentOS `.agt` packages use manifest v1 and support ARM64 and x64.
+Installable AgentOS `.agt` packages use manifest v1 and support ARM64/x64.
 OpenTool uses the separate `rpc.version: 2` binding. The project-root
 `vitul.conf.json` selects desktop, mobile, and AgentOS settings, including the
 title bar layout, container port, and requested host permissions. This example

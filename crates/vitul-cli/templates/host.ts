@@ -1,3 +1,5 @@
+import { invokeHarmonyOS, isHarmonyOS } from "./harmonyos";
+
 export type HostFileFilter = { name: string; extensions: string[] };
 
 export type HostSidecar = {
@@ -6,7 +8,7 @@ export type HostSidecar = {
 };
 
 export interface HostProvider {
-  readonly platform: "native" | "agentos" | "browser";
+  readonly platform: "native" | "agentos" | "harmonyos" | "browser";
   window: {
     minimize(): Promise<void>;
     maximize(): Promise<void>;
@@ -69,7 +71,8 @@ declare global {
 }
 
 export async function createHostProvider(): Promise<HostProvider> {
-  if (window.agentos?.host) return new AgentOSHostProvider(window.agentos.host);
+  if (isHarmonyOS) return new BridgedHostProvider("harmonyos", { invoke: invokeHarmonyOS });
+  if (window.agentos?.host) return new BridgedHostProvider("agentos", window.agentos.host);
   if (window.__TAURI_INTERNALS__) {
     const { DesktopHostProvider } = await import("./desktop-host");
     return new DesktopHostProvider();
@@ -77,10 +80,14 @@ export async function createHostProvider(): Promise<HostProvider> {
   return new BrowserHostProvider();
 }
 
-class AgentOSHostProvider implements HostProvider {
-  readonly platform = "agentos" as const;
+class BridgedHostProvider implements HostProvider {
+  readonly platform: "agentos" | "harmonyos";
+  private readonly bridge: AgentOSHostBridge;
 
-  constructor(private readonly bridge: AgentOSHostBridge) {}
+  constructor(platform: "agentos" | "harmonyos", bridge: AgentOSHostBridge) {
+    this.platform = platform;
+    this.bridge = bridge;
+  }
 
   window = {
     minimize: () => this.bridge.invoke<void>("window.minimize"),
@@ -117,6 +124,7 @@ class AgentOSHostProvider implements HostProvider {
 
   sidecar = {
     spawn: async (name: string, args: string[] = []): Promise<HostSidecar> => {
+      if (this.platform === "harmonyos") throw new Error("Sidecars are unavailable on HarmonyOS.");
       const started = await this.bridge.invoke<{
         processId?: unknown;
         pid?: unknown;

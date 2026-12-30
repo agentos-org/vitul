@@ -44,6 +44,10 @@ overlay 布局，并使用基于 Chromium 的嵌入式 WebView 显示同一份�
     pnpm vitul ios dev
     pnpm vitul ios build
 
+[鸿蒙原生应用（实验性支持）](../../../docs/harmonyos-zh_CN.md) 沿用同一个 `greet` 表单。
+运行 `pnpm vitul harmonyos init`，配置签名后运行 `pnpm vitul harmonyos dev`
+或 `pnpm vitul harmonyos build`。示例在鸿蒙端禁用最大化和全屏按钮。
+
 Android 构建可生成 `.apk` 或 `.aab`；iOS 构建生成 `.ipa`。Android 需要
 Android SDK 工具链；iOS 需要 macOS 和 Xcode。
 
@@ -55,7 +59,7 @@ Android SDK 工具链；iOS 需要 macOS 和 Xcode。
 vitul dev 会先使用操作系统分配的 loopback 端口启动 Rust OpenTool 后端，再打开
 桌面应用。Vite 开发服务器会把 /opentool 请求转发给后端。
 
-可安装的 AgentOS `.agt` 包使用 manifest v1，支持 ARM64 和 x64。OpenTool 使用独立的
+可安装的 AgentOS `.agt` 包使用 manifest v1，支持 ARM64/x64。OpenTool 使用独立的
 `rpc.version: 2` 绑定版本。项目根目录 `vitul.conf.json` 统一设置桌面、移动和 AgentOS
 选项，包括标题栏布局、容器端口和宿主权限。本示例请求 `overlay`、默认容器端口
 `9627` 和 `native.window-control`。AgentOS 会分配 loopback 宿主端口并映射到容器端口；

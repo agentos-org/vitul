@@ -32,6 +32,7 @@ case "$GITEA_PLATFORM" in
     exit 1
     ;;
 esac
+ARCH_LABEL="${APP_ARCH/arm64/ARM64}"
 
 GITEA_CACHE_DIR="${GITEA_CACHE_DIR:-$SCRIPT_DIR/.cache}"
 GITEA_BINARY="${GITEA_BINARY:-$GITEA_CACHE_DIR/gitea-$GITEA_VERSION-linux-$UPSTREAM_ARCH}"
@@ -63,7 +64,7 @@ mkdir -p "$GITEA_CACHE_DIR"
 if [[ ! -s "$GITEA_BINARY" ]]; then
   DOWNLOAD="$GITEA_BINARY.download"
   rm -f "$DOWNLOAD"
-  echo "==> Download official Gitea $GITEA_VERSION ($GITEA_PLATFORM)"
+  echo "==> Download official Gitea $GITEA_VERSION for AgentOS $ARCH_LABEL"
   CURL_ARGS=(curl -fL --retry 3 --retry-delay 2 --retry-all-errors --connect-timeout 30)
   if [[ "$GITEA_CURL_DIRECT" == "true" ]]; then
     CURL_ARGS+=(--noproxy '*')
@@ -86,7 +87,7 @@ PACKAGE_DIR="$BUILD_DIR/package"
 GIT_ROOT="$BUILD_DIR/git"
 mkdir -p "$PACKAGE_DIR" "$GIT_ROOT"
 
-echo "==> Bundle Git and its runtime libraries ($GITEA_PLATFORM)"
+echo "==> Bundle Git and its runtime libraries for AgentOS $ARCH_LABEL"
 if [[ -x "$GIT_RUNTIME_CACHE_DIR/usr/bin/git" && -d "$GIT_RUNTIME_CACHE_DIR/usr/lib/git-core" ]]; then
   echo "    Reuse $GIT_RUNTIME_CACHE_DIR"
   cp -R "$GIT_RUNTIME_CACHE_DIR/." "$GIT_ROOT/"
@@ -131,7 +132,7 @@ cp "$GITEA_BINARY" "$PACKAGE_DIR/gitea"
 chmod 0755 "$PACKAGE_DIR/gitea"
 cp "$SCRIPT_DIR/start.sh" "$PACKAGE_DIR/start.sh"
 chmod 0755 "$PACKAGE_DIR/start.sh"
-echo "==> Build AgentOS tray helper ($TRAY_ARCH)"
+echo "==> Build tray helper for AgentOS $ARCH_LABEL"
 GOOS=linux GOARCH="$TRAY_ARCH" CGO_ENABLED=0 \
   go build -trimpath -ldflags="-s -w" -o "$PACKAGE_DIR/tray" "$SCRIPT_DIR/tray.go"
 chmod 0755 "$PACKAGE_DIR/tray"

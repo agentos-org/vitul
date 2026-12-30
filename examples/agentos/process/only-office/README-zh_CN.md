@@ -6,11 +6,11 @@
 
 ## 构建
 
-构建架构必须与 AgentOS 容器架构一致。Apple Silicon 开发机上构建 Linux/ARM64：
+构建架构必须与 AgentOS 容器架构一致。下面的命令在 Apple Silicon 开发机上构建 AgentOS ARM64 包。
 
     ONLYOFFICE_ARCH=arm64 ./examples/agentos/process/only-office/build.sh
 
-`ONLYOFFICE_ARCH=x64` 构建 Linux/AMD64；也可以设置 `ONLYOFFICE_PLATFORM=linux/arm64` 或 `linux/amd64`。Docker 优先使用本地 `onlyoffice/documentserver:9.4.0` 镜像；本地没有时，脚本会加载对应的 `.cache/documentserver-9.4.0-<arch>.tar`，或拉取官方镜像。
+设置 `ONLYOFFICE_ARCH=x64` 可构建 AgentOS x64 包。也可用 `ONLYOFFICE_PLATFORM` 选择 Docker 镜像平台，ARM64 对应 `linux/arm64`，x64 对应 `linux/amd64`。Docker 优先使用本地 `onlyoffice/documentserver:9.4.0` 镜像；本地没有时，脚本会加载对应的 `.cache/documentserver-9.4.0-<arch>.tar`，或拉取官方镜像。
 
 构建产物位于 `examples/agentos/process/only-office/dist/onlyoffice-docs-arm64.agt` 或 `onlyoffice-docs-x64.agt`。构建脚本会检查包内文件，并确保 `.agt` 比 2 GiB 上传上限至少小 16 MiB。可通过 `ONLYOFFICE_OUTPUT` 指定其他输出路径。
 
@@ -18,4 +18,4 @@
 
 通过 Agent Store 安装 `.agt` 并打开。应用会先在沙盒内启动完整 ONLYOFFICE Docs 服务，再显示文档工作区。上传 DOCX、XLSX、PPTX、OpenDocument、文本、CSV 或 PDF 文件即可编辑；单个文件上限为 256 MiB。文档、配置、缓存和日志保存在应用持久化的 `DATA_DIR`。
 
-`.agt` 只适用于构建时选择的 Linux 架构。包内包含官方 ONLYOFFICE Docs Community 发行内容及其许可声明；再分发前请阅读 [LICENSES.md](LICENSES.md)。
+`.agt` 只适用于构建时选择的 AgentOS 架构。包内包含官方 ONLYOFFICE Docs Community 发行内容及其许可声明；再分发前请阅读 [LICENSES.md](LICENSES.md)。

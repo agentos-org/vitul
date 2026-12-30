@@ -137,6 +137,25 @@ describe('[CLI] @litevar/vitul-cli', () => {
         expect(packageJson.packageManager).toBe('pnpm@12.4.2')
         expect(packageJson.scripts.vitul).toBe('vitul')
         expect(existsSync(resolve(projectRoot, 'src/App.tsx'))).toBe(true)
+        expect(existsSync(resolve(projectRoot, 'src/harmonyos.ts'))).toBe(true)
+        // Exercise the native binding downloaded by the release job. The
+        // wrapper can report the new version even if its binding is stale.
+        const harmony = spawnSync(
+          process.execPath,
+          [resolve(__dirname, '../vitul.js'), 'harmonyos', 'init'],
+          { cwd: projectRoot, encoding: 'utf8' }
+        )
+        if (harmony.error) throw harmony.error
+        expect(harmony.status, harmony.stderr).toBe(0)
+        const harmonyRoot = resolve(projectRoot, 'src-vitul/gen/harmonyos')
+        for (const file of [
+          'entry/src/main/module.json5',
+          'entry/src/main/ets/pages/Index.ets',
+          'entry/src/main/cpp/bridge.cpp',
+          'rust/src/mobile.rs'
+        ]) {
+          expect(existsSync(resolve(harmonyRoot, file)), file).toBe(true)
+        }
         expect(cargoToml).toContain(`name = "${packageJson.name}"`)
         expect(existsSync(resolve(projectRoot, 'backend/Cargo.toml'))).toBe(
           true

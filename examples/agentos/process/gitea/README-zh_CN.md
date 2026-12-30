@@ -15,7 +15,8 @@ Gitea 1.26.4 尚未包含的安全修复；上游将不高于 1.26.4 的版本�
 的受影响版本。打包过程不会修改上游可执行文件。Gitea 官方二进制已经包含网页资源和
 SQLite 支持；构建脚本会在打包前核对各架构对应的官方 SHA-256。
 
-一次构建一个 Linux 架构：
+第一条命令构建 AgentOS ARM64 包，第二条构建 AgentOS x64 包。
+平台参数用于选择 Docker 构建环境。
 
 ~~~sh
 GITEA_PLATFORM=linux/arm64 ./examples/agentos/process/gitea/build.sh

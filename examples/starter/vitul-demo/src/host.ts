@@ -1,4 +1,6 @@
-export type HostPlatform = 'native' | 'agentos' | 'browser'
+import { invokeHarmonyOS, isHarmonyOS } from './harmonyos'
+
+export type HostPlatform = 'native' | 'agentos' | 'harmonyos' | 'browser'
 export type HostLocale = 'zh-CN' | 'en-US'
 export type HostAppearance = 'system' | 'light' | 'dark'
 export type WindowState =
@@ -53,6 +55,7 @@ declare global {
 }
 
 export async function createHostProvider(): Promise<HostProvider> {
+  if (isHarmonyOS) return new HarmonyOSHostProvider()
   if (window.agentos?.host) return new AgentOSHostProvider(window.agentos.host)
   if (window.__TAURI_INTERNALS__) {
     const { DesktopHostProvider } = await import('./desktop-host')
@@ -81,6 +84,25 @@ export abstract class ObservableHostProvider implements HostProvider {
   }
 
   abstract window: HostProvider['window']
+}
+
+class HarmonyOSHostProvider extends ObservableHostProvider {
+  readonly platform = 'harmonyos' as const
+
+  constructor() {
+    super()
+  }
+
+  window = {
+    minimize: () => invokeHarmonyOS<void>('window.minimize'),
+    maximize: () => invokeHarmonyOS<void>('window.maximize'),
+    restore: () => invokeHarmonyOS<void>('window.unmaximize'),
+    setFullscreen: (enabled: boolean) =>
+      invokeHarmonyOS<void>('window.setFullscreen', { enabled }),
+    close: () => invokeHarmonyOS<void>('window.close'),
+    isMaximized: async () => false,
+    isFullscreen: async () => false
+  }
 }
 
 class AgentOSHostProvider extends ObservableHostProvider {

@@ -2,9 +2,9 @@
 
 [English](README.md)
 
-[GitHub 仓库](https://github.com/agentos-org/vitul) · [平台支持范围](docs/SUPPORT-zh_CN.md) · [维护与发布规则](docs/MAINTENANCE-zh_CN.md) · [CLI 5.2 更新](docs/releases/v5.2.0-zh_CN.md) · [从 CLI 4 升级](docs/releases/v5.0.0-zh_CN.md)
+[GitHub 仓库](https://github.com/agentos-org/vitul) · [平台支持范围](docs/SUPPORT-zh_CN.md) · [维护与发布规则](docs/MAINTENANCE-zh_CN.md) · [CLI 5.3 更新](docs/releases/v5.3.0-zh_CN.md) · [从 CLI 4 升级](docs/releases/v5.0.0-zh_CN.md)
 
-Vitul 是一套以 OpenTool 为核心的应用开发工具链。macOS、Windows、Android 和 iOS 应用使用系统 WebView；AgentOS 应用使用基于 Chromium 的嵌入式 WebView。
+Vitul 是一套以 OpenTool 为核心的应用开发工具链。macOS、Windows、Android 和 iOS 应用使用系统 WebView；AgentOS 应用使用基于 Chromium 的嵌入式 WebView。鸿蒙原生应用使用 ArkWeb，目前为**实验性支持**。
 
 ## 从用户需求开始
 
@@ -31,11 +31,21 @@ Vitul 是一套以 OpenTool 为核心的应用开发工具链。macOS、Windows�
 | ---------------- | ------------------------------ | ------------- | ---------------------------------------------------------------------- |
 | macOS 和 Windows | 系统 WebView                   | 平台宿主 IPC  | 基于 HTTP/JSON-RPC 的 OpenTool                                         |
 | Android 和 iOS   | 系统 WebView                   | Tauri IPC     | 通过 Tauri IPC 传递 OpenTool JSON-RPC；`streamCall` 使用 Tauri Channel |
-| 微信小程序 | Taro React 与微信组件 | 微信 JS API | 可选 TypeScript OpenTool，在微信逻辑层运行 |
-| AgentOS 小程序 | Flutter 系统 WebView | AgentOS Web Bridge | 可选 TypeScript OpenTool，运行在 QuickJS-NG |
+| [鸿蒙（实验性支持）](docs/harmonyos-zh_CN.md) | ArkWeb | ArkTS 消息端口 | 通过 Node-API 调用进程内 Rust OpenTool，支持流式事件 |
+| [微信小程序（实验性支持）](docs/mp-wechat-zh_CN.md) | Taro React 与微信组件 | 微信 JS API | 可选 TypeScript OpenTool，在微信逻辑层运行 |
+| [AgentOS 小程序（实验性支持）](docs/mp-agentos-zh_CN.md) | Flutter 系统 WebView | AgentOS Web Bridge | 可选 TypeScript OpenTool，运行在 QuickJS-NG |
 | AgentOS          | 基于 Chromium 的嵌入式 WebView | 宿主 IPC 桥接 | 基于 HTTP/JSON-RPC 的 OpenTool                                         |
 
+Vitul 的桌面应用目标为 macOS 和 Windows。普通 Linux 桌面不在支持范围内。
+
 业务操作放在 OpenTool 后端中。窗口控制、对话框、剪贴板、通知等操作通过宿主 API 桥接执行。
+
+## 鸿蒙原生应用（实验性支持）
+
+使用 `@litevar/vitul-cli` 5.3.0 或更高版本。运行 `pnpm vitul harmonyos init` 生成 DevEco 工程，
+配置签名后用 `pnpm vitul harmonyos dev` 构建并部署至 ARM64 设备。
+`pnpm vitul harmonyos build` 生成 HAP，加 `--app` 生成 App Pack。
+详见[鸿蒙开发指南](docs/harmonyos-zh_CN.md)中的安装、迁移和验证范围。
 
 ## 一个 SDK 开发两种小程序
 
@@ -44,7 +54,7 @@ Vitul 是一套以 OpenTool 为核心的应用开发工具链。macOS、Windows�
 `mpWechat.opentool.entry` 指向同一文件，按平台分别配置页面、权限和网络域名。
 以[随手记](examples/mp/)为例，切换 `--target` 即可切换适配器。
 
-## 微信小程序
+## 微信小程序（实验性支持）
 
 用 `vitul create field-notes --template mp-wechat` 创建微信项目，或在已有 v2 项目中
 新增 `mpWechat` 配置和 `@litevar/vitul-mp` 依赖。
@@ -59,7 +69,7 @@ pnpm --filter vitul-notes run dev:all
 pnpm --filter vitul-notes run build:all
 ```
 
-## AgentOS 小程序
+## AgentOS 小程序（实验性支持）
 
 用 `vitul create field-notes --template mp-agentos` 显式创建小程序。
 默认模板继续使用 Rust 后端。已有 v2 项目可按需添加 `mpAgentos` 配置和
@@ -85,7 +95,7 @@ Vitul 是一套独立维护、源自 [Tauri 2 上游源码仓库](https://github
 | 命令行       | `tauri`、`cargo tauri`                                  | `vitul`、`cargo vitul`                                                                                   |
 | 项目配置路径 | `src-tauri/tauri.conf.json`                             | 项目根目录的 `vitul.conf.json`                                                                           |
 | 前端调用     | 通常通过 IPC 命令处理宿主和应用操作                     | 宿主 IPC 处理系统操作；OpenTool JSON-RPC 处理业务操作                                                    |
-| 构建目标     | Linux、macOS、Windows 桌面应用；Android 和 iOS 移动应用 | macOS/Windows 桌面应用、Android/iOS 移动应用，以及 manifest 架构支持 ARM64 和 x64 的 AgentOS `.agt` 应用 |
+| 构建目标     | Linux、macOS、Windows 桌面应用；Android 和 iOS 移动应用 | macOS/Windows 桌面应用、Android/iOS 移动应用、鸿蒙移动应用（实验性支持），以及 AgentOS ARM64/x64 的 `.agt` 应用 |
 | API 与插件   | Tauri API 及其插件生态                                  | 以 Vitul 自身支持范围为准；共享源码不代表兼容 Tauri 功能或插件                                           |
 
 你已有的 Rust、WebView、窗口、权限、打包和 CLI 使用习惯都可以沿用。使用 `vitul create` 或 `pnpm create vitul-app` 创建新应用。Vitul 使用自己的项目格式，不会导入或自动转换已有的 Tauri 项目。Android 和 iOS 使用系统 WebView 与 Tauri IPC；Vitul 通过 IPC 传递 OpenTool 请求格式，并使用 Tauri Channel 传递流事件。移动后端链接进 App，在原生进程内运行。移动构建需要对应的平台工具链，iOS 构建需要 macOS 和 Xcode。详见 [Tauri 移动端前置要求](https://v2.tauri.app/start/prerequisites/)。
@@ -155,9 +165,10 @@ pnpm vitul dev
 
 | 目标平台               | 命令                                                                                                                   | 运行时与构建产物                                                                                                       | 构建条件                                                                                                                                    |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| AgentOS（ARM64 / x64） | `pnpm vitul build --target agentos`                                                                                    | 使用 AgentOS 内嵌的 Chromium WebView；v1 `.agt` manifest 支持 ARM64 和 x64。Shell 启动时为后端分配动态 loopback 端口。 | Docker 会为每个已声明的 Linux 架构构建 Rust 后端。                                                                                          |
+| AgentOS ARM64/x64      | `pnpm vitul build --target agentos`                                                                                    | 使用 AgentOS 内嵌的 Chromium WebView，生成带 v1 manifest 的 `.agt` 包。Shell 启动时为后端分配动态 loopback 端口。 | Docker 按声明的 AgentOS 架构构建 Rust 后端。                                                                                          |
 | Android                | 开发：`pnpm vitul android dev`<br>APK：`pnpm vitul android build --apk`<br>Play 商店：`pnpm vitul android build --aab` | 使用系统 Android WebView；生成 `.apk` 或 `.aab`。OpenTool 后端运行在 App 进程内，通过 Tauri IPC 通信。                 | 需要 Android Studio、Android SDK/NDK 和 Android Rust target。                                                                               |
 | iOS                    | 开发：`pnpm vitul ios dev`<br>构建：`pnpm vitul ios build`                                                             | 使用系统 WKWebView；生成 `.ipa`。OpenTool 后端运行在 App 进程内，通过 Tauri IPC 通信。                                 | 需要 macOS、Xcode 和 iOS Rust target。                                                                                                      |
+| [鸿蒙（实验性支持）](docs/harmonyos-zh_CN.md) | `pnpm vitul harmonyos init`、`dev`、`build` | ArkWeb 和进程内 OpenTool，生成 `.hap` 或 `.app`。 | HarmonyOS 5+ ARM64、DevEco 工具链、Rust OHOS 目标，设备安装需签名。 |
 | Windows                | 开发：`pnpm vitul dev`<br>构建：`pnpm vitul build`                                                                     | 使用系统 WebView2；默认生成 `.msi` 安装包和 NSIS `.exe` 安装程序。                                                     | 在 Windows 上构建；需要 Rust MSVC 工具链、Node.js/pnpm、Visual Studio C++ Build Tools（“使用 C++ 的桌面开发”工作负载）和 WebView2 Runtime。 |
 | macOS                  | 开发：`pnpm vitul dev`<br>构建：`pnpm vitul build`                                                                     | 使用系统 WebView；默认生成 `.app` 应用包和 `.dmg` 磁盘映像。                                                           | 在 macOS 上构建；需要 Rust、Node.js/pnpm 和 Xcode Command Line Tools（`xcode-select --install`）。                                          |
 
@@ -168,8 +179,8 @@ Vitul 在根目录的 `vitul.conf.json` 中统一配置桌面、移动和 AgentO
 `vitul.conf.json`。
 
 AgentOS process 应用在 `agentos.build` 和 `agentos.run` 中声明构建步骤、产物和启动方式；
-执行 `vitul agentos validate` 检查配置，再运行 `vitul build --target agentos`。process 包
-支持 Linux ARM64 和 x64；remote-web 应用通过 `agentos.type: "remote-web"` 和 HTTPS
+执行 `vitul agentos validate` 检查配置，再运行 `vitul build --target agentos`。
+进程应用支持 AgentOS ARM64/x64。remote-web 应用通过 `agentos.type: "remote-web"` 和 HTTPS
 `agentos.web.url` 配置，生成与架构无关的 URL 包。AgentOS `.agt` 使用 manifest v1；AgentOS
 会将动态分配的 loopback 宿主端口映射到 `agentos.run.port` 指定的容器内端口（默认 `9627`）。
 

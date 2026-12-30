@@ -41,6 +41,7 @@ case "$ONLYOFFICE_ARCH" in
     ;;
   *) fail "ONLYOFFICE_ARCH must be arm64 or x64" ;;
 esac
+ARCH_LABEL="${APP_ARCH/arm64/ARM64}"
 
 if [[ -n "$ONLYOFFICE_PLATFORM" && "$ONLYOFFICE_PLATFORM" != "$PLATFORM" ]]; then
   fail "ONLYOFFICE_ARCH=$ONLYOFFICE_ARCH conflicts with ONLYOFFICE_PLATFORM=$ONLYOFFICE_PLATFORM"
@@ -61,7 +62,7 @@ if ! docker image inspect "$ONLYOFFICE_IMAGE" >/dev/null 2>&1; then
     echo "==> Load cached official image archive $CACHE_ARCHIVE"
     docker load -i "$CACHE_ARCHIVE"
   else
-    echo "==> Pull official ONLYOFFICE Docs Community image $ONLYOFFICE_IMAGE ($PLATFORM)"
+    echo "==> Pull official ONLYOFFICE Docs Community image $ONLYOFFICE_IMAGE for AgentOS $ARCH_LABEL"
     docker pull --platform "$PLATFORM" "$ONLYOFFICE_IMAGE"
   fi
 fi
@@ -98,7 +99,7 @@ docker start -a "$CONTAINER_ID"
 GENERATOR_STATUS="$(docker wait "$CONTAINER_ID")"
 [[ "$GENERATOR_STATUS" == "0" ]] || fail "ONLYOFFICE asset generation exited with status $GENERATOR_STATUS"
 
-echo "==> Export $ONLYOFFICE_IMAGE ($PLATFORM) into the AgentOS package"
+echo "==> Export $ONLYOFFICE_IMAGE into the AgentOS $ARCH_LABEL package"
 docker export "$CONTAINER_ID" | python3 "$SCRIPT_DIR/extract-rootfs.py" - "$PACKAGE_DIR/deps"
 [[ -s "$PACKAGE_DIR/deps/var/www/onlyoffice/documentserver/sdkjs/common/AllFonts.js" ]] || fail "generated editor asset sdkjs/common/AllFonts.js is missing"
 [[ -s "$PACKAGE_DIR/deps/var/www/onlyoffice/documentserver/server/FileConverter/bin/AllFonts.js" ]] || fail "generated converter asset server/FileConverter/bin/AllFonts.js is missing"

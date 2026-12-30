@@ -5,7 +5,7 @@ use std::{
   path::{Path, PathBuf},
 };
 
-pub(super) const JS_CLI_REQUIREMENT: &str = "^5.2.0";
+pub(super) const JS_CLI_REQUIREMENT: &str = "^5.3.0";
 const BACKEND_CARGO: &str = include_str!("../templates/backend.Cargo.toml");
 const BACKEND_LIB: &str = include_str!("../templates/backend-lib.rs");
 const BACKEND_MAIN: &str = include_str!("../templates/backend-main.rs");
@@ -344,6 +344,11 @@ fn scaffold(
   )?;
   write_file(project_root, "index.html", FRONTEND_INDEX)?;
   write_file(project_root, "src/opentool.ts", FRONTEND_OPENTOOL)?;
+  write_file(
+    project_root,
+    "src/harmonyos.ts",
+    include_str!("../templates/harmonyos.ts"),
+  )?;
   write_file(project_root, "src/lib/agentos.ts", FRONTEND_AGENTOS)?;
   write_file(project_root, "src/main.tsx", FRONTEND_MAIN)?;
   write_file(project_root, "src/App.tsx", FRONTEND_APP)?;
@@ -360,6 +365,11 @@ fn scaffold(
   write_file(project_root, "src/host.ts", FRONTEND_HOST)?;
   write_file(project_root, "src/desktop-host.ts", DESKTOP_HOST)?;
   write_file(project_root, "src-vitul/src/lib.rs", VITUL_LIB)?;
+  write_file(
+    project_root,
+    "src-vitul/src/mobile.rs",
+    include_str!("../templates/mobile.rs"),
+  )?;
   write_file(project_root, "vite.config.ts", VITE_CONFIG)?;
   write_file(project_root, "README.md", PROJECT_README)?;
   write_file(project_root, "README-zh_CN.md", PROJECT_README_ZH_CN)?;
@@ -414,6 +424,7 @@ fn scaffold(
     "Created OpenTool-first Vitul project at {}",
     project_root.display()
   );
+  println!("Run `pnpm vitul harmonyos init` for experimental HarmonyOS support.");
   Ok(())
 }
 
@@ -528,6 +539,7 @@ fn ignore_generated_runtime_config(project_root: &Path) -> Result<()> {
     "/src-vitul/vitul.conf.json",
     "/src-vitul/tauri.conf.json",
     "/agentos-build/",
+    "/src-vitul/gen/harmonyos/",
     "/.env",
   ] {
     if !contents.lines().any(|line| line.trim() == entry) {
@@ -649,7 +661,7 @@ mod tests {
     let package: serde_json::Value =
       serde_json::from_slice(&fs::read(project.path().join("package.json")).unwrap()).unwrap();
     assert!(package["devDependencies"].get("@tauri-apps/cli").is_none());
-    assert_eq!(package["devDependencies"]["@litevar/vitul-cli"], "^5.2.0");
+    assert_eq!(package["devDependencies"]["@litevar/vitul-cli"], "^5.3.0");
     assert_eq!(package["scripts"]["vitul"], "vitul");
     assert_eq!(package["scripts"]["check"], "tsc -b --pretty false");
     assert!(package["scripts"].get("tauri").is_none());

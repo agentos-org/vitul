@@ -40,9 +40,9 @@ OpenTool 方法与 UI 和托盘控制共用同一份内存曲库及音频会话�
 - Rust stable 与 Cargo
 - 用于 libwavpack 绑定的 CMake 和 C++ 编译器
 - 目标架构与构建机不同时需要 Docker
-- 打包 FFmpeg 兜底解码器需要 Linux ARM64 版 FFmpeg 可执行文件
+- AgentOS ARM64 包使用适用于其 Linux 容器的 FFmpeg 可执行文件作为兜底解码器
 
-将 `FFMPEG_BIN` 设为 Linux ARM64 FFmpeg 的路径后运行：
+将 `FFMPEG_BIN` 设为该可执行文件的路径后运行以下命令。
 
 ```sh
 export FFMPEG_BIN=/path/to/linux-arm64/ffmpeg

@@ -30,7 +30,7 @@ is limited by the profile's `maxBytes`; AgentOS v1 accepts 1–256 unique
 numeric IPv4 outer endpoints and 1–8 unique numeric IPv4/IPv6 DNS addresses.
 
 Copy the example to a Vitul project as `vitul.conf.json`, provide the
-ARM64 and x64 executable artifacts at the paths listed in `build.artifacts`,
+ARM64/x64 executables at the paths listed in `build.artifacts`,
 then run `vitul agentos validate`, `vitul agentos inspect`, and
 `vitul build --target agentos`. Vitul validates the package declaration and
 hashes each target's staged executable. These checks do not establish whether

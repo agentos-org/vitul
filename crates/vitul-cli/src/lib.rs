@@ -1,6 +1,7 @@
 mod agentos;
 mod agentos_config;
 mod dev;
+mod harmonyos;
 mod init;
 mod macos_icon;
 mod mini_program;
@@ -11,7 +12,7 @@ mod project_config;
 use anyhow::Context;
 use std::{ffi::OsString, path::PathBuf};
 
-const HELP: &str = "Vitul application toolchain\n\nUSAGE:\n  vitul <COMMAND> [OPTIONS]\n\nCOMMANDS:\n  create <PROJECT>    Create an app with Vitul's preset web stack\n  init <PROJECT>      Alias for create\n  agentos <COMMAND>   Create, inspect, or validate the root AgentOS config\n  dev                 Run a desktop app or preview a mini program\n  build               Build a desktop app, AgentOS package or mini program\n  info, icon, plugin, signer, bundle, android, ios, ...\n                      Run desktop and mobile tooling through Vitul\n\nPRESET APP STACK:\n  React + TypeScript, Tailwind CSS, Vite, and pnpm\n\nTARGETS:\n  mp-wechat           Preview (dev) or generate (build) a WeChat project\n  mp-agentos          Preview (dev) or package (build) an AgentOS mini program\n  agentos             Build every declared AgentOS Linux target\n  agentos/arm64       Build an AgentOS ARM64 .agt package\n  agentos/x64         Build an AgentOS x64 .agt package\n\nCREATE OPTIONS:\n  --template mp-wechat   Create a WeChat mini program\n  --template mp-agentos  Create an AgentOS mini program\n  --product-name <NAME>  Set the app display name (default: directory name)\n  --window-title <TITLE> Set the desktop window title (default: product name)\n\nCONFIGURATION:\n  Vitul apps use one root vitul.conf.json for desktop, mobile, and AgentOS.\n";
+const HELP: &str = "Vitul application toolchain\n\nUSAGE:\n  vitul <COMMAND> [OPTIONS]\n\nCOMMANDS:\n  create <PROJECT>    Create an app with Vitul's preset web stack\n  init <PROJECT>      Alias for create\n  agentos <COMMAND>   Create, inspect, or validate the root AgentOS config\n  dev                 Run a desktop app or preview a mini program\n  build               Build a desktop app, AgentOS package or mini program\n  harmonyos <COMMAND> Init, run or build a HarmonyOS app (experimental)\n  info, icon, plugin, signer, bundle, android, ios, ...\n                      Run desktop and mobile tooling through Vitul\n\nPRESET APP STACK:\n  React + TypeScript, Tailwind CSS, Vite, and pnpm\n\nTARGETS:\n  mp-wechat           Preview (dev) or generate (build) a WeChat project\n  mp-agentos          Preview (dev) or package (build) an AgentOS mini program\n  agentos             Build all declared AgentOS targets (ARM64/x64)\n  agentos/arm64       Build an AgentOS ARM64 .agt package\n  agentos/x64         Build an AgentOS x64 .agt package\n\nCREATE OPTIONS:\n  --template mp-wechat   Create a WeChat mini program\n  --template mp-agentos  Create an AgentOS mini program\n  --product-name <NAME>  Set the app display name (default: directory name)\n  --window-title <TITLE> Set the desktop window title (default: product name)\n\nCONFIGURATION:\n  Vitul apps use one root vitul.conf.json for desktop, mobile, and AgentOS.\n";
 
 pub fn run() -> anyhow::Result<()> {
   let args = std::env::args_os().skip(1).collect::<Vec<_>>();
@@ -38,6 +39,7 @@ pub fn run_vitul_with_args(args: Vec<OsString>) -> anyhow::Result<()> {
     "-V" | "--version" => println!("vitul {}", env!("CARGO_PKG_VERSION")),
     "create" | "init" => init::run(args)?,
     "agentos" => agentos::run(args)?,
+    "harmonyos" => harmonyos::run(&project_root()?, args)?,
     "dev" => dev::run(args)?,
     "build" => run_build(args)?,
     other => run_desktop_cli(other, args, "vitul")?,
@@ -60,7 +62,7 @@ pub fn run_compat_with_args(args: Vec<OsString>, bin_name: Option<String>) -> an
   let is_mini_program =
     matches!(command.as_deref(), Some("dev" | "build")) && mini_program::target(&args)?.is_some();
   if is_mini_program
-    || command.as_deref() == Some("agentos")
+    || matches!(command.as_deref(), Some("agentos" | "harmonyos"))
     || (!wants_help
       && (is_agentos_build
         || (command.as_deref() == Some("build") && is_vitul_project)
